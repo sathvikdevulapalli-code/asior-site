@@ -238,7 +238,7 @@
     var m = memberOffer();
     var sms = (m.gate.SMS && m.gate.SMS.CONSENT) || '';
     return '<div class="drop-view drop-view--intro" data-view="intro">'
-      + '<p class="drop-eyebrow drop-eyebrow--sale">Black Friday</p>'
+      + '<p class="drop-eyebrow drop-eyebrow--sale">' + esc(window.asiorSaleName ? window.asiorSaleName() : 'Black Friday') + '</p>'
       + '<h2 class="drop-title" id="dropTitle">An extra 10% off.</h2>'
       + '<p class="drop-sub">Everything is already on sale. Sign up and your code takes the whole order to '
       +   esc(m.pct) + '% off. Ends Monday.</p>'

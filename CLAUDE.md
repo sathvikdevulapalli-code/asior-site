@@ -1660,3 +1660,47 @@ and check both desktop and mobile viewports.
   without flagging it explicitly first.
 
 - **EXTRA10 is not named on the site** (founder, 2026-11-27 2 PM). The PDP, cart and bar say "Sign up free for an extra 10% off" with a button that opens the popup form (or /extra10); signup yields ASIORLIST. EXTRA10 still works in Shopify.
+
+## Postscript SDK and Microsoft Clarity (2026-11-28)
+
+Both are **off until Vercel supplies an id**: `POSTSCRIPT_SHOP_ID`
+(numeric Store ID from Postscript Settings, not the store name) and
+`CLARITY_PROJECT_ID`. `build.js` reads them at build time, validates the
+shape, and adds one tag each to the shared head of every page; unset or
+malformed means no tag. Which deployments get them is the variable's
+Vercel scope (Production / Preview). Never type either id into the repo.
+
+- Postscript is the guide's `sdk.bundle.js?shopId=` tag and nothing
+  else: no events, no identify, no subscribing from site code. What it
+  shows is whatever popup is ACTIVE in Postscript. Klaviyo still owns
+  every SMS signup on the site (the gate, footer, `/text`, `/extra10`);
+  a Postscript popup is a second SMS program with its own consent
+  record, so activating one means deciding which provider owns SMS.
+- Clarity (`assets/clarity.js`) does not load under GPC or
+  `asior_ads_optout`, never calls `consentv2` (Clarity's regional default
+  stands; there is no banner here to grant on anyone's behalf), and marks
+  every form and field `data-clarity-mask` including ones built later.
+  Clarity only, no Brand Agents.
+
+## Cyber Monday name, lanyard copy off (2026-11-29)
+
+Read back from Shopify 2026-11-29: the public 10% automatic and EXTRA10
+both end `2026-12-01T03:00Z` (9 PM CT Mon Nov 30) and combine with each
+other (orderDiscounts true on both), 20% at most. ASIORLIST (20%) does
+not combine with order discounts, so it replaces the 10%.
+
+- **`SALE_LINE.NAMES`** in `promo-config.js` names the sale by time:
+  Black Friday, then Cyber Monday from `2026-11-30T06:00Z` (midnight
+  CT), with an optional shorter `BAR` wording. `asiorSaleName()` /
+  `asiorSaleBar()` are the one answer for the bar, card ribbon, PDP
+  chip, checkout clocks, the popup eyebrow and `/extra10`. Dates and
+  terms are unchanged; everything still ends at `UNTIL` by itself.
+- **`SALE_LINE.LANYARD_GIFT: false`.** The automatic "free lanyard with
+  any order" is a buy-X-get-Y: a qualifying piece must be in the cart
+  and the shopper adds the lanyard. The lanyard is untracked at -5, so
+  no stock is confirmed. "Every order gets a free lanyard" was not its
+  terms and is off; `true` brings back "Free lanyard with qualifying
+  orders" once stock is counted.
+- Static leftovers after the end, for a rebuild: the "Black Friday" nav
+  item (`SALE_PAGE`), the Black Friday Exclusives row, and `/extra10`'s
+  meta description.

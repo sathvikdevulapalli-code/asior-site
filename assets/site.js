@@ -2383,6 +2383,11 @@
     return (d ? d + 'd ' : '') + (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x;
   }
   function saleShowing() { return saleLive() || salePreview(); }
+  function saleName() { return window.asiorSaleName ? window.asiorSaleName() : 'Black Friday'; }
+  function lanyardGift() {
+    var sale = ((window.ASIOR_SHIPPING || {}).BFCM_WINDOW || {}).SALE_LINE;
+    return !!(sale && sale.LANYARD_GIFT);
+  }
   /* "Add yours": puts the free lanyard in the bag. Shopify's automatic
      "free lanyard with any order" makes it $0 once something else is in
      the cart. */
@@ -2462,7 +2467,7 @@
     var el = document.createElement('a');
     el.className = 'bf-marquee';
     el.href = '/collections/black-friday-exclusives.html';
-    el.setAttribute('aria-label', 'Massive Black Friday sale. Shop Black Friday exclusives');
+    el.setAttribute('aria-label', 'Massive ' + saleName() + ' sale. Shop Black Friday exclusives');
     /* One copy is read, once, with no ticking clock in it -- a live
        region rewriting itself every second is a screen-reader siren. */
     el.innerHTML = '<p class="sr-only">' + escapeHtml(bits.join('. ').replace('Ends in {countdown}', 'Ends Monday at 9 PM Central')) + '</p>'
@@ -2491,8 +2496,8 @@
          how to use it. */
       prop.innerHTML = '<span class="sale-deal">Sign up and get an extra 10% off, 20% in all.</span>'
         + '<a class="sale-cta" href="/extra10" data-sale-signup>Sign up free for an extra 10% off</a>'
-        + '<span class="sale-lanyard">Every Black Friday order gets a free lanyard. '
-        + '<button type="button" class="sale-signup" data-add-lanyard>Add yours</button></span>';
+        + (lanyardGift() ? '<span class="sale-lanyard">Free lanyard with qualifying orders. '
+        + '<button type="button" class="sale-signup" data-add-lanyard>Add yours</button></span>' : '');
     }
     /* The same offer beside the cart's checkout clock. */
     var cartClock = document.querySelector('.sale-clock--cart');
@@ -2500,14 +2505,14 @@
       cartClock.insertAdjacentHTML('beforebegin', '<p class="sale-signup sale-signup--cart">'
         + 'Sign up and get an extra 10% off, 20% in all.</p>'
         + '<a class="sale-cta sale-cta--cart" href="/extra10" data-sale-signup>Sign up free for an extra 10% off</a>'
-        + '<p class="sale-signup sale-signup--cart sale-lanyard">Every Black Friday order gets a free lanyard. '
-        + '<button type="button" class="sale-signup" data-add-lanyard>Add yours</button></p>');
+        + (lanyardGift() ? '<p class="sale-signup sale-signup--cart sale-lanyard">Free lanyard with qualifying orders. '
+        + '<button type="button" class="sale-signup" data-add-lanyard>Add yours</button></p>' : ''));
     }
     /* A ribbon on every card that can be bought (Amazon's "deal" tag,
        in our type): top-right, clear of the badges top-left. */
     document.querySelectorAll('.product .product-frame').forEach(function (f) {
       if (f.querySelector('.sale-ribbon') || f.querySelector('.product-badge--sold')) return;
-      f.insertAdjacentHTML('afterbegin', '<span class="sale-ribbon">Black Friday deal</span>');
+      f.insertAdjacentHTML('afterbegin', '<span class="sale-ribbon">' + escapeHtml(saleName()) + ' deal</span>');
     });
     var fallTitle = document.querySelector('#lineup .home-row-title');
     if (fallTitle && !fallTitle.querySelector('.sale-tag')) {
@@ -2519,7 +2524,7 @@
         if (prev && prev.classList && prev.classList.contains('sale-clock')) return;
         var p = document.createElement('p');
         p.className = 'sale-clock sale-clock--' + pair[1];
-        p.innerHTML = '<span class="sale-clock-dot" aria-hidden="true"></span>Black Friday sale ends in '
+        p.innerHTML = '<span class="sale-clock-dot" aria-hidden="true"></span>' + escapeHtml(saleName()) + ' sale ends in '
           + '<b data-sale-clock aria-hidden="true">' + saleClockText() + '</b>'
           + '<span class="sr-only">Monday at 9 PM Central</span>';
         btn.parentNode.insertBefore(p, btn);
@@ -2585,7 +2590,7 @@
         : (/lanyard/.test(location.pathname) ? 'jag-lanyard' : '');
       var html = salePriceHTML(el.textContent, SALE_PCT_BY_HANDLE[handle]);
       if (!html) return;
-      if (el.id === 'pdPrice') html += '<span class="deal-chip">Black Friday deal</span>';
+      if (el.id === 'pdPrice') html += '<span class="deal-chip">' + escapeHtml(saleName()) + ' deal</span>';
       el.setAttribute('data-orig-html', el.innerHTML);
       el.innerHTML = html;
       el.setAttribute('data-sale-html', el.innerHTML);
@@ -2699,13 +2704,13 @@
              bar's own rotation, wireAnnounce). The first carries the
              clock; the sign-up line opens the popup's form. */
           var lines = [
-            'Massive Black Friday sale <span aria-hidden="true">\u00b7</span> Ends in '
+            escapeHtml(window.asiorSaleBar ? window.asiorSaleBar() : 'Massive Black Friday sale') + ' <span aria-hidden="true">\u00b7</span> Ends in '
               + '<b data-sale-clock aria-hidden="true">' + saleClockText() + '</b>'
               + '<span class="sr-only">Monday at 9 PM Central</span>',
             'Fall collection under $40',
-            'Free lanyard with every order',
+          ].concat(lanyardGift() ? ['Free lanyard with qualifying orders'] : [], [
             '<a class="announce-signup" href="/extra10">Sign up free for an extra 10% off</a>'
-          ];
+          ]);
           track.innerHTML = lines.map(function (h, k) {
             return '<p class="announce-msg announce-sale' + (k === 0 ? ' is-on' : '') + '"'
               + (k === 0 ? '' : ' aria-hidden="true"') + '>' + h + '</p>';

@@ -434,6 +434,13 @@ document.addEventListener('DOMContentLoaded', function () {
   var m = G.MEMBER_OFFER || {};
   var live = !!(A.saleShowing && A.saleShowing() && m.CODE);
   document.getElementById('x10Sms').textContent = (G.SMS && G.SMS.CONSENT) || '';
+  /* The sale's name follows SALE_LINE.NAMES (Black Friday, then Cyber
+     Monday); outside the sale there is no sale to name. */
+  var eyebrow = document.querySelector('.x10 > .x10-eyebrow');
+  if (eyebrow) {
+    if (live && window.asiorSaleName) eyebrow.textContent = window.asiorSaleName();
+    else if (!live) eyebrow.hidden = true;
+  }
   if (!live) {
     /* Outside the sale there is no extra 10% to promise. */
     document.querySelector('.x10 h1').innerHTML = 'Get first word<br><span>on what is next.</span>';

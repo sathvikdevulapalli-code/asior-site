@@ -188,6 +188,24 @@ window.ASIOR_SHIPPING = {
       // 'Fall collection under $40' is true at sale prices: $38.70, $36.90,
       // $36.00, $36.00 (Shopify, 2026-11-27). 'Sitewide' would not be --
       // the Set is $72 and the sweats $41-42 on sale.
+      // WHAT THE SALE IS CALLED, by time (2026-11-29). Same two Shopify
+      // discounts, same end (UNTIL); only the name on the page changes,
+      // to Cyber Monday from midnight Central on Mon Nov 30. The last
+      // entry whose FROM has passed wins. Nothing here moves a date.
+      NAMES: [
+        { FROM: '2026-11-27T18:40:00Z', NAME: 'Black Friday' },
+        // BAR is the announcement bar's words; 'Massive Cyber Monday sale'
+        // ran to two lines on a 390px phone.
+        { FROM: '2026-11-30T06:00:00Z', NAME: 'Cyber Monday', BAR: 'Cyber Monday sale' },
+      ],
+      // THE FREE LANYARD is OFF on the site (2026-11-29). The Shopify
+      // automatic "Black Friday: free lanyard with any order" exists and
+      // is ACTIVE, but read back it is a buy-X-get-Y: it needs a
+      // qualifying piece in the cart and the shopper to add the lanyard
+      // themselves, so "every order" was not its terms. And the lanyard
+      // does not track inventory and reads -5, so there is no confirmed
+      // stock to give away. Set true only once stock is counted.
+      LANYARD_GIFT: false,
       MARQUEE: ['Massive Black Friday sale', 'Fall collection under $40', 'Ends in {countdown}', 'Sign up for an extra 10% off'],
     },
   },
@@ -284,6 +302,23 @@ window.ASIOR_SHIPPING = {
      still pending. */
   RETURNS_POLICY_PUBLISHED: true,
   RETURNS_WINDOW_DAYS: null,
+};
+
+/* The sale's current name ('Black Friday', then 'Cyber Monday') from
+   SALE_LINE.NAMES. A function on the config so site.js, drop-access.js
+   and extra10.html read one answer. */
+window.asiorSaleName = function (now) {
+  var sale = ((window.ASIOR_SHIPPING || {}).BFCM_WINDOW || {}).SALE_LINE || {};
+  var t = now || Date.now(), name = 'Black Friday';
+  (sale.NAMES || []).forEach(function (n) { if (t >= Date.parse(n.FROM)) name = n.NAME; });
+  return name;
+};
+/* The announcement bar's wording for the same phase. */
+window.asiorSaleBar = function (now) {
+  var sale = ((window.ASIOR_SHIPPING || {}).BFCM_WINDOW || {}).SALE_LINE || {};
+  var t = now || Date.now(), bar = 'Massive Black Friday sale';
+  (sale.NAMES || []).forEach(function (n) { if (t >= Date.parse(n.FROM)) bar = n.BAR || ('Massive ' + n.NAME + ' sale'); });
+  return bar;
 };
 
 /* ===================================================================
