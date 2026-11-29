@@ -1773,13 +1773,61 @@ function gateOpenMsFromConfig() {
   } catch (err) { return 0; }
 }
 const GATE_OPEN_MS = gateOpenMsFromConfig();
+/* ===================================================================
+   Postscript SDK and Microsoft Clarity (2026-11-28).
+
+   Both read a public, non-secret id from a Vercel environment variable
+   at BUILD time and are left out of the head entirely when it is unset
+   or malformed. No id is ever written into this repo by hand, and a
+   guessed one never ships: a wrong Postscript shopId would load
+   another shop's popups, and a wrong Clarity id records our visitors
+   into somebody else's project.
+
+     POSTSCRIPT_SHOP_ID   numeric Store ID from Postscript Settings
+                          (not the store name)
+     CLARITY_PROJECT_ID   project id from clarity.microsoft.com
+
+   Which deployments get each tag is decided by the scopes the variable
+   is set for in Vercel (Production / Preview), not by code here, so a
+   preview can be instrumented or not without a commit.
+
+   Postscript: the SDK exactly as its headless guide gives it, once per
+   page, in the head. Loading it subscribes nobody. It renders only the
+   popups that are ACTIVE in the Postscript dashboard and sets its own
+   subscriber cookie; the opt-in, its disclosure and STOP/HELP handling
+   are Postscript's, configured there. No events are sent from here.
+
+   Clarity: assets/clarity.js, deferred, see the header of that file
+   for consent and masking. */
+function publicIdFromEnv(name, pattern) {
+  const raw = (process.env[name] || '').trim();
+  if (!raw) return '';
+  if (!pattern.test(raw)) {
+    console.warn(`  ${name} is set but malformed; leaving that tag out of the head`);
+    return '';
+  }
+  return raw;
+}
+const POSTSCRIPT_SHOP_ID = publicIdFromEnv('POSTSCRIPT_SHOP_ID', /^\d{1,12}$/);
+const CLARITY_PROJECT_ID = publicIdFromEnv('CLARITY_PROJECT_ID', /^[a-z0-9]{6,16}$/i);
+const THIRD_PARTY_HEAD =
+  (POSTSCRIPT_SHOP_ID
+    ? `  <script async src="https://sdk.postscript.io/sdk.bundle.js?shopId=${POSTSCRIPT_SHOP_ID}"></script>\n`
+    : '') +
+  (CLARITY_PROJECT_ID
+    ? `  <script defer src="/assets/clarity.js" data-clarity-project="${CLARITY_PROJECT_ID}"></script>\n`
+    : '');
+console.log(`  postscript: ${POSTSCRIPT_SHOP_ID ? 'SDK in head (shopId from env)' : 'off (POSTSCRIPT_SHOP_ID unset)'}`);
+console.log(`  clarity: ${CLARITY_PROJECT_ID ? 'loader in head (project from env)' : 'off (CLARITY_PROJECT_ID unset)'}`);
+
 const HEAD_SHARED = HEAD_SHARED_RAW.replace(
   '/*GATE_ON*/true/*END_GATE_ON*/',
   '/*GATE_ON*/' + GATE_ON + '/*END_GATE_ON*/'
 ).replace(
   '/*GATE_OPEN_MS*/0/*END_GATE_OPEN_MS*/',
   '/*GATE_OPEN_MS*/' + GATE_OPEN_MS + '/*END_GATE_OPEN_MS*/'
-);
+).replace('  <script defer src="/assets/drop-gate.js"></script>\n',
+  '  <script defer src="/assets/drop-gate.js"></script>\n' + THIRD_PARTY_HEAD);
 console.log(`  gate: opens by itself at ${GATE_OPEN_MS ? new Date(GATE_OPEN_MS).toISOString() : 'never (no date)'}`);
 console.log(`  gate: GATE.ON is ${GATE_ON}; head bootstrap stamped to match`);
 
