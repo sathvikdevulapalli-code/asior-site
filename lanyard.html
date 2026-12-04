@@ -374,6 +374,7 @@
     setTimeout(function(){d.classList.remove('asior-gate-pending');},4000);
   }catch(e){try{document.documentElement.classList.remove('asior-gate-pending');}catch(x){}}})();</script>
   <script defer src="/assets/drop-gate.js"></script>
+  <!-- POSTSCRIPT:START --><!-- POSTSCRIPT:END -->
   <!-- HEAD:END -->
 </head>
 <body>
@@ -908,6 +909,9 @@
         price: Math.min.apply(null, product.variants.map(function (v) { return v.price; })),
       });
     }
+    // Postscript's page_view (assets/postscript.js), after the live
+    // product loaded. No-op unless the SDK is switched on.
+    if (A.announceProductView) A.announceProductView(HANDLE);
   })();
 </script>
 

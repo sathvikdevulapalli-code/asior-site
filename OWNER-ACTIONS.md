@@ -559,6 +559,25 @@ from a page view. Read the order, not the session report.
 
 ---
 
+## Postscript SMS — to switch on (2026-12-04)
+
+1. Postscript dashboard: confirm the Shopify app is connected to
+   `b0vvek-yz.myshopify.com`. Checkout Started / Order Created (the
+   abandoned-cart flow) come from there, not from the site. This could
+   not be checked from the repo.
+2. Keep every Postscript popup **inactive**.
+3. Vercel → Project → Settings → Environment Variables: add
+   `POSTSCRIPT_SHOP_ID` = `1008234`, scope **Preview** only. Redeploy
+   the preview. Check `window.postscript` in the console, and
+   `?ps_debug=1` on a product page shows each payload.
+4. After review and merge: add the same variable for **Production**,
+   redeploy, verify, then activate the popup.
+5. Decide whether Postscript replaces or sits beside Klaviyo SMS
+   (Klaviyo popup `Vtp6MG`, the gate's SMS field). Add Postscript to
+   the privacy policy in Shopify Admin as an SMS provider.
+
+---
+
 ## Two things only you can do
 
 ### 1. Turn on Vercel Web Analytics — one click

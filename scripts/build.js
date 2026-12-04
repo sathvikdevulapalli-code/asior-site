@@ -1730,7 +1730,42 @@ const HEAD_SHARED_RAW = `  <link rel="preconnect" href="https://static.klaviyo.c
     setTimeout(function(){d.classList.remove('asior-gate-pending');},4000);
   }catch(e){try{document.documentElement.classList.remove('asior-gate-pending');}catch(x){}}})();</script>
   <script defer src="/assets/drop-gate.js"></script>
+  <!-- POSTSCRIPT:START --><!-- POSTSCRIPT:END -->
 `;
+
+/* Postscript (SMS) SDK, stamped only when POSTSCRIPT_SHOP_ID is set.
+
+   The tag is Postscript's own headless install, verbatim from their
+   guide ("Add Postscript SDK to Your Headless Shop"): one async script
+   in <head> on every page, with the numeric shop id in the query string.
+   The SDK draws Postscript's popups and their TCPA opt-in language; this
+   repo never subscribes anyone itself. assets/postscript.js sends the
+   two storefront events the SDK documents (page_view, add_to_cart).
+
+   The id is public (it ends up in the HTML), so it is a plain Vercel
+   environment variable, not a secret. It is read from the environment
+   rather than written into the repo so production stays off until
+   somebody sets it for the Production scope on purpose: unset means no
+   Postscript tag anywhere, and pages built locally or committed carry
+   none. Anything that is not all digits is ignored with a warning,
+   because a typo would otherwise ship a script tag pointing at nothing. */
+function postscriptShopId() {
+  const raw = String(process.env.POSTSCRIPT_SHOP_ID || '').trim();
+  if (!raw) return '';
+  if (!/^\d{1,12}$/.test(raw)) {
+    console.warn(`  postscript: POSTSCRIPT_SHOP_ID "${raw}" is not a numeric shop id; SDK left out`);
+    return '';
+  }
+  return raw;
+}
+const POSTSCRIPT_SHOP_ID = postscriptShopId();
+const POSTSCRIPT_BLOCK = POSTSCRIPT_SHOP_ID
+  ? `<!-- POSTSCRIPT:START -->
+  <script async src="https://sdk.postscript.io/sdk.bundle.js?shopId=${POSTSCRIPT_SHOP_ID}"></script>
+  <script defer src="/assets/postscript.js" data-postscript-shop="${POSTSCRIPT_SHOP_ID}"></script>
+  <!-- POSTSCRIPT:END -->`
+  : '<!-- POSTSCRIPT:START --><!-- POSTSCRIPT:END -->';
+console.log(`  postscript: ${POSTSCRIPT_SHOP_ID ? 'SDK on, shop ' + POSTSCRIPT_SHOP_ID : 'off (no valid POSTSCRIPT_SHOP_ID)'}`);
 
 /* The gate's one boolean, read out of its real home.
 
@@ -1779,6 +1814,9 @@ const HEAD_SHARED = HEAD_SHARED_RAW.replace(
 ).replace(
   '/*GATE_OPEN_MS*/0/*END_GATE_OPEN_MS*/',
   '/*GATE_OPEN_MS*/' + GATE_OPEN_MS + '/*END_GATE_OPEN_MS*/'
+).replace(
+  '<!-- POSTSCRIPT:START --><!-- POSTSCRIPT:END -->',
+  POSTSCRIPT_BLOCK
 );
 console.log(`  gate: opens by itself at ${GATE_OPEN_MS ? new Date(GATE_OPEN_MS).toISOString() : 'never (no date)'}`);
 console.log(`  gate: GATE.ON is ${GATE_ON}; head bootstrap stamped to match`);

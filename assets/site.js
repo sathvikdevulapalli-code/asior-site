@@ -262,7 +262,25 @@
       if (!updated) throw new Error('cartLinesAdd returned no cart');
     }
     renderCartCount(updated.totalQuantity, true);
+    announceCommerce('add_to_cart', { variantId: variantId, quantity: qty });
     return updated;
+  }
+
+  /* A real storefront action, told to whoever is listening.
+
+     Pushed onto window.__asiorCommerce and dispatched as an
+     `asior:commerce` event, so a listener that loads late (a deferred
+     script) can drain what it missed. It knows nothing about any vendor
+     and carries only ids the caller already had: assets/postscript.js
+     looks the product up itself. Called only after the action has
+     succeeded, and it can never throw into the code that called it --
+     the add has already happened and nothing here may undo that. */
+  function announceCommerce(type, detail) {
+    try {
+      var entry = { type: type, detail: detail || {}, url: location.href, referrer: document.referrer || '' };
+      (window.__asiorCommerce = window.__asiorCommerce || []).push(entry);
+      document.dispatchEvent(new CustomEvent('asior:commerce', { detail: entry }));
+    } catch (err) { /* never block the shopper */ }
   }
 
   /* Change the quantity of a line already in the saved cart.
@@ -3077,6 +3095,9 @@
     escapeHtml: escapeHtml,
     getOrCreateCart: getOrCreateCart,
     addToShopifyCart: addToShopifyCart,
+    announceProductView: function (handle) {
+      if (handle) announceCommerce('product_view', { handle: String(handle) });
+    },
     updateCartLine: updateCartLine,
     removeCartLine: removeCartLine,
     createBuyNowCart: createBuyNowCart,

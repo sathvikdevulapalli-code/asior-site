@@ -1600,6 +1600,51 @@ it fresh, or use a private window.
 
 Do not "fix" this by adding a rollout check to the gate.
 
+## Postscript (SMS), headless SDK — added 2026-12-04, off in production
+
+Followed Postscript's "Add Postscript SDK to Your Headless Shop" and
+the developers.postscript.io SDK reference. Shop ID `1008234`.
+
+- **The switch is one Vercel env var, `POSTSCRIPT_SHOP_ID`.** Public
+  (it ends up in the HTML), not a secret. `build.js` stamps
+  Postscript's own tag, `<script async
+  src="https://sdk.postscript.io/sdk.bundle.js?shopId=…">`, plus
+  `assets/postscript.js`, between `<!-- POSTSCRIPT:START/END -->` in
+  `HEAD_SHARED`. Unset, or not all digits, means no Postscript tag on
+  any page. Committed pages carry the empty marker; never hand-stamp
+  it. Set it in Vercel for **Preview** to verify; add **Production**
+  only after review.
+- **The SDK has exactly two storefront events**, and only these are
+  sent: `page_view` (Subscriber Viewed Product) from `product.html` /
+  `lanyard.html` after the live product loads, and `add_to_cart`
+  (Product Added to Cart) after Shopify accepts a `cartLinesAdd`.
+  `site.js` announces both on `window.__asiorCommerce` /
+  `asior:commerce` (`announceCommerce`), vendor-neutral, after
+  success, and it cannot throw. `postscript.js` looks up the product
+  in its own Storefront request (never added to the catalogue or cart
+  queries), sends nothing if a required field is missing, and sends
+  `resource_id` / `variant_id` as numbers, as Postscript requires.
+- **There is no checkout-started or order-created SDK call, and none
+  is invented.** Checkout is Shopify's hosted checkout. Postscript's
+  Abandoned Cart flow (trigger Checkout Started, cancel on Order
+  Created) is fed from Shopify by Postscript's Shopify app. Buy it now
+  goes straight to checkout and so fires no `add_to_cart`.
+- **No enrolment from here.** `identify` is never called; no email or
+  phone is ever passed. Subscribers come only from Postscript's own
+  popup and its TCPA language. STOP / opt-out is handled by Postscript.
+  GPC or the footer's "Your Privacy Choices" opt-out
+  (`asior_ads_optout`) suppresses the events; the SDK still loads,
+  because its popup is the opt-in.
+- **Popups are controlled in the Postscript dashboard, not here.** No
+  code path opens one. Keep every popup inactive until production is
+  verified. Klaviyo's `Vtp6MG` SMS popup and the gate's SMS field
+  already collect numbers for Klaviyo; two SMS programmes asking for
+  the same number is the founder's call before a Postscript popup goes
+  live.
+- No CSP exists in this repo (no header in `vercel.json`, no meta), so
+  none was added. `?ps_debug=1` logs payloads to the console for that
+  tab.
+
 ## Build step (`scripts/build.js`)
 
 Run via `npm run build`. It:
