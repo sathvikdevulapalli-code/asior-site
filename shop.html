@@ -675,13 +675,13 @@
   <script>(function(){function mem(){var d={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}
     ['localStorage','sessionStorage'].forEach(function(n){var ok=false;try{var s=window[n];s.setItem('__asior_t','1');s.removeItem('__asior_t');ok=true}catch(e){}
       if(!ok){window.__asiorMemStorage=true;try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(e){}}});})();</script>
-  <script>(function(){var ON=/*GATE_ON*/true/*END_GATE_ON*/;if(!ON)return;try{
+  <script>(function(){var ON=/*GATE_ON*/false/*END_GATE_ON*/;if(!ON)return;try{
     var d=document.documentElement;
     /* Past the instant the wall lifts (GATE.OPEN_AT, else COUNTDOWN.TO,
        stamped below by the build) drop-gate.js never builds the gate,
        so hiding the page and preloading its film and fonts would only
        delay every page view of the sale. 0 = no automatic opening. */
-    var OPEN=/*GATE_OPEN_MS*/1795809600000/*END_GATE_OPEN_MS*/;if(OPEN&&Date.now()>=OPEN)return;
+    var OPEN=/*GATE_OPEN_MS*/0/*END_GATE_OPEN_MS*/;if(OPEN&&Date.now()>=OPEN)return;
     /* The password is remembered; a signup no longer opens anything
        (2026-11-27), so asior_gate_opened_at is not a reason to skip. */
     if(localStorage.getItem('asior_gate_pass'))return;
@@ -731,7 +731,6 @@
 
     <nav class="nav-main" id="siteNav">
       <button type="button" class="nav-close" id="navClose" aria-label="Close menu">Close</button>
-      <a href="/collections/black-friday-sale.html">Black Friday</a>
       <a href="/shop.html">Shop all</a>
       <a href="/collections/tops.html">Tops</a>
       <a href="/collections/bottoms.html">Bottoms</a>
@@ -801,8 +800,6 @@
           <option value="&quot;JAG&quot; Crewneck"></option>
           <option value="Helia Pendant &amp; Chain, Silver"></option>
           <option value="Asior Lanyard"></option>
-          <option value="ASR Sweats"></option>
-          <option value="Black JAG Sweats"></option>
           <!-- SHOPSEARCH:END -->
         </datalist>
       </label>
@@ -817,33 +814,6 @@
 
     <div class="shop-grid coll-grid" id="shopGrid">
       <!-- SHOPGRID:START -->
-<h2 class="shop-grid-heading">Black Friday exclusives</h2>
-
-      <div class="product" data-handle="black-jag-sweats">
-        <div class="product-frame">
-          <a class="product-link" href="/products/black-jag-sweats.html" tabindex="-1" aria-hidden="true">
-            <div class="product-img" data-alt-src="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/7E6C64C4-360A-484E-B2D3-F8C4544B14F9_800x.jpg.webp?v=1795728119"><img src="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/DEDC9FF0-8FFD-489C-89E0-74168DACBEDF_70c58ec2-cb90-4aa1-8eee-1b37ca14f9fb_1200x.jpg.webp?v=1795728095" srcset="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/DEDC9FF0-8FFD-489C-89E0-74168DACBEDF_70c58ec2-cb90-4aa1-8eee-1b37ca14f9fb_400x.jpg.webp?v=1795728095 400w, https://cdn.shopify.com/s/files/1/0751/4495/4073/files/DEDC9FF0-8FFD-489C-89E0-74168DACBEDF_70c58ec2-cb90-4aa1-8eee-1b37ca14f9fb_800x.jpg.webp?v=1795728095 800w, https://cdn.shopify.com/s/files/1/0751/4495/4073/files/DEDC9FF0-8FFD-489C-89E0-74168DACBEDF_70c58ec2-cb90-4aa1-8eee-1b37ca14f9fb_1200x.jpg.webp?v=1795728095 1200w" sizes="(max-width: 768px) calc((100vw - 40px) / 2), calc((100vw - 76px) / 4)" alt="Asior Black JAG Sweats" width="1536" height="2304" fetchpriority="high" decoding="async"></div>
-          </a>
-          
-        </div>
-        <a class="product-link" href="/products/black-jag-sweats.html">
-          <div class="product-title">Black JAG Sweats</div>
-          <div class="product-price tnum">$45.99</div>
-        </a>
-      </div>
-
-      <div class="product" data-handle="asr-sweats">
-        <div class="product-frame">
-          <a class="product-link" href="/products/asr-sweats.html" tabindex="-1" aria-hidden="true">
-            <div class="product-img" data-alt-src="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/IMG_9941_800x.jpg.webp?v=1795727363"><img src="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/03DF1798-068F-45D6-9EDF-EC4787E96ED2_1200x.jpg.webp?v=1795726978" srcset="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/03DF1798-068F-45D6-9EDF-EC4787E96ED2_400x.jpg.webp?v=1795726978 400w, https://cdn.shopify.com/s/files/1/0751/4495/4073/files/03DF1798-068F-45D6-9EDF-EC4787E96ED2_800x.jpg.webp?v=1795726978 800w, https://cdn.shopify.com/s/files/1/0751/4495/4073/files/03DF1798-068F-45D6-9EDF-EC4787E96ED2_1200x.jpg.webp?v=1795726978 1200w" sizes="(max-width: 768px) calc((100vw - 40px) / 2), calc((100vw - 76px) / 4)" alt="Asior ASR Sweats" width="1536" height="2326" fetchpriority="high" decoding="async"></div>
-          </a>
-          
-        </div>
-        <a class="product-link" href="/products/asr-sweats.html">
-          <div class="product-title">ASR Sweats</div>
-          <div class="product-price tnum">$45.99</div>
-        </a>
-      </div>
 <h2 class="shop-grid-heading">Fall collection</h2>
 
       <div class="product" data-handle="scripture-polo">
@@ -863,7 +833,7 @@
       <div class="product" data-handle="jag-shorts">
         <div class="product-frame">
           <a class="product-link" href="/products/jag-shorts.html" tabindex="-1" aria-hidden="true">
-            <div class="product-img" data-alt-src="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/30-DSCF7711_800x.jpg.webp?v=1784007450"><img src="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/jag-shorts-steps_1200x.jpg.webp?v=1793206675" srcset="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/jag-shorts-steps_400x.jpg.webp?v=1793206675 400w, https://cdn.shopify.com/s/files/1/0751/4495/4073/files/jag-shorts-steps_800x.jpg.webp?v=1793206675 800w, https://cdn.shopify.com/s/files/1/0751/4495/4073/files/jag-shorts-steps_1200x.jpg.webp?v=1793206675 1200w" sizes="(max-width: 768px) calc((100vw - 40px) / 2), calc((100vw - 76px) / 4)" alt="Asior JAG Shorts" width="2400" height="3600" loading="lazy" decoding="async"></div>
+            <div class="product-img" data-alt-src="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/30-DSCF7711_800x.jpg.webp?v=1784007450"><img src="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/jag-shorts-steps_1200x.jpg.webp?v=1793206675" srcset="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/jag-shorts-steps_400x.jpg.webp?v=1793206675 400w, https://cdn.shopify.com/s/files/1/0751/4495/4073/files/jag-shorts-steps_800x.jpg.webp?v=1793206675 800w, https://cdn.shopify.com/s/files/1/0751/4495/4073/files/jag-shorts-steps_1200x.jpg.webp?v=1793206675 1200w" sizes="(max-width: 768px) calc((100vw - 40px) / 2), calc((100vw - 76px) / 4)" alt="Asior JAG Shorts" width="2400" height="3600" fetchpriority="high" decoding="async"></div>
           </a>
           <a class="product-peek btn btn--sm" data-sizes="jag-shorts" href="/products/jag-shorts.html" aria-expanded="false" aria-label="Choose a size for JAG Shorts">Choose a size</a>
           <div class="quick-add" data-handle="jag-shorts" data-name="JAG Shorts"><button type="button" class="qa-size unavailable" data-variant-id="gid://shopify/ProductVariant/49220926079193" data-size="S" disabled aria-label="Size S, sold out">S</button><button type="button" class="qa-size" data-variant-id="gid://shopify/ProductVariant/49220926111961" data-size="M" aria-label="Add size M to cart">M</button><button type="button" class="qa-size" data-variant-id="gid://shopify/ProductVariant/49220926144729" data-size="L" aria-label="Add size L to cart">L</button></div>
@@ -877,7 +847,7 @@
       <div class="product" data-handle="holes-tee">
         <div class="product-frame">
           <a class="product-link" href="/products/holes-tee.html" tabindex="-1" aria-hidden="true">
-            <div class="product-img" data-alt-src="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/OLI01282_800x.jpg.webp?v=1783829421"><img src="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/holes-tee-trees_1200x.jpg.webp?v=1793206674" srcset="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/holes-tee-trees_400x.jpg.webp?v=1793206674 400w, https://cdn.shopify.com/s/files/1/0751/4495/4073/files/holes-tee-trees_800x.jpg.webp?v=1793206674 800w, https://cdn.shopify.com/s/files/1/0751/4495/4073/files/holes-tee-trees_1200x.jpg.webp?v=1793206674 1200w" sizes="(max-width: 768px) calc((100vw - 40px) / 2), calc((100vw - 76px) / 4)" alt="Asior &quot;Holes&quot; Tee" width="2400" height="3600" loading="lazy" decoding="async"></div>
+            <div class="product-img" data-alt-src="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/OLI01282_800x.jpg.webp?v=1783829421"><img src="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/holes-tee-trees_1200x.jpg.webp?v=1793206674" srcset="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/holes-tee-trees_400x.jpg.webp?v=1793206674 400w, https://cdn.shopify.com/s/files/1/0751/4495/4073/files/holes-tee-trees_800x.jpg.webp?v=1793206674 800w, https://cdn.shopify.com/s/files/1/0751/4495/4073/files/holes-tee-trees_1200x.jpg.webp?v=1793206674 1200w" sizes="(max-width: 768px) calc((100vw - 40px) / 2), calc((100vw - 76px) / 4)" alt="Asior &quot;Holes&quot; Tee" width="2400" height="3600" fetchpriority="high" decoding="async"></div>
           </a>
           <a class="product-peek btn btn--sm" data-sizes="holes-tee" href="/products/holes-tee.html" aria-expanded="false" aria-label="Choose a size for &quot;Holes&quot; Tee">Choose a size</a>
           <div class="quick-add" data-handle="holes-tee" data-name="&quot;Holes&quot; Tee"><button type="button" class="qa-size" data-variant-id="gid://shopify/ProductVariant/49220948525273" data-size="S" aria-label="Add size S to cart">S</button><button type="button" class="qa-size" data-variant-id="gid://shopify/ProductVariant/49220948558041" data-size="M" aria-label="Add size M to cart">M</button><button type="button" class="qa-size" data-variant-id="gid://shopify/ProductVariant/49220948590809" data-size="L" aria-label="Add size L to cart">L</button></div>
@@ -894,7 +864,7 @@
             <div class="product-img" data-alt-src="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/30-OLI01742_800x.jpg.webp?v=1793247228"><img src="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/asr-shorts-steps_1200x.jpg.webp?v=1793247001" srcset="https://cdn.shopify.com/s/files/1/0751/4495/4073/files/asr-shorts-steps_400x.jpg.webp?v=1793247001 400w, https://cdn.shopify.com/s/files/1/0751/4495/4073/files/asr-shorts-steps_800x.jpg.webp?v=1793247001 800w, https://cdn.shopify.com/s/files/1/0751/4495/4073/files/asr-shorts-steps_1200x.jpg.webp?v=1793247001 1200w" sizes="(max-width: 768px) calc((100vw - 40px) / 2), calc((100vw - 76px) / 4)" alt="Asior ASR Shorts" width="2308" height="3464" loading="lazy" decoding="async"></div>
           </a>
           <a class="product-peek btn btn--sm" data-sizes="asr-shorts" href="/products/asr-shorts.html" aria-expanded="false" aria-label="Choose a size for ASR Shorts">Choose a size</a>
-          <div class="quick-add" data-handle="asr-shorts" data-name="ASR Shorts"><button type="button" class="qa-size" data-variant-id="gid://shopify/ProductVariant/49220936073433" data-size="S" aria-label="Add size S to cart">S</button><button type="button" class="qa-size" data-variant-id="gid://shopify/ProductVariant/49220936106201" data-size="M" aria-label="Add size M to cart">M</button><button type="button" class="qa-size" data-variant-id="gid://shopify/ProductVariant/49220936138969" data-size="L" aria-label="Add size L to cart">L</button></div>
+          <div class="quick-add" data-handle="asr-shorts" data-name="ASR Shorts"><button type="button" class="qa-size" data-variant-id="gid://shopify/ProductVariant/49220936073433" data-size="S" aria-label="Add size S to cart">S</button><button type="button" class="qa-size unavailable" data-variant-id="gid://shopify/ProductVariant/49220936106201" data-size="M" disabled aria-label="Size M, sold out">M</button><button type="button" class="qa-size" data-variant-id="gid://shopify/ProductVariant/49220936138969" data-size="L" aria-label="Add size L to cart">L</button></div>
         </div>
         <a class="product-link" href="/products/asr-shorts.html">
           <div class="product-title">ASR Shorts</div>
@@ -1349,19 +1319,18 @@
 
     // The first row is the LCP candidate, so it loads eagerly; the rest
     // are lazy. Never lazy-load the largest above-the-fold image.
-    /* The same sections the build writes (renderShopGrid): Black Friday
-       exclusives, Fall, then SHOP_REST_ORDER, then the rest. The live
+    /* The same sections the build writes (renderShopGrid): Fall, then
+       SHOP_REST_ORDER, then the rest. The live
        render used to draw one flat list and drop the headings. */
     const L = window.ASIOR_LAUNCH || {};
-    /* Black Friday and Fall are drawn from the WHOLE catalogue, never
+    /* Fall is drawn from the WHOLE catalogue, never
        thinned by "pick up where you left off": a shopper who had looked
        at the Polo and both shorts saw a Fall section holding only the
        Holes Tee (founder, 2026-11-27). Only the rest is de-duplicated. */
     const byH = new Map(catalog.map(p => [p.handle, p]));
-    const bf = ((L.BF_EXCLUSIVES && L.BF_EXCLUSIVES.handles) || []).map(h => byH.get(h)).filter(Boolean);
     const fallSet = new Set((L.FALL_PRODUCTS || []).map(p => p.handle));
     const fall = catalog.filter(p => fallSet.has(p.handle));
-    const used = new Set([...bf, ...fall].map(p => p.handle));
+    const used = new Set(fall.map(p => p.handle));
     const restPool = new Map(mainCatalog.map(p => [p.handle, p]));
     const first = (L.SHOP_REST_ORDER || []).map(h => restPool.get(h)).filter(p => p && !used.has(p.handle));
     first.forEach(p => used.add(p.handle));
@@ -1370,7 +1339,7 @@
     const block = (title, list) => list.length
       ? '<h2 class="shop-grid-heading">' + title + '</h2>' + list.map(p => card(p, n++ < 4)).join('')
       : '';
-    grid.innerHTML = block('Black Friday exclusives', bf) + block('Fall collection', fall) + block('More from Asior', rest);
+    grid.innerHTML = block('Fall collection', fall) + block('More from Asior', rest);
     bindQuickAdd(grid);
     // Outside the branch below: the reveal animation is skipped on a
     // pre-rendered page because the cards are already visible, but the
@@ -1411,7 +1380,7 @@
     // rule renderGrid() already uses for the main grid, applied here.
     const section = document.getElementById('shopRecent');
     section.innerHTML = `
-      <h2 class="rail-label">Get it before the sale ends</h2>
+      <h2 class="rail-label">Recently viewed</h2>
       <div class="shop-grid" id="shopRecentGrid">${seen.map((p, i) => card(p, i < 3, A.CARD_SIZES.grid)).join('')}</div>`;
     const recentGrid = document.getElementById('shopRecentGrid');
     bindQuickAdd(recentGrid);

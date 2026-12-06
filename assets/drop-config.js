@@ -124,8 +124,9 @@ window.ASIOR_DROP = {
      to undo, and the site is exactly what it was. */
   GATE: {
     /* The wall. False = assets/drop-gate.js returns immediately and
-       nothing is ever hidden. */
-    ON: true,
+       nothing is ever hidden. OFF since 2026-12-06: the gate existed
+       for the Black Friday drop, which ended 2026-12-01. */
+    ON: false,
 
     /* ---- THE WAY OUT -------------------------------------------
 
@@ -374,8 +375,10 @@ window.ASIOR_DROP = {
          head start was price only. The list now gets in at 1:30 with
          the password (PASS_SHA above) and ASIORLIST works from then;
          the clock and the wall wait for the public tier at 2:00. */
-      TO: '2026-11-27T20:00:00Z',
-      ENDS: '2026-12-01T03:00:00Z',   /* both discounts end Cyber Monday 9 PM CST, set 2026-11-27 */
+      /* Empty since 2026-12-06: the Black Friday discounts this counted
+         to expired 2026-12-01. Empty = no clock renders at all. */
+      TO: '',
+      ENDS: '',
       /* Reachable only if OPEN_AT is ever held later than TO. With
          both at 20:00 the wall lifts the moment this would appear,
          which is the correct behaviour -- a member who is told
@@ -384,7 +387,7 @@ window.ASIOR_DROP = {
       LIVE: 'Early access is live.',
     },
 
-    CTA: 'Black Friday VIP Access',
+    CTA: 'Join the list',
     /* CTA_SUB is gone. The founder asked for the screen stripped to a
        countdown, a signup and nothing else, and this line was a
        restatement of the two lines above it. */
@@ -410,8 +413,8 @@ window.ASIOR_DROP = {
        code being pulled in Shopify and the gate goes on promising
        something nothing will honour. Every percentage on this screen
        is computed. Do not type one here. */
-    LEDE: 'Massive Black Friday sale.',
-    LEDE_MEMBER: 'Massive Black Friday sale. {member}% off sitewide when you sign up.',
+    LEDE: 'Hear about the next drop first.',
+    LEDE_MEMBER: 'Hear about the next drop first.',
 
     /* ---- the members' half -------------------------------------
 
@@ -430,45 +433,10 @@ window.ASIOR_DROP = {
        because a members' offer nobody can redeem is worse than no
        offer. Fill in the code's real percentage, not the difference,
        and the line appears on the gate and on /vip. */
-    MEMBER_OFFER: {
-      /* ASIORLIST. Read back from Shopify 2026-11-23:
-
-           DiscountCodeNode/1578520248537
-           "ASIORLIST", status SCHEDULED, 20% off
-           startsAt 2026-11-27T19:30:00Z   (1:30 PM CST)
-           endsAt   2026-12-01T05:59:00Z
-           one use per customer, combines with nothing
-
-         THIS REPLACED ASIOR30, WHICH WAS DELETED on 2026-11-23, and
-         the reason is margin rather than preference. Landed cost on
-         the ASR Shorts is $26.00 against $35.99 retail -- a 1.38x
-         markup where the rest of the line runs 1.6x to 2.3x. At 30%
-         off that piece sells for $25.19 and loses 81c a unit before
-         card fees. 20% is the floor, not a starting position: do not
-         raise either tier.
-
-         It opens THIRTY MINUTES before the public tier, and that
-         head start is the real reason to be on the list -- more than
-         the ten extra points. OPEN_AT and COUNTDOWN.TO are both set
-         to 19:30 so the wall lifts exactly when a member can first
-         use the code; lifting it at 20:00 instead would leave the
-         list unable to reach the shop during the only window that
-         belongs to them. Every discount on this account
-         is combinesWith.orderDiscounts FALSE, so ASIOR30 does not add
-         10% to the automatic 20% -- it REPLACES it, and Shopify lets
-         a code outrank an automatic it cannot combine with. The
-         shopper who enters it pays 30% less; everybody else keeps the
-         automatic 20%. That is the founder's "20% sitewide and an
-         extra 10% for members", built the only way Shopify will
-         actually honour it.
-
-         PCT is the code's real percentage, never the difference. If
-         ASIOR30 is paused or its window moves in Shopify, both keys
-         go back to null in the same change or the gate is promising
-         something nothing will honour. */
-      PCT: 20,
-      CODE: 'ASIORLIST',
-    },
+    /* NULL since 2026-12-06: ASIORLIST (20%) read back EXPIRED in
+       Shopify, endsAt 2026-12-01. Null = no member discount named
+       anywhere -- gate, popup, or /extra10. */
+    MEMBER_OFFER: null,
     /* The FALLBACK only. While MEMBER_OFFER is live the gate computes
        the label from it ("Get 30% off"), so this is what the button
        says when there is no member offer to name -- it states what

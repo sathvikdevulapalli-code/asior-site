@@ -286,13 +286,13 @@
   <script>(function(){function mem(){var d={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}
     ['localStorage','sessionStorage'].forEach(function(n){var ok=false;try{var s=window[n];s.setItem('__asior_t','1');s.removeItem('__asior_t');ok=true}catch(e){}
       if(!ok){window.__asiorMemStorage=true;try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(e){}}});})();</script>
-  <script>(function(){var ON=/*GATE_ON*/true/*END_GATE_ON*/;if(!ON)return;try{
+  <script>(function(){var ON=/*GATE_ON*/false/*END_GATE_ON*/;if(!ON)return;try{
     var d=document.documentElement;
     /* Past the instant the wall lifts (GATE.OPEN_AT, else COUNTDOWN.TO,
        stamped below by the build) drop-gate.js never builds the gate,
        so hiding the page and preloading its film and fonts would only
        delay every page view of the sale. 0 = no automatic opening. */
-    var OPEN=/*GATE_OPEN_MS*/1795809600000/*END_GATE_OPEN_MS*/;if(OPEN&&Date.now()>=OPEN)return;
+    var OPEN=/*GATE_OPEN_MS*/0/*END_GATE_OPEN_MS*/;if(OPEN&&Date.now()>=OPEN)return;
     /* The password is remembered; a signup no longer opens anything
        (2026-11-27), so asior_gate_opened_at is not a reason to skip. */
     if(localStorage.getItem('asior_gate_pass'))return;
@@ -342,7 +342,6 @@
 
     <nav class="nav-main" id="siteNav">
       <button type="button" class="nav-close" id="navClose" aria-label="Close menu">Close</button>
-      <a href="/collections/black-friday-sale.html">Black Friday</a>
       <a href="/shop.html">Shop all</a>
       <a href="/collections/tops.html">Tops</a>
       <a href="/collections/bottoms.html">Bottoms</a>

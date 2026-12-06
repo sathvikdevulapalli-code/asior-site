@@ -85,11 +85,10 @@ window.ASIOR_LAUNCH = {
   CATEGORIES: [
     { slug: 'tops', name: 'Tops', handles: [
       'scripture-polo', 'holes-tee', 'ja-yu-blossom-tee',
-      'kova-eternal-lotus-graphic-t-shirt', 'jaguar-crewneck', 'jag-set-1',
+      'kova-eternal-lotus-graphic-t-shirt', 'jaguar-crewneck',
     ] },
     { slug: 'bottoms', name: 'Bottoms', handles: [
-      'black-jag-sweats', 'asr-sweats',   /* founder, 2026-11-27 */
-      'jag-shorts', 'asr-shorts', 'jaguar-sweats', 'jag-set-1',
+      'jag-shorts', 'asr-shorts', 'jaguar-sweats',
     ] },
     { slug: 'accessories', name: 'Accessories', handles: [
       'helia-pendant', 'jag-lanyard',
@@ -114,41 +113,11 @@ window.ASIOR_LAUNCH = {
      the two empty defaults every new Shopify store ships with.
      Generating pages for them would publish two permanently empty
      URLs into the sitemap. */
-  /* BLACK FRIDAY EXCLUSIVES -- the homepage row directly above Fall,
-     asked for by Ayush on 2026-11-27. The two preorder sweats, both
-     ACTIVE in Shopify at $45.99 in S/M/L (read back 2026-11-27):
-       Black JAG Sweats  black-jag-sweats  Product/10463329321177
-       ASR Sweats        asr-sweats        Product/10463312183513
-
-     Membership is this handle list, resolved against the live
-     catalogue at build time, the same way CATEGORIES works. A Shopify
-     collection with the same handle and the same two products was
-     created on 2026-11-27 at the founder's OK (Collection/
-     495165407449); move this entry to SHOPIFY_COLLECTIONS to make
-     Shopify the source of membership instead. It is NOT in the nav: Ayush corrected that the same
-     morning. build.js generates /collections/black-friday-exclusives
-     .html from it for the row's View all.
-
-     Set to null when the preorder window closes and the row, its
-     page and its View all link all go with it. */
-  BF_EXCLUSIVES: {
-    slug: 'black-friday-exclusives',
-    name: 'Black Friday Exclusives',
-    handles: ['black-jag-sweats', 'asr-sweats'],
-  },
-
-  /* Preorder shipping windows, shown on the CARD so somebody adding
-     from a grid knows before it is in their bag. Each one is copied
-     from the product's own Shopify description -- "In Production:
-     Ships in 4-6 weeks" on both, read back 2026-11-27 -- and build.js
-     warns at build time if the description stops saying it. Never
-     add a window here that Shopify's description does not state: a
-     shipping date is a promise the FTC Mail Order Rule holds us to. */
-  PREORDER_SHIP: {
-    'black-jag-sweats': 'Ships in 4\u20136 weeks',
-    'asr-sweats': 'Ships in 4\u20136 weeks',
-  },
-
+  /* Black Friday is over (sale ended 2026-12-01). The exclusives row,
+     its page and the preorder windows came off on 2026-12-06; both
+     sweats read back DRAFT in Shopify. Null/empty means nothing renders. */
+  BF_EXCLUSIVES: null,
+  PREORDER_SHIP: {},
   /* FLAT LAYS, served from this repo rather than Shopify.
 
      The concrete-floor flat lays Ayush sent on 2026-11-27 (OLI05382-
@@ -186,19 +155,9 @@ window.ASIOR_LAUNCH = {
     oli05388: [2400, 3600], oli05395: [2400, 3600],
   },
 
-  /* Shop all's order after Black Friday exclusives and Fall (founder,
-     2026-11-27): these four first, then everything else in
-     merchandising order. */
-  /* The Black Friday page: the two exclusives, then the Fall
-     collection, on one page, first in the nav (founder, 2026-11-27).
-     Its slug is not /black-friday -- that URL 302s to / for the Meta
-     ads (vercel.json). Null the key to take page and nav link down. */
-  SALE_PAGE: {
-    slug: 'black-friday-sale',
-    name: 'Black Friday',
-    handles: ['black-jag-sweats', 'asr-sweats', 'scripture-polo', 'jag-shorts', 'holes-tee', 'asr-shorts'],
-  },
-
+  /* Shop all's order after Fall (founder, 2026-11-27): these four
+     first, then everything else in merchandising order. */
+  SALE_PAGE: null,
   SHOP_REST_ORDER: ['jaguar-sweats', 'jaguar-crewneck', 'ja-yu-blossom-tee', 'kova-eternal-lotus-graphic-t-shirt'],
 
   SHOPIFY_COLLECTIONS: [

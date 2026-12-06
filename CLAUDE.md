@@ -60,6 +60,39 @@ Never invent product facts — prices, inventory, compare-at pricing,
 measurements, sizes, or copy — that aren't actually coming from Shopify
 or this config file.
 
+## State as of 2026-12-06: Black Friday is over, and so is ASIORTEN
+
+Read back from Shopify Admin on 2026-12-06. This overrides anything
+below that describes a live sale or a live code.
+
+- **Every Black Friday discount is EXPIRED** (10% Public, ASIORLIST,
+  EXTRA10, free lanyard, lanyards 40% off; all ended 2026-12-01). So is
+  "Any 2 pieces 15% off".
+- **ASIORTEN is EXPIRED too** (endsAt 2026-12-01). The site names **no
+  discount code** now. `ASIOR_OFFERS.CODE` in `promo-config.js` is the
+  one switch: null = no code anywhere (PDP trustline, cart, footer
+  signup); `{ CODE, PERCENT }` = that code, named everywhere, once it
+  is live in Shopify again. `Asior.liveCode()` reads it.
+- **Removed from the site:** the sale engine in `site.js` (markdowns,
+  clocks, marquee, ribbons, free-lanyard button, `BFCM_WINDOW`), the
+  homepage BLACK FRIDAY EXCLUSIVES row, the Black Friday nav link and
+  both BF collection pages, the popup's sale mode, and `/extra10`
+  (now a 302 to `/`, as are `/collections/black-friday-*`).
+- **The gate is OFF** (`GATE.ON: false`, `MEMBER_OFFER: null`,
+  countdown empty). It existed for the drop.
+- Black JAG Sweats, ASR Sweats and JAG Set are DRAFT in Shopify and
+  out of every config list.
+- Still true: free US shipping at $50 (delivery profile read back
+  2026-12-06).
+- **Stock counts:** the public Storefront token returns
+  `quantityAvailable: null` for every variant, so "N left" and LOW STOCK
+  never render. The fix is in Shopify Admin: give the Headless
+  storefront's token the `unauthenticated_read_product_inventory`
+  scope. Sold-out state (`availableForSale`) syncs fine.
+- Checkout already exits to `checkout.asiorclothing.com` (Storefront
+  `checkoutUrl`, observed 2026-12-06). The "Checkout domain, known gap"
+  section below is out of date.
+
 ## Discounts
 
 One live code: **ASIORTEN, 10% off, once per customer, no expiry.** It is

@@ -2322,300 +2322,20 @@
   }
 
   function shippingConfig() {
-    var s = window.ASIOR_SHIPPING || {};
-    var windowConfig = s.BFCM_WINDOW;
-    if (windowConfig && Date.now() >= Date.parse(windowConfig.START)
-      && Date.now() <= Date.parse(windowConfig.END)) {
-      var active = Object.assign({}, s);
-      active.FREE_THRESHOLD = windowConfig.FREE_THRESHOLD;
-      return active;
-    }
-    return s;
+    return window.ASIOR_SHIPPING || {};
   }
 
-  function isBfcmWindow() {
-    var windowConfig = (window.ASIOR_SHIPPING || {}).BFCM_WINDOW;
-    return Boolean(windowConfig && Date.now() >= Date.parse(windowConfig.START)
-      && Date.now() <= Date.parse(windowConfig.END));
+  /* The one discount code the site may name, from ASIOR_OFFERS.CODE in
+     promo-config.js. Null means no code is live in Shopify and every
+     line that would name one says something else instead. ASIORTEN
+     expired in Shopify on 2026-12-01 (read back 2026-12-06), so it is
+     null. Name kept so existing call sites still read the same. */
+  function liveCode() {
+    var c = (window.ASIOR_OFFERS || {}).CODE;
+    return c && c.CODE ? c : null;
   }
-
   function isDiscountCodeSuppressed() {
-    return isBfcmWindow();
-  }
-
-  /* ---- the Black Friday marquee --------------------------------------
-
-     A red band above everything, the words BLACK FRIDAY SALE running
-     across it. Asked for by the founder on 2026-11-27.
-
-     It is on screen only while the public tier is actually running --
-     SALE_LINE.FROM to UNTIL in promo-config.js, which is the Shopify
-     discount's own startsAt/endsAt -- so it can never announce a sale
-     that has not started or has ended. ?sale=preview shows it early
-     for an audit (remembered for the tab, in sessionStorage) and is
-     not linked anywhere. Under prefers-reduced-motion it stands still.
-     The words are the discount's real terms and name no code. */
-  function saleLive() {
-    var sale = ((window.ASIOR_SHIPPING || {}).BFCM_WINDOW || {}).SALE_LINE;
-    return !!(sale && Date.now() >= Date.parse(sale.FROM) && Date.now() < Date.parse(sale.UNTIL));
-  }
-
-  function salePreview() {
-    try {
-      if (/[?&]sale=preview\b/.test(location.search)) sessionStorage.setItem('asior_sale_preview', '1');
-      return sessionStorage.getItem('asior_sale_preview') === '1';
-    } catch (e) { return /[?&]sale=preview\b/.test(location.search); }
-  }
-
-  /* ---- time left, shared by the marquee, the PDP and the cart ----- */
-  function saleEndsAt() {
-    var sale = ((window.ASIOR_SHIPPING || {}).BFCM_WINDOW || {}).SALE_LINE;
-    return sale ? Date.parse(sale.UNTIL) : NaN;
-  }
-  function saleClockText() {
-    var left = saleEndsAt() - Date.now();
-    if (!isFinite(left) || left <= 0) return '00:00:00';
-    var s = Math.floor(left / 1000);
-    var d = Math.floor(s / 86400);
-    var h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
-    /* Days once there is more than one: "3d 04:12:33" reads as a date,
-       "76:12:33" reads as a typo. */
-    return (d ? d + 'd ' : '') + (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x;
-  }
-  function saleShowing() { return saleLive() || salePreview(); }
-  /* "Add yours": puts the free lanyard in the bag. Shopify's automatic
-     "free lanyard with any order" makes it $0 once something else is in
-     the cart. */
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-add-lanyard]');
-    if (!b || b.disabled) return;
-    e.preventDefault();
-    b.disabled = true; b.textContent = 'Adding\u2026';
-    addToShopifyCart(LANYARD_VARIANT, 1).then(function () {
-      b.textContent = 'Added';
-      if (/cart\.html/.test(location.pathname)) location.reload();
-    }).catch(function () { b.disabled = false; b.textContent = 'Try again'; });
-  });
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-sale-signup]');
-    if (!b) return;
-    /* Opens the popup's form in place; without it, the link goes to
-       /extra10, so the button always leads to a signup. */
-    if (window.AsiorDrop && window.AsiorDrop.openSaleForm) {
-      e.preventDefault();
-      window.AsiorDrop.openSaleForm('sale-button');
-    }
-  });
-
-  var saleTicker = null;
-  function tickSale() {
-    if (!saleShowing() || (saleEndsAt() - Date.now()) <= 0) {
-      /* The sale is over: every trace of it comes off the page on its
-         own, at the same instant the Shopify discounts stop applying. */
-      clearInterval(saleTicker); saleTicker = null;
-      var m = document.querySelector('.bf-marquee'); if (m) m.remove();
-      document.querySelectorAll('.sale-clock, .sale-tag, .sale-ribbon, .deal-chip, .sale-signup--cart').forEach(function (el) { el.remove(); });
-      document.querySelectorAll('[data-orig-announce]').forEach(function (t) {
-        t.innerHTML = t.getAttribute('data-orig-announce'); t.removeAttribute('data-orig-announce');
-      });
-      document.querySelectorAll('[data-orig-prop]').forEach(function (t) {
-        t.innerHTML = t.getAttribute('data-orig-prop'); t.removeAttribute('data-orig-prop'); t.classList.remove('is-sale');
-      });
-      restoreSalePrices();
-      return;
-    }
-    var t = saleClockText();
-    document.querySelectorAll('[data-sale-clock]').forEach(function (el) {
-      /* nodeValue, not textContent: rewriting the text node in place is
-         a characterData change, which watchSale's observer ignores, so
-         the clock does not re-run the markdown pass every second. */
-      if (el.firstChild && el.firstChild.nodeType === 3) { if (el.firstChild.nodeValue !== t) el.firstChild.nodeValue = t; }
-      else el.textContent = t;
-    });
-  }
-  function startSaleTicker() {
-    if (saleTicker) return;
-    tickSale();
-    saleTicker = setInterval(tickSale, 1000);
-  }
-
-  function renderSaleMarquee(live) {
-    var sale = ((window.ASIOR_SHIPPING || {}).BFCM_WINDOW || {}).SALE_LINE;
-    var existing = document.querySelector('.bf-marquee');
-    /* NO SEPARATE BAND since 2026-11-27 ("just delete it -- only ONE bar
-       at the top"). Its words now cycle in the announcement bar; this
-       only reports whether the sale is showing, and removes a band
-       left by an older page. */
-    if (existing) existing.remove();
-    if (sale && sale.MARQUEE && (live || salePreview())) { startSaleTicker(); return true; }
-    return false;
-    var show = false;
-    if (!show) { if (existing) existing.remove(); return false; }
-    if (existing) return true;
-    var bits = sale.MARQUEE;
-    var unit = bits.map(function (b) {
-      return '<span>' + escapeHtml(b).replace('{countdown}',
-        '<b class="bf-clock" data-sale-clock>' + saleClockText() + '</b>') + '</span>';
-    }).join('<i aria-hidden="true">✦</i>') + '<i aria-hidden="true">✦</i>';
-    /* The whole band is a link to the Black Friday exclusives -- the
-       founder asked for them at the top of the sale (2026-11-27). */
-    var el = document.createElement('a');
-    el.className = 'bf-marquee';
-    el.href = '/collections/black-friday-exclusives.html';
-    el.setAttribute('aria-label', 'Massive Black Friday sale. Shop Black Friday exclusives');
-    /* One copy is read, once, with no ticking clock in it -- a live
-       region rewriting itself every second is a screen-reader siren. */
-    el.innerHTML = '<p class="sr-only">' + escapeHtml(bits.join('. ').replace('Ends in {countdown}', 'Ends Monday at 9 PM Central')) + '</p>'
-      + '<div class="bf-marquee-track" aria-hidden="true">'
-      + '<div class="bf-marquee-run">' + unit + unit + unit + '</div>'
-      + '<div class="bf-marquee-run">' + unit + unit + unit + '</div>'
-      + '</div>';
-    document.body.insertBefore(el, document.body.firstChild);
-    startSaleTicker();
-    return true;
-  }
-
-  /* ---- the countdown beside the buy button and the checkout button -- */
-  function mountSaleClocks() {
-    if (!saleShowing()) return;
-    /* The Fall row says it is on sale, in words, while it is. Not
-       "restock": nothing was restocked (Shopify, 2026-11-27). */
-    /* The product page's free-shipping / ASIORTEN line becomes the
-       sale line while the sale runs. */
-    var prop = document.getElementById('pdSignupProp');
-    if (prop && !prop.querySelector('.sale-deal')) {
-      if (!prop.hasAttribute('data-orig-prop')) prop.setAttribute('data-orig-prop', prop.innerHTML);
-      prop.classList.add('is-sale');
-      /* EXTRA10 (Shopify, 2026-11-27) combines only with the public
-         10%, so 20% is the most any order gets -- said plainly, with
-         how to use it. */
-      prop.innerHTML = '<span class="sale-deal">Sign up and get an extra 10% off, 20% in all.</span>'
-        + '<a class="sale-cta" href="/extra10" data-sale-signup>Sign up free for an extra 10% off</a>'
-        + '<span class="sale-lanyard">Every Black Friday order gets a free lanyard. '
-        + '<button type="button" class="sale-signup" data-add-lanyard>Add yours</button></span>';
-    }
-    /* The same offer beside the cart's checkout clock. */
-    var cartClock = document.querySelector('.sale-clock--cart');
-    if (cartClock && !document.querySelector('.sale-signup--cart')) {
-      cartClock.insertAdjacentHTML('beforebegin', '<p class="sale-signup sale-signup--cart">'
-        + 'Sign up and get an extra 10% off, 20% in all.</p>'
-        + '<a class="sale-cta sale-cta--cart" href="/extra10" data-sale-signup>Sign up free for an extra 10% off</a>'
-        + '<p class="sale-signup sale-signup--cart sale-lanyard">Every Black Friday order gets a free lanyard. '
-        + '<button type="button" class="sale-signup" data-add-lanyard>Add yours</button></p>');
-    }
-    /* A ribbon on every card that can be bought (Amazon's "deal" tag,
-       in our type): top-right, clear of the badges top-left. */
-    document.querySelectorAll('.product .product-frame').forEach(function (f) {
-      if (f.querySelector('.sale-ribbon') || f.querySelector('.product-badge--sold')) return;
-      f.insertAdjacentHTML('afterbegin', '<span class="sale-ribbon">Black Friday deal</span>');
-    });
-    var fallTitle = document.querySelector('#lineup .home-row-title');
-    if (fallTitle && !fallTitle.querySelector('.sale-tag')) {
-      fallTitle.insertAdjacentHTML('beforeend', '<span class="sale-tag"> \u00b7 on sale</span>');
-    }
-    [['#addBtn', 'pd'], ['#checkoutBtn', 'cart'], ['.cart-drawer-checkout', 'drawer']].forEach(function (pair) {
-      document.querySelectorAll(pair[0]).forEach(function (btn) {
-        var prev = btn.previousElementSibling;
-        if (prev && prev.classList && prev.classList.contains('sale-clock')) return;
-        var p = document.createElement('p');
-        p.className = 'sale-clock sale-clock--' + pair[1];
-        p.innerHTML = '<span class="sale-clock-dot" aria-hidden="true"></span>Black Friday sale ends in '
-          + '<b data-sale-clock aria-hidden="true">' + saleClockText() + '</b>'
-          + '<span class="sr-only">Monday at 9 PM Central</span>';
-        btn.parentNode.insertBefore(p, btn);
-      });
-    });
-    startSaleTicker();
-  }
-
-  /* ---- the markdown ---------------------------------------------------
-
-     Every price on a card and on the product page shows the regular
-     price struck through and the price after the public 10% -- which is
-     what anyone actually pays at checkout, because the Shopify automatic
-     takes 10% off the whole order. Both numbers are real: the regular
-     price is the price, and the sale price is it less 10% rounded the
-     way Shopify rounds a percentage (down, to the cent).
-
-     Display only, and only inside the discount's window, so it cannot
-     outlive the discount: at 9 PM tickSale() puts the original prices
-     back. The cart keeps showing Shopify's own totals, which are the
-     ones charged. A price that already carries a verified compare-at
-     is left alone. */
-  var SALE_PCT = 10;
-  /* Lanyards are 40% off on their own (Shopify automatic, 2026-11-27). */
-  var SALE_PCT_BY_HANDLE = { 'jag-lanyard': 40 };
-  var LANYARD_VARIANT = 'gid://shopify/ProductVariant/49167909355737';
-  /* Shopify rounds a percentage discount DOWN to the cent: read back on
-     a live cart 2026-11-27, 10% of $42.99 came off as $4.29 (total
-     $38.70) and 20% as $8.59. Rounding to nearest showed $38.69 -- a
-     cent below what checkout charges. Floor matches it exactly. */
-  function saleCents(c, pct) { return c - Math.floor(c * (pct || SALE_PCT) / 100); }
-  function fmtMoney(c) {
-    var s = (c / 100).toFixed(2);
-    return '$' + (s.slice(-3) === '.00' ? s.slice(0, -3) : s);
-  }
-  function salePriceHTML(text, pct) {
-    var m = String(text).match(/^\s*(From\s+)?\$\s?([\d,]+(?:\.\d{1,2})?)\s*$/i);
-    if (!m) return null;
-    var cents = Math.round(parseFloat(m[2].replace(/,/g, '')) * 100);
-    if (!cents) return null;
-    var was = fmtMoney(cents), now = fmtMoney(saleCents(cents, pct));
-    /* "$39.99" next to "$36" reads as a typo: keep the cents whenever
-       the regular price shows them. */
-    if (/\./.test(m[2]) && now.indexOf('.') === -1) now += '.00';
-    /* Sale price only, in red, no struck-through regular price -- the
-       founder's call on 2026-11-27 ("I don't want them to see the
-       original price"). It is still the true price after the public
-       discount, rounded the way Shopify rounds. */
-    void was;
-    return (m[1] ? 'From ' : '')
-      + '<span class="sale-price"><span class="sr-only">Sale price </span>' + now + '</span>';
-  }
-  function applySalePrices(root) {
-    if (!saleShowing()) return;
-    (root || document).querySelectorAll('.product-price, #pdPrice, .pd-price').forEach(function (el) {
-      if (el.querySelector('.compare') && el.getAttribute('data-sale-html') !== el.innerHTML) {
-        /* someone else's compare-at: leave it */
-        if (!el.hasAttribute('data-sale-html')) return;
-      }
-      if (el.hasAttribute('data-sale-html') && el.getAttribute('data-sale-html') === el.innerHTML) return;
-      var card = el.closest && el.closest('[data-handle]');
-      var handle = card ? card.getAttribute('data-handle')
-        : (/lanyard/.test(location.pathname) ? 'jag-lanyard' : '');
-      var html = salePriceHTML(el.textContent, SALE_PCT_BY_HANDLE[handle]);
-      if (!html) return;
-      if (el.id === 'pdPrice') html += '<span class="deal-chip">Black Friday deal</span>';
-      el.setAttribute('data-orig-html', el.innerHTML);
-      el.innerHTML = html;
-      el.setAttribute('data-sale-html', el.innerHTML);
-      el.classList.add('is-on-sale');
-    });
-  }
-  function restoreSalePrices() {
-    document.querySelectorAll('[data-orig-html]').forEach(function (el) {
-      if (el.getAttribute('data-sale-html') === el.innerHTML) el.innerHTML = el.getAttribute('data-orig-html');
-      el.removeAttribute('data-orig-html'); el.removeAttribute('data-sale-html');
-      el.classList.remove('is-on-sale');
-    });
-  }
-
-  /* Cards and the PDP price are re-rendered by several scripts, so the
-     markdown and the clocks follow the DOM rather than each renderer. */
-  var saleObserverOn = false;
-  function watchSale() {
-    if (saleObserverOn || !saleShowing()) return;
-    saleObserverOn = true;
-    var pending = false;
-    var run = function () { pending = false; applySalePrices(document); mountSaleClocks(); };
-    run();
-    try {
-      new MutationObserver(function () {
-        if (pending || !saleShowing()) return;
-        pending = true;
-        (window.requestAnimationFrame || setTimeout)(run);
-      }).observe(document.body, { childList: true, subtree: true });
-    } catch (e) { /* no observer: the first pass stands */ }
+    return !liveCode();
   }
 
   /* ---- photographs arrive rather than pop (2026-11-27) ---------------
@@ -2682,49 +2402,6 @@
           if (msg.parentNode) msg.parentNode.removeChild(msg);
         }
       });
-      /* The Black Friday line, first, inside the discount's own
-         window and never outside it. See SALE_LINE in
-         promo-config.js. Idempotent: wireAnnounce() calls this too. */
-      var sale = ((window.ASIOR_SHIPPING || {}).BFCM_WINDOW || {}).SALE_LINE;
-      var saleOn = saleLive();
-      /* During the sale the grey bar says the sale and its clock,
-         instead of free shipping (founder, 2026-11-27). The original
-         messages are kept on the element and put back when it ends. */
-      if (renderSaleMarquee(saleOn)) {
-        if (!track.hasAttribute('data-orig-announce')) {
-          track.setAttribute('data-orig-announce', track.innerHTML);
-          /* Not data-sale-line: that marks the bar's old sale message,
-             which the code below removes while the marquee is up. */
-          /* The sale's lines, one at a time, flipping in place (the
-             bar's own rotation, wireAnnounce). The first carries the
-             clock; the sign-up line opens the popup's form. */
-          var lines = [
-            'Massive Black Friday sale <span aria-hidden="true">\u00b7</span> Ends in '
-              + '<b data-sale-clock aria-hidden="true">' + saleClockText() + '</b>'
-              + '<span class="sr-only">Monday at 9 PM Central</span>',
-            'Fall collection under $40',
-            'Free lanyard with every order',
-            '<a class="announce-signup" href="/extra10">Sign up free for an extra 10% off</a>'
-          ];
-          track.innerHTML = lines.map(function (h, k) {
-            return '<p class="announce-msg announce-sale' + (k === 0 ? ' is-on' : '') + '"'
-              + (k === 0 ? '' : ' aria-hidden="true"') + '>' + h + '</p>';
-          }).join('');
-        }
-        saleOn = false;
-      }
-      var saleEl = track.querySelector('[data-sale-line]');
-      if (saleOn && !saleEl && sale.TEXT) {
-        var cur = track.querySelector('.announce-msg.is-on');
-        if (cur) { cur.classList.remove('is-on'); cur.setAttribute('aria-hidden', 'true'); }
-        saleEl = document.createElement('p');
-        saleEl.className = 'announce-msg is-on';
-        saleEl.setAttribute('data-sale-line', '');
-        saleEl.textContent = sale.TEXT;
-        track.insertBefore(saleEl, track.firstChild);
-      } else if (!saleOn && saleEl && saleEl.parentNode) {
-        saleEl.parentNode.removeChild(saleEl);
-      }
       /* Whatever is left has to start visible. The removed message
          carried .is-on, so without this the bar would sit blank
          until the rotation's first tick. */
@@ -2740,9 +2417,9 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { syncTimedOfferCopy(); watchSale(); });
+    document.addEventListener('DOMContentLoaded', syncTimedOfferCopy);
   } else {
-    syncTimedOfferCopy(); watchSale();
+    syncTimedOfferCopy();
   }
 
   function freeShippingActive() {
@@ -2933,7 +2610,8 @@
      itself is marked up so it reads as something to copy. */
   function codeOfferHTML() {
     if (isDiscountCodeSuppressed()) return '';
-    var line = 'First order? Use code <strong>ASIORTEN</strong> for 10% off.';
+    var c = liveCode();
+    var line = 'First order? Use code <strong>' + escapeHtml(c.CODE) + '</strong> for ' + c.PERCENT + '% off.';
     return multiBuy() ? line + ' Not with the 2-piece offer.' : line;
   }
 
@@ -3047,7 +2725,7 @@
     shippingDetailHTML: shippingDetailHTML,
     returnsLine: returnsLine,
     shippingConfig: shippingConfig,
-    isBfcmWindow: isBfcmWindow,
+    liveCode: liveCode,
     isDiscountCodeSuppressed: isDiscountCodeSuppressed,
     isGeneratedImage: isGeneratedImage,
     compareAtVerified: compareAtVerified,
@@ -3057,7 +2735,7 @@
     normalizeProduct: normalizeProduct,
     withLocalPhotos: withLocalPhotos,
     cartIdGet: cartIdGet,
-    saleShowing: function () { return saleShowing(); },
+    saleShowing: function () { return false; },
     productCard: productCard,
     wireHoverSwap: wireHoverSwap,
     internationalLine: internationalLine,

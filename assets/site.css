@@ -4592,68 +4592,6 @@ html.asior-gated body { overflow: hidden; height: 100%; }
 }
 
 
-/* ===================================================================
-   2026-11-27 -- THE BLACK FRIDAY MARQUEE, AND A SPACING PASS.
-
-   Both asked for by the founder on drop day: a red BLACK FRIDAY SALE
-   band moving across the top, and more room around the type -- names
-   were sitting on their photographs and, on a phone, captions and row
-   headings ran to the very edge of the screen.
-
-   The red is the one colour on the site besides the photographs, and
-   it exists only while the sale does: assets/site.js draws the band
-   inside the Shopify discount's own window and removes it after.
-   =================================================================== */
-:root {
-  --sale-red: #C1121F;     /* white on it is 5.9:1 */
-  --sale-ink: #FFFFFF;
-}
-
-.bf-marquee {
-  position: relative;
-  z-index: 61;             /* over the announcement bar's 60 */
-  height: 38px;
-  overflow: hidden;
-  background: var(--sale-red);
-  color: var(--sale-ink);
-  display: flex;
-  align-items: center;
-}
-.bf-marquee-track {
-  display: flex;
-  width: max-content;
-  animation: bf-marquee 38s linear infinite;
-}
-.bf-marquee:hover .bf-marquee-track { animation-play-state: paused; }
-.bf-marquee-run {
-  display: flex;
-  align-items: center;
-  flex: none;
-  white-space: nowrap;
-}
-.bf-marquee-run span {
-  font-family: var(--font);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .22em;
-  text-transform: uppercase;
-  padding: 0 22px;
-}
-.bf-marquee-run i {
-  font-style: normal;
-  font-size: 10px;
-  opacity: .8;
-}
-@keyframes bf-marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bf-marquee { justify-content: center; }
-  .bf-marquee-track { animation: none; width: auto; }
-  .bf-marquee-run + .bf-marquee-run { display: none; }
-}
-
 /* ---- spacing --------------------------------------------------------- */
 .product-state { margin-top: 8px; line-height: 1.5; }
 
@@ -4678,66 +4616,6 @@ html.asior-gated body { overflow: hidden; height: 100%; }
   .gate-pass { margin: 18px 0 14px; }
   .gate-pass-row .field { height: 46px; }
 }
-
-/* ---- Black Friday: the markdown and the clocks (2026-11-27) ---------
-   Sale prices in a red light enough to read on the black page (the
-   band's own #C1121F is 3.4:1 on --bg, too low for 14px type; this is
-   6.6:1). Everything here is drawn by site.js only inside the
-   discount's window and taken off at the instant it ends. */
-:root { --sale-red-ink: #FF5A66; }
-.is-on-sale .compare,
-.product-price.is-on-sale .compare {
-  color: var(--muted);
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
-  margin-right: 8px;
-  font-weight: 400;
-}
-.is-on-sale .sale-price {
-  color: var(--sale-red-ink);
-  font-weight: 600;
-}
-
-.bf-marquee .bf-clock {
-  display: inline-block;
-  min-width: 11.5ch;           /* digits change width; the run must not jitter */
-  font-variant-numeric: tabular-nums;
-  font-weight: 800;
-  letter-spacing: .12em;
-}
-
-.sale-clock {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  background: var(--sale-red);
-  color: var(--sale-ink);
-  font-family: var(--font);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  line-height: 1.2;
-}
-.sale-clock b {
-  margin-left: auto;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .08em;
-}
-.sale-clock-dot {
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: var(--sale-ink);
-  flex: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sale-clock-dot { animation: sale-pulse 1.6s var(--ease-inout) infinite; }
-}
-@keyframes sale-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-.sale-clock--drawer { margin: 0 0 10px; }
 
 /* ---- the size picker on a card, redrawn 2026-11-27 ------------------
    The founder found it "kinda weird", and three things made it so: the
@@ -4808,43 +4686,6 @@ html.asior-gated body { overflow: hidden; height: 100%; }
   .product .product-frame .qa-size { font-size: 11px; letter-spacing: .06em; }
 }
 
-/* ---- the popup during the sale: the discount, the form, the code ---- */
-.drop-eyebrow--sale { color: var(--sale-red-ink); }
-.drop-sale-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin-top: 22px;
-  max-width: 420px;
-}
-.drop-sale-form[hidden], .drop-sale-done[hidden], .drop-actions[hidden] { display: none; }
-.drop-sale-form .field {
-  height: 50px;
-  padding: 0 2px;
-  font-size: 16px;
-  color: var(--ink);
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--field-line);
-  border-radius: 0;
-}
-.drop-sale-form .field:focus { outline: none; border-bottom-color: var(--ink); }
-.drop-consent { margin: 0; font-size: 10.5px; line-height: 1.55; color: var(--muted); }
-.drop-consent a { color: inherit; text-decoration: underline; }
-.drop-sale-msg { margin: 0; font-size: 12px; color: var(--ink); min-height: 1em; }
-.drop-sale-msg:empty { min-height: 0; }
-.drop-sale-done { margin-top: 22px; }
-.drop-code {
-  display: inline-block;
-  margin: 6px 0 14px;
-  padding: 14px 22px;
-  border: 1px dashed var(--ink);
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: .24em;
-  user-select: all;
-}
-
 /* ---- photographs fade up as they decode (see wireImageFade) -------- */
 html.img-fade .product-img > img:not(.alt-shot),
 html.img-fade .pd-gallery img,
@@ -4855,54 +4696,6 @@ html.img-fade .coll-banner img {
 html.img-fade .product-img > img.is-in:not(.alt-shot),
 html.img-fade .pd-gallery img.is-in,
 html.img-fade .coll-banner img.is-in { opacity: 1; }
-.sale-tag { color: var(--sale-red-ink); }
-
-/* ---- Black Friday: ribbon, deal chip, bars (2026-11-27) ------------ */
-a.bf-marquee { text-decoration: none; color: var(--sale-ink); }
-a.bf-marquee:focus-visible { outline: 2px solid var(--sale-ink); outline-offset: -4px; }
-.announce-sale {
-  color: #fff !important;
-  font-weight: 600;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  font-size: 12px !important;
-}
-.announce-sale b { font-variant-numeric: tabular-nums; color: var(--sale-red-ink); margin-left: 6px; }
-.announce:has(.announce-sale) { background: #1a0b0d; }
-
-.product-frame .sale-ribbon {
-  position: absolute;
-  top: 10px;
-  right: 0;
-  z-index: 3;
-  padding: 5px 10px 5px 12px;
-  background: var(--sale-red);
-  color: var(--sale-ink);
-  font-family: var(--font);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  line-height: 1;
-  clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
-  pointer-events: none;
-}
-@media (max-width: 760px) {
-  .product-frame .sale-ribbon { top: 8px; font-size: 9px; padding: 4px 8px 4px 11px; letter-spacing: .1em; }
-}
-.deal-chip {
-  display: inline-block;
-  margin-left: 10px;
-  padding: 3px 7px;
-  background: var(--sale-red);
-  color: var(--sale-ink);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  vertical-align: middle;
-}
-.pd-signup-prop.is-sale { color: var(--sale-red-ink); font-weight: 600; }
 
 /* ---- loading: a quiet sheen on a tile until its photograph arrives -- */
 @media (prefers-reduced-motion: no-preference) {
@@ -4918,75 +4711,3 @@ a.bf-marquee:focus-visible { outline: 2px solid var(--sale-ink); outline-offset:
 }
 @keyframes tile-sheen { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 .product-img { position: relative; }
-@media (max-width: 600px) { .deal-chip { display: none; } }
-.announce-sale > span[aria-hidden] { margin: 0 10px; }
-
-/* ---- the marquee, quieter (founder, 2026-11-27: "too much, hurts my
-   eyes, too big -- smaller, still moving, less stand-out"). A thin
-   oxblood band, small light type, slower; still a band of colour you
-   cannot miss, no longer a siren. ---------------------------------- */
-.bf-marquee {
-  height: 28px;
-  background: #4a0d14;
-  border-bottom: 1px solid rgba(255, 255, 255, .06);
-}
-.bf-marquee-run span {
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: .2em;
-  padding: 0 26px;
-  color: rgba(255, 255, 255, .88);
-}
-.bf-marquee-run i { font-size: 7px; opacity: .45; }
-.bf-marquee .bf-clock { font-weight: 600; color: #fff; }
-.bf-marquee-track { animation-duration: 70s; }
-.announce:has(.announce-sale) { background: #141416; }
-.announce-sale { font-size: 11px !important; font-weight: 500; letter-spacing: .16em; color: rgba(232,232,234,.9) !important; }
-.sale-signup {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid currentColor;
-  color: var(--sale-red-ink);
-  font: inherit;
-  font-weight: 600;
-  letter-spacing: .02em;
-  cursor: pointer;
-}
-.sale-signup:hover { color: #fff; }
-.sale-signup--cart { margin: 0 0 12px; font-size: 13px; }
-/* One bar only (2026-11-27): the sale lines flip in the announcement
-   bar. The sign-up line is a real button, so it has to receive taps --
-   messages are pointer-events: none by default. */
-.announce-msg.announce-sale.is-on { pointer-events: auto; }
-.announce-signup {
-  padding: 0;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid currentColor;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  cursor: pointer;
-}
-.announce-signup:hover { color: #fff; }
-a.announce-signup { text-decoration: none; }
-p.sale-signup--cart { border: 0; cursor: default; }
-.sale-lanyard { display: block; margin-top: 8px; color: var(--ink); font-weight: 500; }
-.sale-lanyard .sale-signup { color: var(--sale-red-ink); }
-
-/* Black Friday: the sign-up button under the sale line (PDP, cart). */
-.sale-cta {
-  display: block; width: 100%; box-sizing: border-box;
-  margin: 8px 0 10px; padding: 12px 14px;
-  border: 1px solid var(--ink); background: transparent; color: var(--ink);
-  font: 500 12px/1.2 Helvetica, 'Helvetica Neue', Arial, sans-serif;
-  letter-spacing: .08em; text-transform: uppercase; text-align: center;
-  text-decoration: none; border-radius: 0;
-}
-.sale-cta:hover { background: var(--ink); color: var(--bg); }
-.sale-cta--cart { margin-top: 0; }

@@ -131,68 +131,6 @@ window.ASIOR_SHIPPING = {
   // words "free shipping" anywhere.
   FREE_THRESHOLD: 50,
 
-  // Shopify evaluates TOTAL_PRICE for the free-shipping rate AFTER
-  // discounts, so during the sale the storefront has to quote a
-  // higher pre-discount number for $50 to survive to checkout.
-  //
-  // The figure changed on 2026-11-23 with the discount rebuild. It
-  // was 62.50, which is $50 / 0.80 -- correct while the automatic
-  // everyone got was 20%. That discount was deleted; the public
-  // tier is 10% now, so the number every visitor needs is
-  // $50 / 0.90 = $55.56.
-  //
-  // A LIST MEMBER using ASIORLIST gets 20% and so really does need
-  // $62.50. The site quotes the public figure, because that is the
-  // one true for anybody who has not entered a code, and quoting
-  // the higher number would tell most shoppers they need $7 more
-  // than they do. The cart's own free-shipping bar reads Shopify's
-  // live cart totals rather than this constant, so a member sees
-  // the truth there regardless.
-  //
-  // START is the moment the first tier opens -- 1:30 PM CST, when
-  // ASIORLIST becomes usable -- not 2:00, because a member
-  // discounting at 1:45 is already in the window where this
-  // adjustment matters.
-  BFCM_WINDOW: {
-    START: '2026-11-27T12:40:00-06:00',
-    // 9 PM CST on Cyber Monday. Both Shopify discounts end at
-    // 2026-12-01T03:00:00Z, set at the founder's direction on 2026-11-27
-    // (briefly 9 PM Black Friday, then moved), so this window, the
-    // marquee's countdown and the discounts all end at the same instant.
-    END: '2026-11-30T21:00:00-06:00',
-    FREE_THRESHOLD: 55.56,
-    // THE SALE, SAID ONCE AT THE TOP OF EVERY PAGE. Both Black Friday
-    // discounts are order-level and only show at checkout, so a card
-    // reads $42.99 and nothing on the page says a sale is running
-    // (Ayush, 2026-11-27). This line goes first in the announcement
-    // bar between FROM and UNTIL and nowhere outside them. It is the
-    // public automatic's own window and terms, read back 2026-11-27:
-    //   DiscountAutomaticNode/1578519625945 "Black Friday 2026 - 10%
-    //   Public", 10% off the order, no code, SCHEDULED,
-    //   startsAt 2026-11-27T20:00:00Z, endsAt 2026-12-01T05:59:00Z
-    // It names no code: ASIORLIST is for the list and is sent to them.
-    // If the discount moves or ends in Shopify, this moves with it.
-    SALE_LINE: {
-      FROM: '2026-11-27T18:40:00Z',   // both discounts' startsAt, moved to now at the founder's direction
-      UNTIL: '2026-12-01T03:00:00Z',   // both discounts' endsAt, read back 2026-11-27
-      TEXT: 'Massive Black Friday sale',
-      // The red marquee at the very top, same window, same terms. Each
-      // phrase is a true statement of the public automatic; none names
-      // a code. Empty array or null and the marquee never renders.
-      // {countdown} is replaced, every second, by the time left until
-      // UNTIL -- the real end of both discounts. The founder's wording:
-      // 10% is already off every price (the strikethroughs), and
-      // signing up takes it to 20% in all (ASIORLIST replaces the 10%;
-      // nothing stacks).
-      // Founder, 2026-11-27: no '10% off' anywhere, just the sale.
-      // 'Fall collection under $40' is true at sale prices: $38.70, $36.90,
-      // $36.00, $36.00 (Shopify, 2026-11-27). 'Sitewide' would not be --
-      // the Set is $72 and the sweats $41-42 on sale.
-      MARQUEE: ['Massive Black Friday sale', 'Fall collection under $40', 'Ends in {countdown}', 'Sign up for an extra 10% off'],
-    },
-  },
-
-  // Fulfilment time — how long before it ships. NOT delivery time.
   FULFILMENT: '1-2 business days',
 
   // null ON PURPOSE. US shipping is carrier-calculated now: Shopify
@@ -420,4 +358,11 @@ window.ASIOR_OFFERS = {
      offer -- in Shopify first, then restore this object. Nothing
      does it automatically. */
   MULTI_BUY: null,
+
+  /* The one discount code the site may name. NULL since 2026-12-06:
+     ASIORTEN reads back EXPIRED in Shopify (endsAt 2026-12-01), so the
+     product page, cart and footer name no code. To name one again,
+     create or extend it in Shopify first, then fill this in:
+       CODE: { CODE: 'ASIORTEN', PERCENT: 10 } */
+  CODE: null,
 };

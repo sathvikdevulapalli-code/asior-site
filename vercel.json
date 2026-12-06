@@ -12,10 +12,6 @@
       "destination": "/text.html"
     },
     {
-      "source": "/extra10",
-      "destination": "/extra10.html"
-    },
-    {
       "source": "/links",
       "destination": "/links.html"
     },
@@ -36,6 +32,21 @@
     },
     {
       "source": "/pages/vip",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/extra10",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/extra10.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/collections/black-friday-:rest(.*)",
       "destination": "/",
       "permanent": false
     },

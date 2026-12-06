@@ -59,7 +59,7 @@ const STATIC_PAGES = [
   '/manufacturing.html', '/privacy-policy.html', '/terms-of-service.html',
   '/shipping-policy.html', '/refund-policy.html',
   '/lanyard.html', '/text.html', '/archive.html', '/about.html',
-  '/waitlist.html', '/links', '/drop.html', '/extra10',
+  '/waitlist.html', '/links', '/drop.html',
 ];
 
 /* Handles that already have a hand-built page at their own URL.
@@ -401,11 +401,7 @@ ${bannerFiles.map((f, i) => `    <img src="/images/${flat(f) ? f + '-1200' : f}.
     html = html.replace('<body class="page--hero">', '<body>');
   }
 
-  /* The sale pages keep the order their config gives (exclusives
-     first); every other collection takes the merchandising sort. */
-  const keepOrder = (BF_EXCLUSIVES && c.slug === BF_EXCLUSIVES.slug)
-    || (LAUNCH.SALE_PAGE && c.slug === LAUNCH.SALE_PAGE.slug);
-  const grid = (keepOrder ? c.products : sortForMerchandising(c.products))
+  const grid = sortForMerchandising(c.products)
     .map((p, i) => shopCard(p, i < 4, CARD_SIZES.row))
     .filter(Boolean)
     .join('\n') + '\n';
@@ -1257,10 +1253,6 @@ const VERIFIED_COMPARE_AT = Array.isArray(LAUNCH.VERIFIED_COMPARE_AT)
 /* Filled by the collection pass, read by the sitemap. */
 let GENERATED_COLLECTIONS = [];
 
-/* The homepage's Black Friday row and its View all page. A config
-   handle list like CATEGORIES, but never in the nav. */
-const BF_EXCLUSIVES = LAUNCH.BF_EXCLUSIVES || null;
-
 /* Preorder windows by handle, copied from each product's Shopify
    description. See PREORDER_SHIP in launch-config.js. */
 const PREORDER_SHIP = LAUNCH.PREORDER_SHIP || {};
@@ -1318,14 +1310,10 @@ function withLocalPhotos(p) {
 
 const ALL_COLLECTIONS = [
   ...CATEGORIES.map(c => ({ ...c, source: 'config' })),
-  ...(BF_EXCLUSIVES ? [{ ...BF_EXCLUSIVES, source: 'config' }] : []),
-  ...(LAUNCH.SALE_PAGE ? [{ ...LAUNCH.SALE_PAGE, source: 'config' }] : []),
   ...SHOPIFY_COLLECTIONS.map(c => ({ ...c, source: 'shopify' })),
 ];
 
 const NAV_LINKS = [
-  /* Black Friday first while SALE_PAGE is set (founder, 2026-11-27). */
-  ...(LAUNCH.SALE_PAGE ? [[LAUNCH.SALE_PAGE.name, `/collections/${LAUNCH.SALE_PAGE.slug}.html`]] : []),
   ['Shop all', '/shop.html'],
   /* Accessories is deliberately NOT in the header.
 
@@ -1794,7 +1782,7 @@ const HEAD_PAGES = [
   'terms-of-service.html', 'fall-collection.html', 'lanyard.html',
   'shipping-policy.html', 'refund-policy.html',
   'text.html', 'index.html', 'archive.html', 'about.html', '404.html',
-  'links.html', 'extra10.html',
+  'links.html',
   'collection.html',
   /* The campaign page needs the shared head like any other: it is a
      real indexable page with the same analytics and the same DROP
@@ -1822,7 +1810,6 @@ const SHARED_MARKUP_PAGES = [
   ['refund-policy.html', HEADER_MINIMAL],
   ['fall-collection.html', HEADER_FULL],
   ['text.html', HEADER_FULL],
-  ['extra10.html', HEADER_FULL],
   ['waitlist.html', HEADER_FULL],
   ['drop.html', HEADER_FULL],
   ['archive.html', HEADER_FULL],
@@ -2085,13 +2072,11 @@ function renderShopGrid(products) {
   // uses. Everything below the fold stays lazy.
   const ordered = sortForMerchandising(products);
   const byH = new Map(ordered.map(p => [p.handle, p]));
-  /* Black Friday exclusives, then Fall, then the founder's order for the
-     rest (SHOP_REST_ORDER), then everything else. */
-  const bfHandles = (BF_EXCLUSIVES && BF_EXCLUSIVES.handles) || [];
-  const bf = bfHandles.map(h => byH.get(h)).filter(Boolean);
+  /* Fall, then the founder's order for the rest (SHOP_REST_ORDER),
+     then everything else. */
   const fallHandles = new Set((LAUNCH.FALL_PRODUCTS || []).map(p => p.handle));
   const fall = ordered.filter(p => fallHandles.has(p.handle));
-  const used = new Set([...bf, ...fall].map(p => p.handle));
+  const used = new Set(fall.map(p => p.handle));
   const restFirst = (LAUNCH.SHOP_REST_ORDER || []).map(h => byH.get(h)).filter(p => p && !used.has(p.handle));
   restFirst.forEach(p => used.add(p.handle));
   const other = [...restFirst, ...ordered.filter(p => !used.has(p.handle))];
@@ -2100,14 +2085,11 @@ function renderShopGrid(products) {
     .filter(Boolean)
     .join('\n');
   const sections = [];
-  if (bf.length) {
-    sections.push(`<h2 class="shop-grid-heading">Black Friday exclusives</h2>\n${cards(bf, 0)}`);
-  }
   if (fall.length) {
-    sections.push(`<h2 class="shop-grid-heading">Fall collection</h2>\n${cards(fall, bf.length)}`);
+    sections.push(`<h2 class="shop-grid-heading">Fall collection</h2>\n${cards(fall, 0)}`);
   }
   if (other.length) {
-    sections.push(`<h2 class="shop-grid-heading">More from Asior</h2>\n${cards(other, bf.length + fall.length)}`);
+    sections.push(`<h2 class="shop-grid-heading">More from Asior</h2>\n${cards(other, fall.length)}`);
   }
   return sections.join('\n') + '\n';
 }
@@ -2269,21 +2251,10 @@ function syncLineup(products) {
   let next = replaceBetween(html, '<!-- LINEUPGRID:START -->', '<!-- LINEUPGRID:END -->', rows);
   if (next === null) throw new Error('index.html: LINEUPGRID markers missing');
 
-  /* Black Friday Exclusives, above Fall. Empty when the config is
-     null or none of its handles is Active -- index.html hides an
-     empty row rather than showing a heading over nothing. */
-  const bf = BF_EXCLUSIVES
-    ? BF_EXCLUSIVES.handles.map(h => byHandle.get(h)).filter(Boolean)
-    : [];
-  const bfRows = bf.map(p => shopCard(p, false, CARD_SIZES.row))
-    .filter(Boolean).join('\n') + '\n';
-  next = replaceBetween(next, '<!-- BFXGRID:START -->', '<!-- BFXGRID:END -->', bfRows);
-  if (next === null) throw new Error('index.html: BFXGRID markers missing');
-
   /* The rest of the catalogue, under its own honest heading. Nothing
      is hidden by narrowing the Fall row -- these are the same cards,
      one section further down, no longer claiming to be Fall. */
-  const fallSet = new Set([...fall, ...bf].map(p => p.handle));
+  const fallSet = new Set(fall.map(p => p.handle));
   const rest = sortForMerchandising(products).filter(p => !fallSet.has(p.handle));
   const restRows = rest.map(p => shopCard(p, false, CARD_SIZES.row))
     .filter(Boolean).join('\n') + '\n';
@@ -2291,7 +2262,7 @@ function syncLineup(products) {
   if (next === null) throw new Error('index.html: RESTGRID markers missing');
 
   if (next !== html) fs.writeFileSync(target, next);
-  return fall.length + bf.length + rest.length;
+  return fall.length + rest.length;
 }
 
 function syncShopGrid(products) {
@@ -2572,7 +2543,7 @@ function syncSiteJsonLd() {
     console.log(`✓ homepage hero: ${syncHero()} campaign frame`);
     console.log(`✓ Organization + WebSite JSON-LD on the home page: ${syncSiteJsonLd()}`);
     checkPreorderShip(products);
-    console.log(`✓ homepage: ${syncLineup(products)} pieces across the Black Friday, Fall and other rows`);
+    console.log(`✓ homepage: ${syncLineup(products)} pieces across the Fall and other rows`);
     console.log(`✓ shop.html catalogue pre-rendered with ${syncShopGrid(products)} products`);
     console.log(`✓ archive.html listed ${syncArchive(products)} products`);
 
