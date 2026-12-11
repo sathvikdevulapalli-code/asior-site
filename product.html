@@ -1944,8 +1944,17 @@
        alongside a chart, where it is useful. */
     if (!tables && !model && !careBlock) return '';
 
+    /* A Shopify chart is copied from Asior's own published chart, which
+       prints chest as a flat width (e.g. 19.7) and waists as size
+       ranges (e.g. 28-30). The generic method below says "then double
+       it" and "garment measured flat", which contradicts both, so a
+       Shopify chart gets a plain note instead of a measuring method
+       this file can't vouch for (found 2026-12-11). */
+    const how = product.sizeChart
+      ? '<div class="pd-measure-how"><p class="pd-size-chart-note">From the Asior size chart, in inches with centimetres beside. Compare against a piece you already own and like the fit of.</p></div>'
+      : howToMeasure(kind);
     const body = tables
-      ? tables + model + careBlock + howToMeasure(kind)
+      ? tables + model + careBlock + how
       : model + careBlock;
 
     return body;
