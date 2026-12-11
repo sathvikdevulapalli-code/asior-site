@@ -1116,9 +1116,11 @@
 
   <main id="main">
 
-  <!-- The hero headline is the page's h1 now. It used to be a
-       visually hidden line here because the hero carried no heading of
-       its own; it does, so a second one would be two h1s on one page. -->
+  <!-- The hero carries no visible heading (photo + one CTA), and the
+       page shipped with no h1 at all (audit 2026-12-10). One visually
+       hidden h1, matching the page title. If a visible hero headline
+       comes back, make it the h1 and delete this line. -->
+  <h1 class="sr-only">ASIOR Fall 2026</h1>
   <section class="hero" aria-label="Asior Fall 2026 campaign">
     <div class="hero-art">
       <!-- HERO:START -->

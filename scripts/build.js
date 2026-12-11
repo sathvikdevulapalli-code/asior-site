@@ -838,6 +838,28 @@ function renderProductPage(template, p) {
     .replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${esc(img)}">`)
     .replace(/<meta name="twitter:image:alt" content="[^"]*">/, `<meta name="twitter:image:alt" content="${esc(alt)}">`);
 
+  /* Product Pin / Open Graph product tags. Pinterest reads og:type
+     product plus product:price:amount (required) and currency /
+     og:availability (optional) from the page head:
+     https://developers.pinterest.com/docs/web-features/product-rich-pins/
+     Price only when every variant costs the same -- one number nobody
+     is charged is worse than none (same rule as productJsonLd). */
+  {
+    const vs = p.variants.edges.map(e => e.node);
+    const prices = vs.map(v => parseFloat(v.price.amount)).filter(n => !isNaN(n));
+    const one = prices.length && Math.min(...prices) === Math.max(...prices);
+    const cur = vs[0] ? vs[0].price.currencyCode : 'USD';
+    const avail = vs.some(v => v.availableForSale) ? 'instock' : 'out of stock';
+    let tags = '<meta property="og:type" content="product">\n'
+      + '<meta property="og:brand" content="Asior">\n'
+      + `<meta property="og:availability" content="${avail}">`;
+    if (one) {
+      tags += `\n<meta property="product:price:amount" content="${prices[0].toFixed(2)}">`
+        + `\n<meta property="product:price:currency" content="${esc(cur)}">`;
+    }
+    html = html.replace(/<meta property="og:type" content="[^"]*">/, tags);
+  }
+
   // Shopify's own images aren't 1200x630; drop the dimension hints
   // rather than state wrong ones.
   if (lead) {
