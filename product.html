@@ -1885,7 +1885,16 @@
               <th scope="row">${A.escapeHtml(sz)}</th>
               ${chart.rows[sz].map(v => {
                 const n = Number(v);
-                return `<td>${isFinite(n) ? n + ' / ' + conv(n) : '\u2014'}</td>`;
+                if (v !== '' && v !== null && isFinite(n)) return `<td>${n} / ${conv(n)}</td>`;
+                /* A published range such as a waist of "28-30" (the
+                   brand's own chart prints waists that way): convert
+                   each end, never collapse it to a midpoint. */
+                const m = /^\s*(\d+(?:\.\d+)?)\s*[-\u2013]\s*(\d+(?:\.\d+)?)\s*$/.exec(String(v));
+                if (m) {
+                  const a = Number(m[1]), b = Number(m[2]);
+                  return `<td>${a}\u2013${b} / ${conv(a)}\u2013${conv(b)}</td>`;
+                }
+                return '<td>\u2014</td>';
               }).join('')}
             </tr>`).join('')}
         </tbody>
@@ -1935,8 +1944,17 @@
        alongside a chart, where it is useful. */
     if (!tables && !model && !careBlock) return '';
 
+    /* A Shopify chart is copied from Asior's own published chart, which
+       prints chest as a flat width (e.g. 19.7) and waists as size
+       ranges (e.g. 28-30). The generic method below says "then double
+       it" and "garment measured flat", which contradicts both, so a
+       Shopify chart gets a plain note instead of a measuring method
+       this file can't vouch for (found 2026-12-11). */
+    const how = product.sizeChart
+      ? '<div class="pd-measure-how"><p class="pd-size-chart-note">From the Asior size chart, in inches with centimetres beside. Compare against a piece you already own and like the fit of.</p></div>'
+      : howToMeasure(kind);
     const body = tables
-      ? tables + model + careBlock + howToMeasure(kind)
+      ? tables + model + careBlock + how
       : model + careBlock;
 
     return body;
@@ -2950,7 +2968,12 @@
         '@type': 'Offer',
         price: v0 ? v0.price : undefined,
         priceCurrency: v0 ? v0.currency : 'USD',
-        availability: v0 && v0.available
+        // Product-level availability: in stock if ANY variant can be
+        // bought. Using v0 (the selected variant, or variants[0] when no
+        // size is picked yet) told crawlers JAG Sweats was out of stock
+        // because XS is sold out while S/M/L were buyable (audit
+        // 2026-12-10). Matches productJsonLd() in scripts/build.js.
+        availability: product.variants.some(v => v.available)
           ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
         itemCondition: 'https://schema.org/NewCondition',
         url: location.origin + productUrl(product.handle),

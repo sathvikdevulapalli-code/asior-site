@@ -139,10 +139,18 @@
   // A small informational notice does not gate tracking. An opt-out is
   // persisted locally, revokes the current SDK session, and reloads.
   var panel;
+  function optedOut() {
+    try { return window.localStorage.getItem('asior_ads_optout') === '1'; }
+    catch (err) { return false; }
+  }
   function optOut() {
     try {
       window.localStorage.setItem('asior_ads_optout', '1');
     } catch (err) { /* still stop this page's sends if storage is blocked */ }
+    /* The notice has done its job once the visitor has chosen. Without
+       this the reload below brought the banner straight back, still
+       offering "Opt out" to someone who just did (audit 2026-12-10). */
+    try { window.sessionStorage.setItem('asior_ads_notice_dismissed', '1'); } catch (err) {}
     try { if (window.fbq) window.fbq('consent', 'revoke'); } catch (err) {}
     window.location.reload();
   }
@@ -165,6 +173,9 @@
       });
     }
 
+    // A stored opt-out is a final answer: no notice on any later page.
+    // The footer "Your Privacy Choices" link stays available above.
+    if (optedOut()) return;
     try { if (window.sessionStorage.getItem('asior_ads_notice_dismissed') === '1') return; }
     catch (err) { /* show the notice if session storage is blocked */ }
     panel = document.createElement('section');
