@@ -45,6 +45,7 @@ window.ASIOR_LINKS = {
     { label: 'Lookbook',        href: '/community.html',   note: 'The collection, worn' },
     { label: 'Waitlist',        href: '/waitlist.html',    note: 'First to know when something drops' },
     { label: 'Archive',         href: '/archive.html',     note: 'Everything made so far' },
+    { label: 'Manufacturing',   href: '/manufacturing.html', note: 'Get your own line made' },
     { label: 'Instagram',       href: 'https://www.instagram.com/asior_clothing/', external: true },
     { label: 'TikTok',          href: 'https://www.tiktok.com/@asiorclothing.com', external: true },
     { label: 'Contact',         href: '/contact.html' },
