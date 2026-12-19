@@ -4689,13 +4689,15 @@ html.asior-gated body { overflow: hidden; height: 100%; }
 /* ---- photographs fade up as they decode (see wireImageFade) -------- */
 html.img-fade .product-img > img:not(.alt-shot),
 html.img-fade .pd-gallery img,
-html.img-fade .coll-banner img {
+html.img-fade .coll-banner img,
+html.img-fade .look img {
   opacity: 0;
   transition: opacity .55s var(--ease-img), transform 1.1s cubic-bezier(.16, .7, .2, 1);
 }
 html.img-fade .product-img > img.is-in:not(.alt-shot),
 html.img-fade .pd-gallery img.is-in,
-html.img-fade .coll-banner img.is-in { opacity: 1; }
+html.img-fade .coll-banner img.is-in,
+html.img-fade .look img.is-in { opacity: 1; }
 
 /* ---- loading: a quiet sheen on a tile until its photograph arrives -- */
 @media (prefers-reduced-motion: no-preference) {

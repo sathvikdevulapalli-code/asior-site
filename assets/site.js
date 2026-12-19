@@ -2005,7 +2005,7 @@
     try {
       var cfg = node && ((window.ASIOR_LAUNCH || {}).LOCAL_PHOTOS || {})[node.handle];
       if (!cfg) return node;
-      var alt = 'Asior ' + displayName(node.handle, node.title);
+      var alt = brandAlt(displayName(node.handle, node.title));
       var orig = ((node.images && node.images.edges) || []).map(function (e) { return e.node; });
       var lead = cfg.lead ? localPhoto(cfg.lead, alt) : leadImage(node.featuredImage, orig, node.handle);
       var rest = orig.filter(function (im) { return im && (!lead || im.url !== lead.url); });
@@ -2203,11 +2203,19 @@
     featured: '(max-width: 768px) 97vw, 48vw',
   };
 
+  /* "Asior " + name, unless the name already starts with Asior. The
+     lanyard's Shopify title is "Asior Lanyard", so the old blind prefix
+     read "Asior Asior Lanyard" to every screen reader (audit 2026-12-19). */
+  function brandAlt(name) {
+    name = String(name || '');
+    return /^asior\b/i.test(name.trim()) ? name : 'Asior ' + name;
+  }
+
   function productCard(p, opts) {
     opts = opts || {};
     var media = p.image
       ? imgTag(p.image, {
-          alt: 'Asior ' + p.name,
+          alt: brandAlt(p.name),
           eager: !!opts.eager,
           sizes: opts.sizes || CARD_SIZES.grid,
         })
@@ -2350,7 +2358,7 @@
     try {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var root = document.documentElement;
-      var SEL = '.product-img > img, .pd-gallery img, .coll-banner img';
+      var SEL = '.product-img > img, .pd-gallery img, .coll-banner img, .look img';
       var mark = function (img) { img.classList.add('is-in'); };
       var markDone = function (scope) {
         (scope || document).querySelectorAll(SEL).forEach(function (img) {
@@ -2704,6 +2712,7 @@
 
   // -----------------------------------------------------------------
   window.Asior = {
+    brandAlt: brandAlt,
     wireHeroCta: wireHeroCta,
     dropConfig: dropConfig,
     comingCard: comingCard,
@@ -3017,7 +3026,7 @@
     var date = when.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     return '\n      <div class="product product--coming" data-handle="' + escapeAttr(p.handle) + '">'
       + '<div class="product-frame">'
-      + '<div class="product-img">' + (p.image ? imgTag(p.image, { alt: 'Asior ' + p.name, sizes: CARD_SIZES.grid }) : '')
+      + '<div class="product-img">' + (p.image ? imgTag(p.image, { alt: brandAlt(p.name), sizes: CARD_SIZES.grid }) : '')
       + '</div>'
       + '<span class="product-badge product-badge--coming">Coming ' + escapeHtml(date) + '</span>'
       + '</div>'

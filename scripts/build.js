@@ -2007,7 +2007,7 @@ function shopCard(p, eager, sizes) {
       + `src="${esc(img.w1200 || img.url)}" `
       + (srcset ? `srcset="${srcset}" ` : '')
       + `sizes="${sizes || CARD_SIZES.grid}" `
-      + `alt="${esc('Asior ' + name)}" `
+      + `alt="${esc(/^asior\b/i.test(String(name).trim()) ? name : 'Asior ' + name)}" `
       + (img.width ? `width="${esc(img.width)}" ` : '')
       + (img.height ? `height="${esc(img.height)}" ` : '')
       + (eager ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"')
