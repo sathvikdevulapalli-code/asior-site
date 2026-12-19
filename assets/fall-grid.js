@@ -113,7 +113,7 @@
     const A = window.Asior;
     const media = p.image
       ? A.imgTag(p.image, {
-          alt: 'Asior ' + p.name, eager: eager,
+          alt: (A.brandAlt ? A.brandAlt(p.name) : 'Asior ' + p.name), eager: eager,
           sizes: '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px',
         })
       : '';
