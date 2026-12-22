@@ -60,6 +60,48 @@ Never invent product facts — prices, inventory, compare-at pricing,
 measurements, sizes, or copy — that aren't actually coming from Shopify
 or this config file.
 
+## The quiet redesign (founder, 2026-12-22). Overrides anything below on look
+
+"Way cleaner", "less", "too many things grabbing attention", "the red
+doesn't fit", fonts "like how we did it before". So:
+
+- **Colour:** black, off-white, photographs. The oxblood is gone from
+  every surface. Do not bring a sale colour back.
+- **Type:** the old gate's pair, self-hosted. **Inter Tight** for
+  everything read or pressed (`--font`), **Anton** (`.display`,
+  `--font-head`) for page titles, row headings and the phone menu,
+  Pinyon for the signature only. UI is sentence case with no tracking;
+  only Anton is set in capitals. The "system Helvetica" and "labels all
+  caps" rules under Brand and design are retired.
+- **Homepage, five sections:** hero, Fall (4), Bundles, Lookbook, More
+  from Asior (4). The category tiles, waitlist band, story, campaign
+  band and leopard strip are gone. Adding a sixth means removing one.
+- **One gutter:** `--page-pad` on desktop for header, hero, rows, grids
+  and footer; 16px on a phone.
+- **Sale, said once per place:** the bar (with the clock, not rotating
+  while the sale runs), the hero, struck prices, and one muted clock
+  line by checkout. No tags on cards and no clock on the product page.
+  The clock shows days and hours until the last day, then seconds.
+  `data-sale` / `data-sale-over` still swap everything at `END`.
+- **Bundles are shoppable.** `ASIOR_SALE.PAIRS` in `promo-config.js`.
+  `bundlesHTML()` in `build.js` writes the tiles (home and sale page);
+  `renderSalePairs` / `openBundle` in `site.js` keep prices live, drop a
+  sold-out pair and open the size picker. Both pieces go in as **one**
+  `cartLinesAdd` (`addLinesToCart`), so a bundle is never half added. A
+  size is never preselected. The product page lists its bundles under
+  Buy it now (`renderPdPairs`). The discount is Shopify's own automatic
+  one; all six totals matched real carts on 2026-12-22. Those four
+  "Pair:" discounts have **no end date** in Shopify, while the site
+  stops showing them at `END`.
+- **Motion:** headline lines rise on load; the hero and lookbook drift
+  with scroll (`data-drift`, `wireDrift`); photographs uncover from the
+  foot as they arrive; a bundle's two photographs slide together and the
+  plus lands on the seam; pages cross-fade. All off under reduced
+  motion. A card redrawn with live prices does not animate twice
+  (`keepSeen`). This replaces the "four ambient effects" list.
+- The cookie notice is one slim line at z-index 55, under the bag, menu
+  and dialogs: it must never cover Checkout.
+
 ## State as of 2026-12-06: Black Friday is over, and so is ASIORTEN
 
 Read back from Shopify Admin on 2026-12-06. This overrides anything

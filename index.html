@@ -170,8 +170,6 @@
     font-weight: 800;
     font-size: clamp(22px, 2.4vw, 30px);
     line-height: 0.98;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
     margin: 0;
   }
 
@@ -180,8 +178,6 @@
   .peek-label {
     font-family: var(--font-mono);
     font-size: var(--t-xs);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
     color: var(--muted);
     margin-top: 4px;
   }
@@ -240,8 +236,6 @@
   .peek-wait {
     font-family: var(--font-mono);
     font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--muted);
     padding: 60px 30px;
     text-align: center;
@@ -282,513 +276,120 @@
     .product-peek { opacity: 1; transform: none; pointer-events: auto; }
   }
 
-  /* ---------- full-bleed campaign banner ----------
-
-     One photograph edge to edge, a flat dark overlay across all of it
-     so the transparent header and the one link stay legible wherever
-     they land, and a single underlined text link near the foot. No
-     headline, no eyebrow, no button box.
-
-     The picture is 2:3 and the banner is wide, so object-fit: cover
-     crops it; object-position keeps the four figures and their full
-     outfits inside the crop rather than centring on the concrete. */
+  /* ---------- the hero ----------
+     One photograph, edge to edge, and the words in its empty left half.
+     data-drift="hero" (wireDrift in assets/site.js) feeds --p, 0 at the
+     top of the page to 1 when the hero has scrolled away: the frame
+     draws in to the grid's own margins while the picture lags behind. */
   .hero {
+    --p: 0;
     position: relative;
-    display: block;
-    /* Was min(86vh, 905px): 774px at a 900px viewport, so the banner
-       alone was most of the first screen and the clothes under it
-       started below the fold. Shorter, and the grid is in view while
-       the banner is still on it. */
-    /* Nearly the whole first screen, like the reference (860px of a
-       900px window at 1440). The announcement bar is the rest. */
-    height: min(calc(100svh - 40px), 920px);
-    min-height: 520px;
-    padding: 0;
+    display: flex;
+    align-items: flex-end;
+    height: calc(100svh - var(--announce-h));
+    min-height: 540px;
+    max-height: 1100px;
     overflow: hidden;
-    background: var(--surface);
+    color: #fff;
   }
-
-  .hero[hidden] { display: none; }
-  .hero-art { display: block; height: 100%; width: 100%; }
-  /* The frame carries the page's own surface colour, so the moment
-     before the photograph decodes is a dark panel rather than a flat
-     black hole the width of the screen. */
-  .hero-figure { display: block; height: 100%; min-width: 0; min-height: 0; overflow: hidden; background: var(--surface); }
+  .hero-art {
+    position: absolute;
+    inset: 0;
+    background: var(--surface);
+    clip-path: inset(0 calc(var(--p) * var(--page-pad)) calc(var(--p) * var(--page-pad)));
+  }
+  .hero-figure { display: block; height: 100%; animation: hero-settle 2s var(--ease-out) both; }
   .hero-figure img {
     width: 100%;
     height: 100%;
     display: block;
     object-fit: cover;
+    object-position: center 35%;
+    /* A tenth larger from its left edge, which moves the two of them
+       right and leaves the wall for the words. */
+    transform-origin: 0 12%;
+    transform: translate3d(0, calc(var(--p) * 14%), 0) scale(1.12);
   }
-  /* Both faces and the shorts in frame, concrete trimmed.
-
-     Re-measured for the shorts photograph on 2026-10-27. The frame is
-     2:3 and the banner is a landscape band, so cover shows about 40%
-     of the picture's height at 1440 and 32% at 1920 -- the crop is
-     the whole design decision, not a detail.
-
-     Measured against the source: 30% clipped the top of the standing
-     model's hair, and 38% cut her head off outright while bringing
-     the hem of the shorts in. 22% is the lowest value that keeps both
-     heads whole, and it still carries both faces and the Asior script
-     and leopard stripe on the shorts. Ayush's brief put the heads
-     first, so the hem is what gives. */
-  .hero-figure img { object-position: center 38%; }
-
-  /* Motion: the photograph settles from a slight zoom as the page
-     opens, and the one link rises in after it. Slow and once. */
-  @keyframes hero-settle { from { transform: scale(1.08); } to { transform: scale(1); } }
-  @keyframes hero-rise { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
-  .hero-figure img { animation: hero-settle 2.6s cubic-bezier(.16, .7, .2, 1) both; will-change: transform; }
-  /* The grid is its own section, not a continuation of the banner.
-     It had no base rule at all, so at desktop widths the first row of
-     photographs started at the pixel the hero ended and the two read
-     as one block. The reference separates them with space and nothing
-     else -- no rule, no heading. That held while the homepage was one
-     undifferentiated run of products; it stopped holding the moment
-     the page had to say which row is the Fall collection and which is
-     everything else, so each row now carries one small label. */
-  .home-row {
-    padding: clamp(40px, 5.5vw, 76px) 20px 0;
-  }
-
-  .home-row + .home-row { padding-top: clamp(48px, 6vw, 86px); }
-
-  /* A quiet band, not a hero. One rule above and below, one line,
-     one link. Tokens only. */
-  .nextup {
-    padding: clamp(44px, 5vw, 72px) 20px;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .nextup-copy {
-    max-width: 640px;
-    margin: 0 auto;
-    text-align: center;
-  }
-
-  .nextup-eyebrow {
-    margin: 0 0 10px;
-    font-size: var(--t-sm);
-    font-weight: 500;
-    letter-spacing: .22em;
-    text-transform: uppercase;
-    color: var(--ink);
-  }
-
-  .nextup-note {
-    margin: 0 0 18px;
-    font-size: var(--t-base);
-    color: var(--muted);
-  }
-
-  .nextup-link {
-    /* inline-flex, not inline-block: min-height on an inline-block
-       grows the box downwards and leaves the label sitting high in
-       it. */
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 22px;
-    min-height: 44px;
-    border: 1px solid var(--field-line);
-    color: var(--ink);
-    font-size: var(--t-sm);
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    text-decoration: none;
-  }
-
-  .nextup-link:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-
-  /* A row says what it is, in the same quiet label the rest of the
-     interface uses. Tokens only, so this survives a palette change. */
-  .home-row-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 26px;
-  }
-
-  .home-row-title {
-    margin: 0;
-    font-size: var(--t-sm);
-    font-weight: 500;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--ink);
-  }
-
-  .home-row-link {
-    font-size: var(--t-xs);
-    letter-spacing: .08em;
-    text-transform: uppercase;
-    color: var(--muted);
-    text-decoration: none;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 2px;
-  }
-
-  .home-row-link:hover { color: var(--ink); border-bottom-color: var(--ink); }
-  .home-row:last-of-type { padding-bottom: clamp(48px, 6vw, 86px); }
-
-  .hero-cta { animation: hero-rise .9s cubic-bezier(.2, .7, .2, 1) .6s both; }
-  @media (prefers-reduced-motion: reduce) {
-    .hero-figure img, .hero-cta { animation: none; }
-  }
-
-  /* A flat 20% black is what the reference banner uses, and measured
-     on THIS photograph it was not nearly enough: pale concrete and a
-     white drawstring sit directly behind the type, and the link came
-     out at 1.18:1 against white, the nav links at 1.8-2.2:1. Unreadable.
-
-     So: a light flat wash for mood, plus a scrim at each end where
-     text actually sits -- the header at the top, the link at the
-     bottom. The middle of the frame, which is all four garments, keeps
-     a 12% wash and nothing more, so the photograph is not darkened to
-     solve a problem that only exists at its edges. Every stop is
-     translucent; an opaque one draws a line across the picture. */
-  .hero::after {
+  .hero-art::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(to bottom,
-        rgba(0, 0, 0, .70) 0,
-        rgba(0, 0, 0, .62) 20%,
-        rgba(0, 0, 0, .26) 31%,
-        rgba(0, 0, 0, 0) 42%),
-      /* The bottom fade is gone. It existed to dissolve the photograph
-         into a near-black page; fading a photograph into white washes
-         its lower third out instead, and the reference simply ends its
-         hero on a clean edge against the grid. A short scrim stays
-         only where the CTA sits, so the button has something to read
-         against whatever the picture happens to be there. */
-      linear-gradient(to top,
-        rgba(0, 0, 0, .46) 0,
-        rgba(0, 0, 0, .22) 9%,
-        rgba(0, 0, 0, 0) 22%),
-      rgba(0, 0, 0, 0.12);
+      linear-gradient(to bottom, rgba(0, 0, 0, .58), rgba(0, 0, 0, 0) 170px),
+      radial-gradient(120% 90% at 0% 100%, rgba(0, 0, 0, .78), rgba(0, 0, 0, .34) 42%, rgba(0, 0, 0, 0) 68%);
   }
-
-  .hero-cta {
-    position: absolute;
-    left: 50%;
-    bottom: clamp(38px, 7vh, 76px);
-    transform: translateX(-50%);
-    z-index: 2;
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    padding: 0 var(--page-pad) 44px;
+    transform: translate3d(0, calc(var(--p) * -60px), 0);
+    opacity: calc(1 - var(--p) * 1.4);
+  }
+  .hero-title { margin: 0; font-size: clamp(64px, 7.6vw, 124px); }
+  /* Each line rises out of its own edge. The padding keeps the clip off
+     the letters. */
+  .hero-title > span { display: block; overflow: hidden; }
+  .hero-title > span > span { display: block; animation: hero-line 1.1s var(--ease-out) .15s both; }
+  .hero-title > span + span > span { animation-delay: .25s; }
+  .hero-line { margin: 18px 0 0; font-size: 16px; line-height: 1.5; animation: hero-fade .9s var(--ease-out) .6s both; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 26px; animation: hero-fade .9s var(--ease-out) .72s both; }
+  .hero-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 44px;
-    padding: 0 4px;
-    border: 0;
-    border-bottom: 1px solid #fff;
-    background: none;
-    color: #fff;
-    font-family: var(--font);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    text-decoration: none;
-    text-shadow: 0 1px 12px rgba(0, 0, 0, .45);
-    transition: opacity var(--dur) var(--ease-out);
-  }
-
-  .hero-cta[hidden] { display: none; }
-
-  .hero-cta:hover { opacity: 0.72; }
-  .hero-cta:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
-
-  /* ---------- second editorial story ----------
-  /* ---------- campaign band ----------
-
-     This had NO rule outside the phone media query, so on every
-     desktop width the section was unstyled: a 1600x2400 portrait
-     rendered at its natural height -- 2519px measured at 1440, nearly
-     three screens of one photograph to scroll past -- and
-     .campaign-copy, which is written as an overlay with left/right/
-     bottom offsets, fell into normal flow underneath it because
-     nothing had made it absolute.
-
-     The band is a crop now, not the whole portrait: a fixed height,
-     the photograph covering it, and the copy back on top of the
-     picture where it belongs. 56vw of a portrait frame is a wide
-     landscape slice, which is what an editorial band is, and the
-     subject sits in the upper middle of this frame so the crop is
-     taken from there. */
-  .campaign-frame {
-    position: relative;
-    display: block;
-    height: min(72vh, 680px);
-    margin-top: 2px;
-    overflow: hidden;
-    background: var(--surface);
-  }
-
-  .campaign-frame picture { display: block; height: 100%; }
-
-  .campaign-frame img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 22%;
-    display: block;
-  }
-
-  /* Same end-scrim as the hero, for the same reason: the copy sits
-     over the clothes and a flat overlay across the whole frame
-     greys out the garments to buy contrast it only needs at the
-     bottom edge. */
-  .campaign-frame::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(to top,
-      rgba(0, 0, 0, .74) 0,
-      rgba(0, 0, 0, .44) 16%,
-      rgba(0, 0, 0, 0) 40%);
-  }
-
-  .campaign-copy {
-    position: absolute;
-    left: clamp(20px, 3.4vw, 48px);
-    right: clamp(20px, 3.4vw, 48px);
-    bottom: clamp(26px, 3.4vw, 44px);
-    z-index: 2;
-    max-width: 44ch;
-    color: #fff;
-  }
-
-  .campaign-title {
-    margin: 0;
-    font-family: var(--font);
-    font-size: var(--t-xl);
-    font-weight: 500;
-    line-height: 1.04;
-    letter-spacing: -0.025em;
-    color: #fff;
-  }
-
-  .campaign-note {
-    margin: 10px 0 0;
-    font-size: 14px;
-    line-height: 1.55;
-    color: rgba(255, 255, 255, .84);
-  }
-
-  .campaign-copy .btn-outline {
-    margin-top: 22px;
-    border-color: rgba(255, 255, 255, .62);
-    color: #fff;
-  }
-
-  .campaign-copy .btn-outline:hover {
-    border-color: #fff;
+    min-height: 52px;
+    padding: 0 34px;
     background: #fff;
-    color: var(--ink);
-  }
-
-     Mirror of the campaign band: copy left, picture right, and about
-     two thirds the height, so the two editorial moments on the page
-     are composed differently and read as a sequence rather than a
-     repeated template. */
-  .story {
-    display: grid;
-    grid-template-columns: 42fr 58fr;
-    align-items: stretch;
-    background: var(--surface);
-    margin-top: 2px;
-  }
-
-  .story-copy {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    padding: clamp(36px, 5vw, 86px);
-  }
-
-  .story-eyebrow {
-    margin: 0 0 18px;
-    font-family: var(--font);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .story-head {
-    margin: 0;
-    font-family: var(--font);
-    font-size: var(--t-xl);
-    font-weight: 500;
-    line-height: 1.08;
-    letter-spacing: -0.025em;
-    color: var(--ink);
-  }
-
-  .story-note {
-    margin: 18px 0 0;
-    max-width: 34ch;
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--muted);
-  }
-
-  .story-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    margin-top: 26px;
-    padding: 0 28px;
-    border: 1px solid var(--line);
-    border-radius: var(--btn-radius);
-    color: var(--ink);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: var(--btn-ls);
-    text-transform: uppercase;
+    color: #0b0b0c;
+    font-size: 15px;
+    font-weight: 600;
     text-decoration: none;
-    transition: border-color var(--dur) var(--ease-out), background var(--dur) var(--ease-out);
+    transition: background var(--dur) var(--ease-out);
   }
+  .hero-btn:hover { background: #dcdcdf; }
+  .hero-more { display: inline-flex; align-items: center; min-height: 44px; color: #fff; font-size: 15px; font-weight: 500; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+  .hero-btn:focus-visible, .hero-more:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  .hero-drop:empty { display: none; }
+  @keyframes hero-settle { from { transform: scale(1.09); } to { transform: none; } }
+  @keyframes hero-line { from { transform: translateY(105%); } to { transform: none; } }
+  @keyframes hero-fade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
-  .story-link:hover { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+  /* ---------- rows ---------- */
+  .home-row { padding: clamp(72px, 8vw, 124px) var(--page-pad) 0; }
+  .home-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+  .home-row-link { font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; padding: 10px 0; }
+  .home-row-link:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
 
-  .story-figure {
-    margin: 0;
-    height: min(62vh, 620px);
-    overflow: hidden;
-  }
-
-  .story-figure img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 36%;
-    display: block;
-  }
-
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    padding: 54px 30px;
-  }
-
-  .tile {
-    position: relative;
-    display: block;
-    aspect-ratio: 454 / 600;
-    overflow: hidden;
-    background: var(--surface);
-    text-decoration: none;
-  }
-
-  .tile img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform var(--dur-image) var(--ease-out);
-  }
-
-  .tile:hover img { transform: scale(1.03); }
-
-  .tile::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.18);
-  }
-
-  .tile-label {
-    position: absolute;
-    left: 50%;
-    bottom: 26px;
-    transform: translateX(-50%);
-    z-index: 2;
-    font-family: var(--font);
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: var(--btn-ls);
-    text-transform: uppercase;
-    color: #fff;
-    white-space: nowrap;
-  }
-
-  .tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-
-  /* This class had no rule anywhere on the site -- it rendered as a
-   bare inline link, 17px tall, under the 24px minimum target. It
-   takes the banner's treatment: underlined white text on the
-   photograph, no button box. */
-  .btn-outline {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-top: 22px;
-  padding: 0 2px;
-  border-bottom: 1px solid #fff;
-  color: #fff;
-  font-family: var(--font);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-decoration: none;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, .45);
-  transition: opacity var(--dur) var(--ease-out);
-  }
-
-  .btn-outline:hover { opacity: 0.72; }
-  .btn-outline:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
+  /* ---------- the lookbook ----------
+     The whole band is the link. The picture is taller than its frame
+     and drifts through it. */
+  .look { position: relative; display: block; height: min(88vh, 860px); margin-top: clamp(72px, 8vw, 124px); overflow: hidden; background: var(--surface); color: #fff; text-decoration: none; }
+  .look img { position: absolute; left: 0; top: -9%; width: 100%; height: 118%; object-fit: cover; object-position: center 42%; transform: translate3d(0, calc(var(--d, 0) * 7%), 0); }
+  .look::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 0, 0, .62), rgba(0, 0, 0, 0) 46%); }
+  .look-copy { position: absolute; z-index: 1; left: var(--page-pad); right: var(--page-pad); bottom: 36px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+  .look-title { margin: 0; font-size: clamp(48px, 7vw, 108px); }
+  .look-go { padding-bottom: 8px; font-size: 15px; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; white-space: nowrap; }
+  .look:focus-visible { outline: 2px solid #fff; outline-offset: -8px; }
 
   @media (max-width: 900px) {
-    /* Still one full-bleed photograph on a phone. 3:4 gives the four
-       figures room without the banner eating the whole screen. */
-    /* Taller on a phone too: the whole 2:3 photograph, all four head
-       to toe, capped so it never runs past the first screen. */
-    .hero { height: min(calc(100svh - 40px), 150vw); max-height: none; aspect-ratio: auto; min-height: 0; }
-    .hero-figure img { object-position: center 50%; }
-    .hero-figure img { object-position: center 72%; }
-    .hero-cta { bottom: 28px; }
-
-
-    /* Edge to edge, like the banner above it and like every other
-       photograph on a phone. The 15px inset left the grid floating in
-       a margin the banner did not have, so the two did not read as one
-       page. The row gap carries the separation. */
-    .home-row { padding: 0; }
-    .home-row + .home-row { padding-top: 56px; }
-    .home-row:last-of-type { padding-bottom: 56px; }
-    /* The first row is not flush against the hero's bottom edge. */
-    #lineup { padding-top: 28px; }
-
-    /* Taller and narrower on a phone: a wide landscape crop at 390px
-       would cut both figures out of a frame whose subject reads across
-       it. 4:5 keeps the composition and still leaves room for the line
-       underneath. The height is replaced, not removed -- aspect-ratio
-       alone loses to an explicit height. */
-    .campaign-frame { height: auto; aspect-ratio: 4 / 5; }
-    .campaign-copy { left: 16px; right: 16px; bottom: 28px; max-width: none; }
-    .campaign-note { margin-top: 12px; }
-
-    /* Picture first on a phone -- the photograph is the hook, and a
-       block of type above it would push it off the screen. */
-    .story { grid-template-columns: 1fr; }
-    .story-figure { order: -1; height: auto; aspect-ratio: 4 / 5; }
-    .story-copy { padding: 30px 20px 36px; }
-    .story-link { align-self: stretch; justify-content: center; }
-
-    .tiles { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 34px 15px; }
-    .tile-label { bottom: 16px; font-size: 12px; }
+    .hero { min-height: 480px; }
+    .hero-figure img { object-position: 58% 50%; transform: translate3d(0, calc(var(--p) * 14%), 0); }
+    .hero-art::after { background: linear-gradient(to bottom, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0) 130px), linear-gradient(to top, rgba(0, 0, 0, .86), rgba(0, 0, 0, .5) 30%, rgba(0, 0, 0, 0) 58%); }
+    .hero-copy { width: 100%; padding: 0 16px 24px; }
+    .hero-title { font-size: clamp(60px, 20vw, 104px); }
+    .hero-line { margin-top: 12px; font-size: 15px; }
+    .hero-actions { margin-top: 18px; }
+    /* The cookie line sits at the foot of a phone screen; the button
+       stands clear of it. */
+    body:has(.ad-consent:not([hidden])) .hero-copy { padding-bottom: 84px; }
+    .home-row { padding: 64px 0 0; }
+    .home-row-head { padding: 0 16px; margin-bottom: 18px; }
+    .look { height: auto; aspect-ratio: 4 / 5; margin-top: 72px; }
+    .look-copy { left: 16px; right: 16px; bottom: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-figure, .hero-title > span > span, .hero-line, .hero-actions { animation: none; }
   }
 
   /* ---------- quick add ----------
@@ -901,8 +502,6 @@
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   .shop-loading.hide { display: none; }
@@ -1123,60 +722,23 @@
 
   <main id="main">
 
-  <!-- The hero headline is the page's h1 now. It used to be a
-       visually hidden line here because the hero carried no heading of
-       its own; it does, so a second one would be two h1s on one page. -->
-  <!-- SALEHERO:START -->
-  <!-- SALEHERO:END -->
-  <section class="hero" aria-label="Asior Fall 2026 campaign">
+  <section class="hero" data-drift="hero" aria-label="Asior">
     <div class="hero-art">
       <!-- HERO:START -->
-        <picture class="hero-figure">
-          <source type="image/webp" srcset="images/oli04155-800.cb777e75.webp 800w, images/oli04155.2d9efc58.webp 1600w, images/oli04155-full.35628a1a.webp 1717w, images/oli04155-2400.36c9d1ef.webp 2400w" sizes="100vw">
-          <source srcset="images/oli04155-800.dba3bf0c.jpg 800w, images/oli04155.efedf027.jpg 1600w, images/oli04155-full.743a9232.jpg 1717w, images/oli04155-2400.1dd090b6.jpg 2400w" sizes="100vw">
-          <img src="images/oli04155.efedf027.jpg" alt="Two models in Asior polos and sweat shorts against a concrete wall" width="1600" height="2400" fetchpriority="high" decoding="async">
-        </picture>
-  <!-- HERO:END -->
+      <!-- HERO:END -->
     </div>
-    <a class="hero-cta" href="/shop.html" data-hero-cta>Shop Fall Collection</a>
-    <!-- Both empty unless NEXT_DROP is configured. See wireDropCountdown()
-         and wireHeroCta() in assets/site.js. -->
-    <p class="hero-drop" data-drop-countdown></p>
+    <div class="hero-copy">
+      <!-- HEROCOPY:START -->
+      <!-- HEROCOPY:END -->
+      <!-- Empty unless NEXT_DROP is configured. See wireDropCountdown()
+           in assets/site.js. -->
+      <p class="hero-drop" data-drop-countdown></p>
+    </div>
   </section>
 
-
-  <!-- NEW ARRIVALS was here and is deliberately gone.
-
-       With eleven products in the catalogue, a four-up "new arrivals"
-       row sorted by createdAt and an eight-up merchandised lineup were
-       showing the same garments twice, one above the other. Worse, the
-       date sort put the $7.99 lanyard and the pendant first, so the
-       first thing the homepage said about the collection was an
-       accessory. One curated run of the collection replaces both, in
-       the founder's merchandising order, which leads with apparel. -->
-
-
-
-  <!-- Eight pieces, not the whole catalogue: the homepage is editorial
-       and /shop.html is the catalogue.
-
-       No heading and no "View all" over it. It was titled THE LINEUP,
-       which names nothing a shopper cares about -- the reference row
-       it came from is BEST SELLERS, which Asior cannot honestly claim
-       without per-product sales data. A label that says nothing plus a
-       link that repeats what the nav already offers is 90px of chrome
-       between the banner and the clothes. The photographs run straight
-       out of the banner now.
-
-       The id stays: the campaign band's "Shop now" points at it. -->
   <section class="home-row" id="lineup" aria-label="Fall collection">
-    <!-- The heading is visible now. The row was labelled Fall for
-         screen readers only, while showing eight mixed products -- so
-         nothing on screen said what the row was, and what it held was
-         not Fall anyway. Both are fixed: FALL_PRODUCTS decides the
-         contents, and the heading says so out loud. -->
     <div class="home-row-head">
-      <h2 class="home-row-title">Fall collection</h2>
+      <h2 class="home-row-title display">Fall collection</h2>
       <a class="home-row-link" href="/collections/fall-collection.html">View all</a>
     </div>
     <div class="shop-grid" id="lineupGrid" data-drop-grid>
@@ -1244,41 +806,23 @@
   <!-- SALEPAIRS:START -->
   <!-- SALEPAIRS:END -->
 
-  <!-- Editorial campaign panel keeps the portrait photograph intact. -->
-  <section class="campaign-frame" data-reveal aria-label="Fall collection, worn">
+  <!-- One editorial moment, between the bundles and the rest of the
+       catalogue, and the way into the lookbook. -->
+  <a class="look" href="/community.html" data-drift>
     <picture>
-      <!-- Width descriptors, not media queries.
-
-           This used to be two single-URL sources behind
-           media="(max-width: 700px)", which pins the 800px file on
-           every phone regardless of density: at 390 CSS px and DPR 3
-           the browser painted 1170 device pixels from an 800px file,
-           0.68 of what it needed, and had no way to ask for better.
-           Phones are where the ad traffic lands, so that was the worst
-           place to be soft.
-
-           With w descriptors and sizes=100vw the browser picks on
-           density by itself. The 1717w candidate is the real width of
-           the original in images/originals, and it is WebP only: the
-           same frame as a JPEG will not fit under 300KB at that size,
-           and the JPEG chain exists for browsers that cannot decode
-           WebP, which in practice is none of them. -->
-      <source type="image/webp" srcset="images/oli04001-800.2a4e6e21.webp 800w, images/oli04001.977c4599.webp 1600w, images/oli04001-full.245a7dde.webp 1717w, images/oli04001-2400.de38b71d.webp 2400w" sizes="100vw">
-      <source srcset="images/oli04001-800.6802b5a2.jpg 800w, images/oli04001.36a2d299.jpg 1600w, images/oli04001-full.4695bd61.jpg 1717w, images/oli04001-2400.62e481f7.jpg 2400w" sizes="100vw">
-    <img src="images/oli04001.36a2d299.jpg" alt="Two models in Asior tees and sweat shorts on concrete steps" width="1600" height="2400" loading="lazy" decoding="async">
+      <source type="image/webp" srcset="images/oli-group-800.webp 800w, images/oli-group.webp 1600w, images/oli-group-full.webp 1717w" sizes="100vw">
+      <img src="images/oli-group.jpg" alt="Four models in Asior tees and sweat shorts on concrete steps" width="1600" height="2400" loading="lazy" decoding="async">
     </picture>
-    <div class="campaign-copy">
-      <h2 class="campaign-title">Fall 2026</h2>
-      <p class="campaign-note">Polos, tees, crewnecks and sweat shorts.</p>
-      <a class="btn-outline" href="#lineup">Shop now</a>
-    </div>
-  </section>
+    <span class="look-copy">
+      <span class="look-title display">Lookbook</span>
+      <span class="look-go">See every look</span>
+    </span>
+  </a>
 
-  <!-- Everything that is not Fall, under a heading that says so. These
-       cards used to sit inside the Fall row above. -->
+  <!-- Four pieces that are not Fall; "Shop all" is the way to the rest. -->
   <section class="home-row" id="everything" aria-label="More from Asior">
     <div class="home-row-head">
-      <h2 class="home-row-title">More from Asior</h2>
+      <h2 class="home-row-title display">More from Asior</h2>
       <a class="home-row-link" href="/shop.html">Shop all</a>
     </div>
     <div class="shop-grid">
@@ -1367,94 +911,6 @@
       </div>
   <!-- RESTGRID:END -->
     </div>
-  </section>
-
-  <!-- [measured] Four category tiles, 454x600, ~10px gaps, 30px side
-       padding. The reference's fourth is BEST SELLERS; ours is
-       MANUFACTURING, per the spec. -->
-
-  <section class="tiles" aria-label="Categories">
-    <a class="tile" data-reveal href="/collections/tops.html">
-      <picture><source type="image/webp" srcset="images/oli04013-800.3f13f62e.webp"><img src="images/oli04013-800.f70c504e.jpg" alt="" width="800" height="1200" loading="lazy" decoding="async"></picture>
-      <span class="tile-label">Tops</span>
-    </a>
-    <a class="tile" data-reveal href="/collections/bottoms.html">
-      <picture><source type="image/webp" srcset="images/oli03931-800.b24d6364.webp"><img src="images/oli03931-800.1ca61bc3.jpg" alt="" width="800" height="1200" loading="lazy" decoding="async"></picture>
-      <span class="tile-label">Bottoms</span>
-    </a>
-    <a class="tile" data-reveal href="/collections/accessories.html">
-      <picture><source type="image/webp" srcset="images/look-10.5fa79f73.webp"><img src="images/look-10.d13f48b9.jpg" alt="" width="800" height="1200" loading="lazy" decoding="async"></picture>
-      <span class="tile-label">Accessories</span>
-    </a>
-    <a class="tile" data-reveal href="/manufacturing.html">
-      <picture><source type="image/webp" srcset="images/look-05.e9c2d679.webp"><img src="images/look-05.31f1aa89.jpg" alt="" width="800" height="1200" loading="lazy" decoding="async"></picture>
-      <span class="tile-label">Manufacturing</span>
-    </a>
-  </section>
-
-  <!-- The lookbook teaser, and the last thing before the footer.
-
-       It used to sit between the campaign band and the category
-       tiles, which put two full-bleed editorial photographs back to
-       back with the clothes stranded above them. Order now runs
-       banner, products, campaign band, categories, lookbook: one
-       editorial moment, then the ways further in.
-
-       Its headline said "Fifteen looks" and the lookbook has 22
-       frames. A number on the page has to be a number that is true,
-       so it does not state one -- the count changes whenever a frame
-       is added, and nothing re-checks this line when it does.
-
-       Second editorial story, composed the other way round from the
-       campaign band above it so the page does not repeat itself: copy
-       on the left at rest, photograph on the right, and smaller. This
-       is the way into the lookbook. -->
-  <!-- The waitlist band.
-
-       This said "YNC" and "Join the list for YNC updates." A shopper
-       arriving from an ad has no idea what YNC is, and neither does
-       this repo: the name is the only fact about it anywhere in the
-       codebase or the Shopify catalogue -- no date, no product list,
-       no price, no description. A three-letter acronym with nothing
-       behind it is not a reason to sign up, so the band now says what
-       the list actually does, in the same words the waitlist page
-       uses: one email when the next drop goes live.
-
-       That claim is backed. The early-access list exists and its mail
-       does get sent, which is why "notify me" is allowed here when
-       back-in-stock wording is not.
-
-       Still no date and still no countdown. NEXT_DROP is empty, and
-       while it is empty none of the drop UI renders -- a countdown to
-       a date nobody has set is the fake-urgency pattern CLAUDE.md
-       bans. Filling NEXT_DROP is what turns the real machinery on.
-
-       It is a band, not a tile: the Accessories category tile below
-       stays where it is, because the homepage tiles are one of the
-       three ways Accessories is still reachable after it left the
-       nav. -->
-  <section class="nextup" data-reveal aria-label="The next drop">
-    <div class="nextup-copy">
-      <p class="nextup-eyebrow">The next drop</p>
-      <p class="nextup-note">One email when it goes live. Nothing else.</p>
-      <a class="nextup-link" href="/waitlist.html">Join the waitlist</a>
-    </div>
-  </section>
-
-  <section class="story" data-reveal aria-label="The lookbook">
-    <div class="story-copy">
-      <p class="story-eyebrow">The lookbook</p>
-      <h2 class="story-head">The collection,<br>on real people.</h2>
-      <p class="story-note">The whole collection on real people, in the places it was made for.</p>
-      <a class="story-link" href="/community.html">See the lookbook</a>
-    </div>
-    <figure class="story-figure">
-      <picture>
-        <source type="image/webp" srcset="images/shorts-duo-800.f4aad317.webp 800w, images/shorts-duo.b235ac91.webp 1536w, images/shorts-duo-2400.0ada1377.webp 2400w" sizes="100vw">
-        <source srcset="images/shorts-duo-800.2555932e.jpg 800w, images/shorts-duo.3ca216d5.jpg 1536w, images/shorts-duo-2400.ec5a2b42.jpg 2400w" sizes="100vw">
-        <img src="images/shorts-duo.3ca216d5.jpg" alt="Two models on concrete steps in black tanks and grey Asior sweat shorts" width="1536" height="2304" loading="lazy" decoding="async">
-      </picture>
-    </figure>
   </section>
 
   <!-- Personalization from real browsing history. A first-time visitor
@@ -1815,7 +1271,7 @@
     grid.innerHTML = fall.map(draw).join('');
     if (A.renderSalePairs) A.renderSalePairs(p => byHandle.get(p));
     const restGrid = document.querySelector('#everything .shop-grid');
-    if (restGrid) restGrid.innerHTML = rest.map(draw).join('');
+    if (restGrid) restGrid.innerHTML = rest.slice(0, 4).map(draw).join('');
 
     for (const g of [grid, restGrid]) {
       if (!g) continue;
