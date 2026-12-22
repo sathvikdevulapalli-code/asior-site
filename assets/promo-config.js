@@ -383,12 +383,12 @@ window.ASIOR_OFFERS = {
 window.ASIOR_SALE = {
   END: '2026-12-27T23:59:59-06:00',
   PAIRS: [
-    { a: ['scripture-polo'], b: ['jag-shorts'], off: 3 },
-    { a: ['scripture-polo'], b: ['asr-shorts'], off: 3 },
-    { a: ['jaguar-sweats'], b: ['jaguar-crewneck'], off: 3 },
-    { a: ['holes-tee'], b: ['helia-pendant'], off: 2 },
-    { a: ['ja-yu-blossom-tee'], b: ['helia-pendant'], off: 2 },
-    { a: ['kova-eternal-lotus-graphic-t-shirt'], b: ['helia-pendant'], off: 2 },
+    { a: ['scripture-polo'], b: ['jag-shorts'], off: 1 },
+    { a: ['scripture-polo'], b: ['asr-shorts'], off: 1 },
+    { a: ['jaguar-sweats'], b: ['jaguar-crewneck'], off: 1 },
+    { a: ['holes-tee'], b: ['helia-pendant'], off: 1 },
+    { a: ['ja-yu-blossom-tee'], b: ['helia-pendant'], off: 1 },
+    { a: ['kova-eternal-lotus-graphic-t-shirt'], b: ['helia-pendant'], off: 1 },
   ],
   /* Bundles show the clothes laid flat, not worn (founder, 2026-12-22).
      Each handle here has images/bundles/<handle>-400.webp and -800.webp,

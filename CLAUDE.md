@@ -95,6 +95,11 @@ doesn't fit", fonts "like how we did it before". So:
   one; all six totals matched real carts on 2026-12-22. Those four
   "Pair:" discounts have **no end date** in Shopify, while the site
   stops showing them at `END`.
+- **Every pair is $1 off since 2026-12-22 afternoon** (was $3 and $2;
+  founder: they were too cheap). A pair clears $50, so shipping is free
+  and the label is ours. Unit costs are in Shopify from the 2026-08-06
+  invoice (ASR Shorts 26, JAG Shorts 24, Holes 22, Polo 19, JAG Sweats
+  29). Never cut a pair further without checking against those.
 - **Bundle photos are flat lays**, never worn shots: `ASIOR_SALE.PHOTOS`
   and `images/bundles/`. The polo's is its flat lay with the Holes Tee
   under it retouched out; the Lotus tee has none yet and uses a close
