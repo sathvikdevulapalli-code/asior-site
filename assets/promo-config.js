@@ -129,7 +129,7 @@ window.ASIOR_SHIPPING = {
   // ever removed from Shopify, set this back to null AND clear
   // VERIFIED, because the pair of them is what lets the site say the
   // words "free shipping" anywhere.
-  FREE_THRESHOLD: 50,
+  FREE_THRESHOLD: 120,
 
   FULFILMENT: '1-2 business days',
 

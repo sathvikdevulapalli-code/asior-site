@@ -1207,7 +1207,7 @@ const MULTI_BUY_OFFER = (() => {
 const ANNOUNCEMENTS = [
   SALE_LINE,
   MULTI_BUY_OFFER,
-  'Free shipping on US orders at $50 and over',
+  'Free shipping on US orders at $120 and over',
 ].filter(Boolean);
 
 const ANNOUNCE_BAR = `  <div class="announce" role="region" aria-label="Announcements">
