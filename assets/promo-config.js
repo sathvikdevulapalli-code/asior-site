@@ -366,3 +366,28 @@ window.ASIOR_OFFERS = {
        CODE: { CODE: 'ASIORTEN', PERCENT: 10 } */
   CODE: null,
 };
+
+/* ===================================================================
+   Christmas sale 2026 (founder, 2026-12-21).
+
+   The discount itself is Shopify's variant price: 15% under the regular
+   price, which sits in compare-at. This only drives the words around
+   it. Past END every sale line comes off open pages by itself; the
+   prices are put back in Shopify at the same instant.
+
+   PAIRS mirrors four automatic Shopify discounts (one of A plus one of
+   B, OFF dollars off B, no code). Shopify works out the real number in
+   the cart; if an amount moves there, it moves here. The struck-through
+   figure is the two pieces' real regular prices added up, nothing else.
+   =================================================================== */
+window.ASIOR_SALE = {
+  END: '2026-12-27T23:59:59-06:00',
+  PAIRS: [
+    { a: ['scripture-polo'], b: ['jag-shorts'], off: 3 },
+    { a: ['scripture-polo'], b: ['asr-shorts'], off: 3 },
+    { a: ['jaguar-sweats'], b: ['jaguar-crewneck'], off: 3 },
+    { a: ['holes-tee'], b: ['helia-pendant'], off: 2 },
+    { a: ['ja-yu-blossom-tee'], b: ['helia-pendant'], off: 2 },
+    { a: ['kova-eternal-lotus-graphic-t-shirt'], b: ['helia-pendant'], off: 2 },
+  ],
+};

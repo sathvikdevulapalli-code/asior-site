@@ -157,7 +157,13 @@ window.ASIOR_LAUNCH = {
 
   /* Shop all's order after Fall (founder, 2026-11-27): these four
      first, then everything else in merchandising order. */
-  SALE_PAGE: null,
+  /* Christmas 2026 sale (founder, 2026-12-21). 15% off these nine in
+     Shopify's own variant prices through Dec 27 11:59 PM CT. Builds
+     /collections/christmas-sale.html. Back to null after the sale. */
+  SALE_PAGE: {
+    slug: 'christmas-sale', name: 'Christmas sale',
+    handles: ['scripture-polo', 'holes-tee', 'jag-shorts', 'asr-shorts', 'jaguar-sweats', 'jaguar-crewneck', 'ja-yu-blossom-tee', 'kova-eternal-lotus-graphic-t-shirt', 'helia-pendant'],
+  },
   SHOP_REST_ORDER: ['jaguar-sweats', 'jaguar-crewneck', 'ja-yu-blossom-tee', 'kova-eternal-lotus-graphic-t-shirt'],
 
   SHOPIFY_COLLECTIONS: [
@@ -291,7 +297,9 @@ window.ASIOR_LAUNCH = {
      Clear it back to the empty shape when the drop has landed. */
   NEXT_DROP: { name: '', opensAt: '', handles: [] },
 
-  VERIFIED_COMPARE_AT: [],
+  // Christmas 2026: each of these sold at its compare-at price right up
+  // to 2026-12-21 (read back from Shopify Admin before the change).
+  VERIFIED_COMPARE_AT: ['scripture-polo', 'holes-tee', 'jag-shorts', 'asr-shorts', 'jaguar-sweats', 'jaguar-crewneck', 'ja-yu-blossom-tee', 'kova-eternal-lotus-graphic-t-shirt', 'helia-pendant'],
 
   // The Fall collection has no close date.
   //

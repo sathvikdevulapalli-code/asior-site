@@ -363,6 +363,7 @@ function renderCollectionPage(template, c) {
      banner, and they show the garments the page is selling. */
   const BANNERS = {
     tops: ['flat/oli05395', 'flat/oli05388'],
+    'christmas-sale': ['flat/oli05395', 'flat/oli05382'],
     bottoms: ['flat/oli05382', 'flat/oli05424'],
     accessories: ['look-02'],
   };
@@ -374,12 +375,15 @@ function renderCollectionPage(template, c) {
   const BANNER_FOCUS = {
     tops:    ['50%', '45%'],
     bottoms: ['45%', '50%'],
+    'christmas-sale': ['50%', '45%'],
   };
   const bannerFiles = BANNERS[c.slug] || BANNERS.tops;
   const bannerFocus = BANNER_FOCUS[c.slug] || [];
   /* Accessories has never carried one; BANNER_STYLE turns the rest off. */
   const compactBanner = c.slug === 'accessories' || BANNER_STYLE === 'none';
-  const bannerAlt = c.slug === 'tops'
+  const bannerAlt = c.slug === 'christmas-sale'
+    ? 'Asior tee, Scripture Polo and sweat shorts laid flat on concrete'
+    : c.slug === 'tops'
     ? 'Asior Scripture Polo and Holes Tee laid flat on concrete'
     : c.slug === 'bottoms'
       ? 'Asior JAG and ASR shorts and sweats laid flat on concrete'
@@ -401,7 +405,7 @@ ${bannerFiles.map((f, i) => `    <img src="/images/${flat(f) ? f + '-1200' : f}.
     html = html.replace('<body class="page--hero">', '<body>');
   }
 
-  const grid = sortForMerchandising(c.products)
+  const grid = (SALE_PAGE && c.slug === SALE_PAGE.slug ? c.products : sortForMerchandising(c.products))
     .map((p, i) => shopCard(p, i < 4, CARD_SIZES.row))
     .filter(Boolean)
     .join('\n') + '\n';
@@ -416,6 +420,12 @@ ${bannerFiles.map((f, i) => `    <img src="/images/${flat(f) ? f + '-1200' : f}.
 
   html = replaceBetween(html, '<!-- COLLTITLE:START -->', '<!-- COLLTITLE:END -->', esc(c.name));
   if (html === null) throw new Error(`${c.slug}: COLLTITLE markers missing`);
+  const isSale = SALE_PAGE && c.slug === SALE_PAGE.slug;
+  html = replaceBetween(html, '<!-- COLLNOTE:START -->', '<!-- COLLNOTE:END -->', isSale
+    ? `    <p class="coll-note" data-sale><strong>15% off, already in the price.</strong> Ends Sunday, Dec 27 at 11:59 PM CT. In-stock sizes only. Gift cards not included.</p>
+    <p class="coll-note" data-sale-over hidden>The sale's over. Everything here is back to regular price.</p>
+` : '');
+  if (html === null) throw new Error(`${c.slug}: COLLNOTE markers missing`);
   html = replaceBetween(html, '<!-- COLLGRID:START -->', '<!-- COLLGRID:END -->', grid);
   if (html === null) throw new Error(`${c.slug}: COLLGRID markers missing`);
 
@@ -1176,6 +1186,13 @@ const CART_LINK = '<a href="/cart.html" class="cart-link" aria-label="Cart">'
    Shopify for the Black Friday window, and the hardcoded line had
    already shipped to 21 pages by then -- assets/site.js also strips
    it at runtime so those pages are right without a rebuild. */
+/* Christmas 2026. Gated on SALE_PAGE; site.js takes it off at the end
+   instant (data-sale). Read straight from the config text because the
+   LAUNCH object is parsed further down this file. */
+const SALE_LINE = /^\s*SALE_PAGE:\s*null/m.test(
+  fs.readFileSync(path.join(__dirname, '..', 'assets', 'launch-config.js'), 'utf8'))
+  ? null : 'Christmas sale. 15% off, ends Dec 27 at 11:59 PM CT';
+
 const MULTI_BUY_OFFER = (() => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'promo-config.js'), 'utf8');
   const m = src.match(/MULTI_BUY:\s*(null|\{)/);
@@ -1186,6 +1203,7 @@ const MULTI_BUY_OFFER = (() => {
 })();
 
 const ANNOUNCEMENTS = [
+  SALE_LINE,
   MULTI_BUY_OFFER,
   'Free shipping on US orders at $50 and over',
 ].filter(Boolean);
@@ -1198,7 +1216,7 @@ const ANNOUNCE_BAR = `  <div class="announce" role="region" aria-label="Announce
     <p class="announce-drop" data-drop-countdown></p>
     <div class="announce-track" data-announce>
 ${ANNOUNCEMENTS.map((m, i) =>
-  `      <p class="announce-msg${i === 0 ? ' is-on' : ''}"${i === 0 ? '' : ' aria-hidden="true"'}>${esc(m)}</p>`).join('\n')}
+  `      <p class="announce-msg${i === 0 ? ' is-on' : ''}"${i === 0 ? '' : ' aria-hidden="true"'}${m === SALE_LINE ? ' data-sale' : ''}>${esc(m)}</p>`).join('\n')}
     </div>
   </div>
 `;
@@ -1308,12 +1326,18 @@ function withLocalPhotos(p) {
   return out;
 }
 
+/* The one running sale: page, nav link and announcement line all hang
+   off SALE_PAGE in launch-config.js. Null it and all three go. */
+const SALE_PAGE = LAUNCH.SALE_PAGE || null;
+
 const ALL_COLLECTIONS = [
+  ...(SALE_PAGE ? [{ ...SALE_PAGE, source: 'config' }] : []),
   ...CATEGORIES.map(c => ({ ...c, source: 'config' })),
   ...SHOPIFY_COLLECTIONS.map(c => ({ ...c, source: 'shopify' })),
 ];
 
 const NAV_LINKS = [
+  ...(SALE_PAGE ? [[SALE_PAGE.name, `/collections/${SALE_PAGE.slug}.html`, ' data-sale']] : []),
   ['Shop all', '/shop.html'],
   /* Accessories is deliberately NOT in the header.
 
@@ -1356,7 +1380,7 @@ const HEADER_FULL = `${ANNOUNCE_BAR}  <header class="site-header">
 
     <nav class="nav-main" id="siteNav">
       <button type="button" class="nav-close" id="navClose" aria-label="Close menu">Close</button>
-${NAV_LINKS.map(([label, href]) => `      <a href="${href}">${esc(label)}</a>`).join('\n')}
+${NAV_LINKS.map(([label, href, attr]) => `      <a href="${href}"${attr || ''}>${esc(label)}</a>`).join('\n')}
     </nav>
 
     <a class="mark" href="/" aria-label="Asior, home">${WORDMARK}</a>
@@ -1977,6 +2001,9 @@ function quickAddRow(p, name) {
     + (needsChoice ? ' data-choose="1"' : '') + `>${buttons}</div>`;
 }
 
+/* Same formatting as Asior.money() in assets/site.js. */
+const cardMoney = n => '$' + n.toFixed(2).replace(/\.00$/, '');
+
 function shopCard(p, eager, sizes) {
   const variants = p.variants.edges.map(e => e.node);
   const prices = variants.map(v => parseFloat(v.price.amount)).filter(n => !isNaN(n));
@@ -1991,8 +2018,8 @@ function shopCard(p, eager, sizes) {
     ? compares[0]
     : null;
   const priceLabel = min === max
-    ? `${compare ? `<span class="compare"><span class="sr-only">Was </span>$${compare}</span><span class="sale-price"><span class="sr-only">Now </span>$${min}</span>` : `$${min}`}`
-    : `From $${min}`;
+    ? `${compare ? `<span class="compare"><span class="sr-only">Was </span>${cardMoney(compare)}</span><span class="sale-price"><span class="sr-only">Now </span>${cardMoney(min)}</span>` : cardMoney(min)}`
+    : `From ${cardMoney(min)}`;
 
   const name = displayName(p);
   const shipLine = PREORDER_SHIP[p.handle] || '';
@@ -2569,7 +2596,7 @@ function syncSiteJsonLd() {
     }
     console.log(`✓ ${built.length} collection pages -> /collections/`);
     console.log(`✓ vercel.json routes ${checkCollectionRoutes(built.map(b => b.slug))}/${built.length} collections`);
-    console.log(`✓ archive.html collections index: ${syncCollectionIndex(built)} entries`);
+    console.log(`✓ archive.html collections index: ${syncCollectionIndex(built.filter(b => !SALE_PAGE || b.slug !== SALE_PAGE.slug))} entries`);
     GENERATED_COLLECTIONS = built.map(b => b.slug);
 
     /* Sitemap last: it lists the collection pages, so it has to run
