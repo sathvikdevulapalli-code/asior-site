@@ -375,20 +375,26 @@ window.ASIOR_OFFERS = {
    it. Past END every sale line comes off open pages by itself; the
    prices are put back in Shopify at the same instant.
 
-   PAIRS mirrors four automatic Shopify discounts (one of A plus one of
+   PAIRS mirrors three automatic Shopify discounts (one of A plus one of
    B, OFF dollars off B, no code). Shopify works out the real number in
    the cart; if an amount moves there, it moves here. The struck-through
-   figure is the two pieces' real regular prices added up, nothing else.
+   figure is the two pieces' real regular prices added up, nothing else,
+   and "Save" is that figure minus what the bag comes to. An entry with
+   `set` is sold in Shopify as one product: its price is that product's
+   own and the tile goes to its page.
+
+   The totals are whole dollars ($65, $45, $36). JAG Sweats + Crewneck is
+   out: no size is left in both.
    =================================================================== */
 window.ASIOR_SALE = {
   END: '2026-12-27T23:59:59-06:00',
   PAIRS: [
-    { a: ['scripture-polo'], b: ['jag-shorts'], off: 1 },
-    { a: ['scripture-polo'], b: ['asr-shorts'], off: 1 },
-    { a: ['jaguar-sweats'], b: ['jaguar-crewneck'], off: 1 },
-    { a: ['holes-tee'], b: ['helia-pendant'], off: 1 },
-    { a: ['ja-yu-blossom-tee'], b: ['helia-pendant'], off: 1 },
-    { a: ['kova-eternal-lotus-graphic-t-shirt'], b: ['helia-pendant'], off: 1 },
+    { a: ['scripture-polo'], b: ['jag-shorts'], off: 5.53 },
+    { a: ['scripture-polo'], b: ['asr-shorts'], off: 5.53 },
+    { a: ['holes-tee'], b: ['asr-shorts'], set: 'the-off-duty-pair' },
+    { a: ['holes-tee'], b: ['helia-pendant'], off: 3.43 },
+    { a: ['ja-yu-blossom-tee'], b: ['helia-pendant'], off: 3.09 },
+    { a: ['kova-eternal-lotus-graphic-t-shirt'], b: ['helia-pendant'], off: 3.09 },
   ],
   /* Bundles show the clothes laid flat, not worn (founder, 2026-12-22).
      Each handle here has images/bundles/<handle>-400.webp and -800.webp,

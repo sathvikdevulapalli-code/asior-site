@@ -1393,15 +1393,19 @@ function bundlesHTML(products) {
   const tiles = SALE_PAIRS.map((pair, i) => {
     const a = read(pair.a[0]), b = read(pair.b[0]);
     if (!a || !b || !a.img || !b.img) return '';
-    const now = (Math.round((a.now + b.now - pair.off) * 100) / 100);
+    /* Sold as one product (pair.set): its own price, and its own page. */
+    const set = pair.set ? read(pair.set) : null;
+    if (pair.set && !set) return '';
+    const now = set ? set.now : (Math.round((a.now + b.now - pair.off) * 100) / 100);
     const was = (Math.round((a.was + b.was) * 100) / 100);
     if (now >= was) return '';
     return `        <li class="set" data-reveal data-pair="${i}">
-          <a class="set-open" href="/products/${pair.a[0]}.html">
+          <a class="set-open" href="/products/${pair.set || pair.a[0]}.html">
             <span class="set-shots">${shot(a, 'a')}${shot(b, 'b')}<span class="set-plus" aria-hidden="true"></span>${SALE_TAG}</span>
             <span class="set-name">${esc(a.name)} + ${esc(b.name)}</span>
             <span class="set-price tnum"><span class="compare"><span class="sr-only">Was </span>${cardMoney(was)}</span> <span class="set-now"><span class="sr-only">Now </span>${cardMoney(now)}</span></span>
             <span class="set-go">Choose sizes</span>
+            <span class="set-save tnum">Save ${cardMoney(Math.round((was - now) * 100) / 100)}</span>
           </a>
         </li>`;
   }).filter(Boolean);
@@ -1409,7 +1413,7 @@ function bundlesHTML(products) {
   return `  <section class="sets" id="bundles" data-sale aria-labelledby="bundlesTitle">
     <div class="sets-head">
       <h2 class="sets-title display" id="bundlesTitle">Bundles</h2>
-      <p class="sets-sub">Two pieces, one lower price. It comes off in your bag, no code.</p>
+      <p class="sets-sub">Buy two together and pay less. It comes off in your bag, no code needed.</p>
     </div>
     <ul class="sets-list">
 ${tiles.join('\n')}
