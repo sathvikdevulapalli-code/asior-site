@@ -61,6 +61,11 @@
       "permanent": false
     },
     {
+      "source": "/christmas",
+      "destination": "/collections/christmas-sale.html",
+      "permanent": false
+    },
+    {
       "source": "/index.html",
       "destination": "/",
       "permanent": true
@@ -81,7 +86,7 @@
       "permanent": true
     },
     {
-      "source": "/collections/:slug(tops|bottoms|accessories|jag|fall-collection|all-of-our-products|ja-yu-collection|black-friday-exclusives|black-friday-sale)",
+      "source": "/collections/:slug(christmas-sale|tops|bottoms|accessories|jag|fall-collection|all-of-our-products|ja-yu-collection|black-friday-exclusives|black-friday-sale)",
       "destination": "/collections/:slug.html",
       "permanent": true
     },

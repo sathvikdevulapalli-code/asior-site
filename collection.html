@@ -165,6 +165,19 @@
     color: var(--muted);
   }
 
+  .coll-note { margin: 12px 0 0; max-width: 60ch; font-size: 14px; line-height: 1.6; color: var(--muted); }
+  .coll-note strong { font-weight: 500; color: var(--ink); }
+
+  .pairs { margin-top: 88px; border-top: 1px solid var(--line); padding-top: 34px; }
+  .pairs[hidden] { display: none; }
+  .pairs-title { margin: 0; font-family: var(--font); font-size: 20px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ink); }
+  .pairs-sub { margin: 10px 0 20px; font-size: 14px; color: var(--muted); }
+  .pairs-list { list-style: none; margin: 0; padding: 0; }
+  .pairs-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 18px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .pairs-names a { color: var(--ink); text-underline-offset: 4px; display: inline-block; padding: 4px 0; }
+  .pairs-price { white-space: nowrap; color: var(--ink); }
+  .pairs-price .compare { color: var(--muted); text-decoration: line-through; margin-right: 8px; }
+
   .coll-empty {
     margin: 40px 0;
     font-family: var(--font);
@@ -483,6 +496,8 @@
         </svg>
       </button>
     </div>
+    <!-- COLLNOTE:START -->
+    <!-- COLLNOTE:END -->
 
     <div class="shop-grid coll-grid" id="collGrid">
       <!-- COLLGRID:START -->
@@ -492,6 +507,14 @@
     <!-- Written from JS only when the live category really is empty, so
          the served HTML never tells a scraper the category is bare. -->
     <p class="coll-empty" id="collEmpty" hidden></p>
+
+    <!-- Sale page only. Filled from live prices, so it stays hidden
+         until there are real numbers to put in it. -->
+    <section class="pairs" id="salePairs" data-sale hidden aria-labelledby="pairsTitle">
+      <h2 class="pairs-title" id="pairsTitle">Better together</h2>
+      <p class="pairs-sub">Put both in your bag and the pair price comes off by itself.</p>
+      <ul class="pairs-list"></ul>
+    </section>
   </section>
 
   <div class="filter-scrim" id="filterScrim"></div>
@@ -741,8 +764,7 @@
      label rather than recomputed, so the number sorted by is exactly
      the number shown. */
   function minPrice(p) {
-    var m = String(p.priceLabel).replace(/<[^>]*>/g, '').match(/([\d.]+)/);
-    return m ? parseFloat(m[1]) : Infinity;
+    return typeof p.minPrice === 'number' ? p.minPrice : Infinity;
   }
 
   function apply() {
@@ -786,8 +808,35 @@
     apply();
   });
 
+  /* Two real pieces, their regular prices added up and struck through,
+     and what the bag really comes to. Drawn only while the sale is on
+     and only for pairs where both pieces can be bought. */
+  function renderPairs(byHandle) {
+    var box = document.getElementById('salePairs');
+    if (!box || !A.saleShowing()) return;
+    var rows = ((window.ASIOR_SALE || {}).PAIRS || []).map(function (pair) {
+      var a = byHandle[pair.a[0]], b = byHandle[pair.b[0]];
+      if (!a || !b || a.soldOut || b.soldOut) return '';
+      var now = Math.round((a.minPrice + b.minPrice - pair.off) * 100) / 100;
+      var was = Math.round((a.fullPrice + b.fullPrice) * 100) / 100;
+      if (now >= was) return '';
+      var link = function (p) {
+        return '<a href="/products/' + encodeURIComponent(p.handle) + '.html">'
+          + p.name.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</a>';
+      };
+      return '<li><span class="pairs-names">' + link(a) + ' <span aria-hidden="true">+</span> ' + link(b) + '</span>'
+        + '<span class="pairs-price tnum"><span class="compare"><span class="sr-only">Was </span>' + A.money(was) + '</span>'
+        + '<span class="sr-only">Now </span>' + A.money(now) + '</span></li>';
+    }).join('');
+    if (!rows) return;
+    box.querySelector('.pairs-list').innerHTML = rows;
+    box.hidden = false;
+  }
+
   /* ---- live refresh ------------------------------------------------ */
-  var handles = (window.ASIOR_LAUNCH && window.ASIOR_LAUNCH.CATEGORIES || [])
+  var launch = window.ASIOR_LAUNCH || {};
+  var salePage = launch.SALE_PAGE;
+  var handles = (launch.CATEGORIES || []).concat(salePage || [])
     .filter(function (c) { return c.slug === slug; })
     .map(function (c) { return c.handles; })[0] || [];
 
@@ -803,6 +852,7 @@
       // Config order, so the live grid matches the built one.
       catalog = handles.map(function (h) { return byHandle[h]; }).filter(Boolean);
       if (catalog.length) apply();
+      if (salePage && salePage.slug === slug) renderPairs(byHandle);
     })
     .catch(function () { /* served cards stand */ })
     .then(function () { A.wireHoverSwap(grid); });

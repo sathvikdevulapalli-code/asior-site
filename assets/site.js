@@ -2083,6 +2083,9 @@
     return Object.prototype.hasOwnProperty.call(map, handle) ? map[handle] : clean;
   }
 
+  /* $25.50, not $25.5; $30, not $30.00. */
+  function money(n) { return '$' + Number(n).toFixed(2).replace(/\.00$/, ''); }
+
   function compareAtVerified(handle) {
     var cfg = window.ASIOR_LAUNCH || {};
     var list = cfg.VERIFIED_COMPARE_AT;
@@ -2145,10 +2148,12 @@
         soldOut: variants.length > 0 && variants.every(function (v) { return !v.availableForSale; }),
         priceLabel: minPrice === maxPrice
           ? (compare
-            ? '<span class="compare"><span class="sr-only">Was </span>$' + compare + '</span>'
-              + '<span class="sale-price"><span class="sr-only">Now </span>$' + minPrice + '</span>'
-            : '$' + minPrice)
-          : 'From $' + minPrice,
+            ? '<span class="compare"><span class="sr-only">Was </span>' + money(compare) + '</span>'
+              + '<span class="sale-price"><span class="sr-only">Now </span>' + money(minPrice) + '</span>'
+            : money(minPrice))
+          : 'From ' + money(minPrice),
+        minPrice: minPrice,
+        fullPrice: compare || minPrice,
         /* Quick-add only makes sense when Size is the one and only
            choice. A product with a second option (color, material)
            needs the full product page, where that choice has room to be
@@ -2376,6 +2381,30 @@
       }, 700);
     } catch (e) { try { document.documentElement.classList.remove('img-fade'); } catch (x) {} }
   })();
+
+  /* Is the current sale (ASIOR_SALE in promo-config.js) still on? A date
+     that will not parse reads as over, never as on. */
+  function saleLive() {
+    var end = Date.parse((window.ASIOR_SALE || {}).END || '');
+    return !isNaN(end) && Date.now() <= end;
+  }
+
+  /* Sale words ship in the HTML marked data-sale, with whatever they
+     replaced beside them marked data-sale-over and hidden. At the end
+     instant the first come out and the second show, on an open page too. */
+  function syncSale() {
+    var end = Date.parse((window.ASIOR_SALE || {}).END || '');
+    if (saleLive()) {
+      var ms = end - Date.now() + 1000;
+      if (ms < 2147483647) setTimeout(syncSale, ms);
+      return;
+    }
+    Array.prototype.slice.call(document.querySelectorAll('[data-sale]')).forEach(function (el) {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
+    document.querySelectorAll('[data-sale-over]').forEach(function (el) { el.hidden = false; });
+  }
+  syncSale();
 
   function syncTimedOfferCopy() {
     var threshold = Number(shippingConfig().FREE_THRESHOLD);
@@ -2735,7 +2764,8 @@
     normalizeProduct: normalizeProduct,
     withLocalPhotos: withLocalPhotos,
     cartIdGet: cartIdGet,
-    saleShowing: function () { return false; },
+    saleShowing: saleLive,
+    money: money,
     productCard: productCard,
     wireHoverSwap: wireHoverSwap,
     internationalLine: internationalLine,

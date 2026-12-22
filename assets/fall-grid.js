@@ -103,10 +103,10 @@
 
   function priceBadge(p) {
     const A = window.Asior;
-    if (p.minPrice !== p.maxPrice) return `From $${p.minPrice}`;
-    if (!p.compare) return `$${p.minPrice}`;
+    if (p.minPrice !== p.maxPrice) return `From ${window.Asior.money(p.minPrice)}`;
+    if (!p.compare) return window.Asior.money(p.minPrice);
     const save = Math.round(p.compare - p.minPrice);
-    return `<span class="compare">$${p.compare}</span> $${p.minPrice} <span class="save">save $${save}</span>`;
+    return `<span class="compare">${window.Asior.money(p.compare)}</span> ${window.Asior.money(p.minPrice)} <span class="save">save $${save}</span>`;
   }
 
   function realCard(p, eager) {
