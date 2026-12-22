@@ -2403,8 +2403,12 @@
       if (el.parentNode) el.parentNode.removeChild(el);
     });
     document.querySelectorAll('[data-sale-over]').forEach(function (el) { el.hidden = false; });
+    syncTimedOfferCopy();
   }
-  syncSale();
+  /* Not immediately: half the pages load promo-config.js after this file,
+     and a missing config would read as a sale that is over. */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncSale);
+  else syncSale();
 
   function syncTimedOfferCopy() {
     var threshold = Number(shippingConfig().FREE_THRESHOLD);
@@ -2943,6 +2947,9 @@
     }
 
     function tick() {
+      // A timed offer can leave the bar while the page is open.
+      msgs = msgs.filter(function (m) { return m.isConnected; });
+      if (!msgs.length) return;
       if (!paused) { i = (i + 1) % msgs.length; show(i); }
     }
 

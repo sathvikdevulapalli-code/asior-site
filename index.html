@@ -498,19 +498,22 @@
 
   .hero-cta[hidden] { display: none; }
 
-  /* The sale block. Bottom left, big, over the plain wall rather than
-     over anybody's clothes. */
+  /* The sale block. Bottom right, on the empty stretch of wall: the
+     left is where the cookie notice lands, and the middle is clothes. */
   .hero-sale {
     position: absolute;
-    left: 40px;
-    bottom: clamp(36px, 6vh, 64px);
+    right: 40px;
+    bottom: clamp(36px, 7vh, 72px);
     z-index: 2;
-    max-width: min(560px, 44vw);
+    width: min(27vw, 400px);
     color: #fff;
     animation: hero-sale-in .9s cubic-bezier(.2, .7, .2, 1) .4s both;
   }
+  /* The wall is pale; this is what keeps 15px type readable on it. */
+  .hero-sale::before { content: ""; position: absolute; z-index: -1; inset: -90px -110px -120px; pointer-events: none; background: radial-gradient(closest-side, rgba(0, 0, 0, .58), rgba(0, 0, 0, .34) 55%, rgba(0, 0, 0, 0)); }
+  @media (max-width: 900px) { .hero-sale::before { content: none; } }
   @keyframes hero-sale-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  .hero-sale-title { margin: 0; font-family: var(--font); font-size: clamp(40px, 6vw, 92px); font-weight: 500; line-height: .92; letter-spacing: -0.035em; text-wrap: balance; text-shadow: 0 2px 30px rgba(0, 0, 0, .35); }
+  .hero-sale-title { margin: 0; font-family: var(--font); font-size: clamp(40px, 5.6vw, 88px); font-weight: 500; line-height: .92; letter-spacing: -0.035em; text-wrap: balance; text-shadow: 0 2px 30px rgba(0, 0, 0, .35); }
   .hero-sale-line { margin: 18px 0 22px; font-size: 15px; line-height: 1.5; text-shadow: 0 1px 14px rgba(0, 0, 0, .6); }
   .hero-sale-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; transition: opacity var(--dur) var(--ease-out); }
   .hero-sale-btn:hover { opacity: .86; }
@@ -774,7 +777,7 @@
     .hero-figure img { object-position: center 50%; }
     .hero-figure img { object-position: center 72%; }
     .hero-cta { bottom: 28px; }
-    .hero-sale { left: 16px; right: 16px; bottom: 24px; max-width: none; }
+    .hero-sale { left: 16px; right: 16px; bottom: 24px; width: auto; }
     .hero-sale-title { font-size: clamp(44px, 14vw, 60px); }
     .hero-sale-line { margin: 12px 0 16px; font-size: 14px; }
     .hero-sale-btn { width: 100%; justify-content: center; }
@@ -1158,7 +1161,7 @@
     </div>
     <div class="hero-sale" data-sale>
       <h1 class="hero-sale-title">Christmas sale</h1>
-      <p class="hero-sale-line">15% off, already in the price. Ends Dec 27 at 11:59 PM CT.</p>
+      <p class="hero-sale-line">15% off, already in the price.<br>Ends Dec 27 at 11:59 PM CT.</p>
       <a class="hero-sale-btn" href="/collections/christmas-sale.html">Shop the sale</a>
     </div>
     <a class="hero-cta" href="/shop.html" data-hero-cta data-sale-over hidden>Shop Fall Collection</a>

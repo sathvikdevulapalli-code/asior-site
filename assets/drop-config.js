@@ -63,7 +63,10 @@ window.ASIOR_DROP = {
      TRUE since 2026-11-13, paired with UxDQrj being unpublished in
      Klaviyo -- see THE POPUP THAT WAS IN ITS WAY above. Read that
      before changing either one. */
-  AUTO: true,
+  /* false since 2026-12-21: the Klaviyo popup RHWbnU is live again, so
+     this one opening by itself asked every visitor twice, and "The next
+     drop starts here" was landing on top of the Christmas sale. */
+  AUTO: false,
 
   /* Share of ELIGIBLE visitors who get the automatic experience, as a
      fraction. The rest are the control group and see the site exactly
