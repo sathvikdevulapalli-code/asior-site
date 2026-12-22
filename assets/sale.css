@@ -1,0 +1,122 @@
+/* The Christmas 2026 sale's look. Every rule hangs off html.xmas, which
+   the head sets while the sale runs and site.js removes the second it
+   ends, so nothing here can outlive the sale. The oxblood is the
+   leather in images/look-03.jpg. */
+html.xmas {
+  --ox: #3d0c11;
+  --ox-line: #6b3438;
+  --ox-ink: #eceae7;
+  --ox-soft: #cbb1b2;      /* 7.9:1 on --ox */
+  --announce-bg: var(--ox);
+  --announce-text: var(--ox-ink);
+}
+html:not(.xmas) .xhero, html:not(.xmas) .pairs, html:not(.xmas) .sale-clock { display: none; }
+[data-sale-over][hidden] { display: none !important; }
+[data-sale-clock] { font-weight: 500; }
+
+/* ---- the bar ---- */
+.xmas .announce-msg { font-size: 13px; }
+.xmas .announce-msg a { color: inherit; text-decoration: none; pointer-events: none; }
+.xmas .announce-msg.is-on, .xmas .announce-msg.is-on a { pointer-events: auto; }
+.xmas .announce-msg a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.xmas .announce-msg [data-sale-ends] { margin-left: 14px; color: var(--ox-soft); }
+.xmas .announce-msg [data-sale-clock] { display: inline-block; min-width: 11ch; text-align: left; color: var(--ox-ink); }
+
+/* ---- the front page: two photographs and one panel ---- */
+.xhero {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  height: min(calc(100svh - 40px), 920px);
+  min-height: 560px;
+  background: var(--ox);
+  color: var(--ox-ink);
+}
+.xhero-shot { position: relative; display: block; min-height: 0; overflow: hidden; background: var(--surface); }
+.xhero-shot picture { display: block; height: 100%; }
+.xhero-shot img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 60%; }
+/* What the white header reads against. */
+.xhero-shot::after { content: ""; position: absolute; inset: 0 0 auto; height: 170px; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, .62), rgba(0, 0, 0, 0)); }
+.xhero-shot:focus-visible { outline: 2px solid var(--ox-ink); outline-offset: -6px; }
+.xhero-panel { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 40px; }
+.xhero-title { margin: 0 0 22px; font-family: var(--font); font-size: clamp(44px, 5.4vw, 84px); font-weight: 500; line-height: .95; letter-spacing: -.04em; color: inherit; text-transform: none; text-wrap: balance; }
+.xhero-line, .xhero-ends { margin: 0; font-size: 16px; line-height: 1.6; }
+.xhero-ends { color: var(--ox-soft); }
+.xhero-ends [data-sale-clock] { color: var(--ox-ink); }
+.xhero-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin-top: 30px; background: var(--ox-ink); color: #0b0b0c; font-size: 14px; font-weight: 600; text-decoration: none; transition: background var(--dur) var(--ease-out); }
+.xhero-btn:hover { background: #fff; }
+.xhero-btn:focus-visible { outline: 2px solid var(--ox-ink); outline-offset: 4px; }
+.xhero--band { height: min(64svh, 620px); min-height: 420px; }
+.xhero--band .xhero-shot:first-child img { object-position: center 66%; }
+.xhero--band .xhero-shot:nth-child(2) img { object-position: center 26%; }
+
+/* The panel says it; the page's own small heading stays for screen
+   readers, and the note sits where it was. */
+.xmas .page--sale .coll-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.xmas .page--sale .coll-head { justify-content: flex-end; padding-top: 28px; }
+.xmas .page--sale .coll-head { float: right; }
+.xmas .page--sale .coll-note { margin: 0; padding-top: 30px; }
+.xmas .page--sale .coll-grid { clear: both; margin-top: 28px; }
+.coll-note { margin: 12px 0 0; max-width: 60ch; font-size: 14px; line-height: 1.6; color: var(--muted); }
+
+/* ---- cards and prices ----
+   Tag only where a verified was-price is showing and the piece can
+   still be bought. */
+.xmas .product:has(.product-price .compare):not(:has(.product-badge--sold)) .product-frame::after {
+  content: "15% off";
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 6px 8px;
+  background: var(--ox);
+  color: var(--ox-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  pointer-events: none;
+}
+.xmas .product-price .sale-price { font-weight: 600; }
+
+/* ---- the clock beside a buy or checkout button ---- */
+.sale-clock { display: flex; justify-content: space-between; gap: 12px; margin: 0; font-size: 13px; line-height: 1.4; }
+.sale-clock [data-sale-clock] { font-weight: 600; }
+.sale-clock--pd { margin: 10px 0 2px; padding: 9px 12px; background: var(--ox); color: var(--ox-ink); }
+.sale-clock--cart { margin: 14px 0 10px; padding: 12px; background: var(--ox); color: var(--ox-ink); }
+
+/* ---- two pieces, one price ---- */
+.pairs { background: var(--ox); color: var(--ox-ink); }
+.pairs[hidden] { display: none; }
+.pairs-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; padding: 72px 40px; }
+.pairs-title { margin: 0; font-family: var(--font); font-size: clamp(32px, 3.4vw, 52px); font-weight: 500; line-height: 1; letter-spacing: -.035em; text-transform: none; color: inherit; }
+.pairs-sub { margin: 18px 0 0; max-width: 30ch; font-size: 14px; line-height: 1.6; color: var(--ox-soft); }
+.pairs-list { list-style: none; margin: 0; padding: 0; }
+.pairs-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 17px 0; border-top: 1px solid var(--ox-line); font-size: 16px; line-height: 1.5; }
+.pairs-list li:last-child { border-bottom: 1px solid var(--ox-line); }
+.pairs-names a { color: inherit; text-decoration: none; }
+.pairs-names a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pairs-price { white-space: nowrap; font-weight: 600; }
+.pairs-price .compare { margin-right: 8px; color: var(--ox-soft); font-weight: 400; text-decoration: line-through; }
+.home-row + .pairs { margin-top: 72px; }
+
+@media (max-width: 900px) {
+  .xhero, .xhero--band { display: block; height: auto; min-height: 0; }
+  /* Short enough that Shop the sale clears the cookie notice. */
+  .xhero-shot { height: min(47svh, 110vw); }
+  .xhero--home .xhero-shot img { object-position: center 44%; }
+  .xhero-shot + .xhero-shot { display: none; }
+  .xhero--band .xhero-shot { height: min(40svh, 90vw); }
+  .xhero-panel { padding: 24px 16px 28px; }
+  .xhero-title { font-size: clamp(42px, 12.5vw, 60px); margin-bottom: 12px; }
+  .xhero-line, .xhero-ends { font-size: 15px; }
+  .xhero-btn { margin-top: 18px; }
+  /* One quiet line here: the bar above already carries the clock, and
+     Add to bag has to stay on the first screen. */
+  .sale-clock--pd { margin: 8px 0 0; padding: 0; background: none; color: var(--muted); }
+  .sale-clock--pd [data-sale-clock] { color: var(--ink); }
+  .xmas .announce-msg [data-sale-ends] { margin-left: 10px; }
+  .xmas .product .product-frame::after { top: 8px !important; right: 8px !important; padding: 5px 7px !important; font-size: 11px !important; }
+  .pairs-in { display: block; padding: 48px 16px 52px; }
+  .pairs-list { margin-top: 28px; }
+  .pairs-list li { font-size: 15px; }
+  .pairs-names a { display: inline-block; padding: 4px 0; }
+}

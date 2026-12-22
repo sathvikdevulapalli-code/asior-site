@@ -363,7 +363,6 @@ function renderCollectionPage(template, c) {
      banner, and they show the garments the page is selling. */
   const BANNERS = {
     tops: ['flat/oli05395', 'flat/oli05388'],
-    'christmas-sale': ['flat/oli05395', 'flat/oli05382'],
     bottoms: ['flat/oli05382', 'flat/oli05424'],
     accessories: ['look-02'],
   };
@@ -375,15 +374,12 @@ function renderCollectionPage(template, c) {
   const BANNER_FOCUS = {
     tops:    ['50%', '45%'],
     bottoms: ['45%', '50%'],
-    'christmas-sale': ['50%', '45%'],
   };
   const bannerFiles = BANNERS[c.slug] || BANNERS.tops;
   const bannerFocus = BANNER_FOCUS[c.slug] || [];
   /* Accessories has never carried one; BANNER_STYLE turns the rest off. */
   const compactBanner = c.slug === 'accessories' || BANNER_STYLE === 'none';
-  const bannerAlt = c.slug === 'christmas-sale'
-    ? 'Asior tee, Scripture Polo and sweat shorts laid flat on concrete'
-    : c.slug === 'tops'
+  const bannerAlt = c.slug === 'tops'
     ? 'Asior Scripture Polo and Holes Tee laid flat on concrete'
     : c.slug === 'bottoms'
       ? 'Asior JAG and ASR shorts and sweats laid flat on concrete'
@@ -399,7 +395,9 @@ ${bannerFiles.map((f, i) => `    <img src="/images/${flat(f) ? f + '-1200' : f}.
     + ` ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`).join('\n')}
   </div>
 `;
-  html = replaceBetween(html, '<!-- BANNER:START -->', '<!-- BANNER:END -->', bannerHtml);
+  const onSalePage = SALE_PAGE && c.slug === SALE_PAGE.slug;
+  html = replaceBetween(html, '<!-- BANNER:START -->', '<!-- BANNER:END -->', onSalePage
+    ? saleHero('band') + bannerHtml.replace('<div class="coll-banner', '<div data-sale-over hidden class="coll-banner') : bannerHtml);
   if (html === null) throw new Error(`${c.slug}: BANNER markers missing`);
   if (compactBanner) {
     html = html.replace('<body class="page--hero">', '<body>');
@@ -420,9 +418,13 @@ ${bannerFiles.map((f, i) => `    <img src="/images/${flat(f) ? f + '-1200' : f}.
 
   html = replaceBetween(html, '<!-- COLLTITLE:START -->', '<!-- COLLTITLE:END -->', esc(c.name));
   if (html === null) throw new Error(`${c.slug}: COLLTITLE markers missing`);
-  const isSale = SALE_PAGE && c.slug === SALE_PAGE.slug;
-  html = replaceBetween(html, '<!-- COLLNOTE:START -->', '<!-- COLLNOTE:END -->', isSale
-    ? `    <p class="coll-note" data-sale><strong>15% off, already in the price.</strong> Ends Sunday, Dec 27 at 11:59 PM CT. In-stock sizes only. Gift cards not included.</p>
+  if (onSalePage) {
+    html = html.replace('<body class="page--hero', '<body class="page--sale page--hero');
+    html = replaceBetween(html, '<!-- SALEPAIRS:START -->', '<!-- SALEPAIRS:END -->', SALE_PAIRS_HTML);
+    if (html === null) throw new Error(`${c.slug}: SALEPAIRS markers missing`);
+  }
+  html = replaceBetween(html, '<!-- COLLNOTE:START -->', '<!-- COLLNOTE:END -->', onSalePage
+    ? `    <p class="coll-note" data-sale>In-stock sizes only. Gift cards not included.</p>
     <p class="coll-note" data-sale-over hidden>The sale's over. Everything here is back to regular price.</p>
 ` : '');
   if (html === null) throw new Error(`${c.slug}: COLLNOTE markers missing`);
@@ -1191,7 +1193,7 @@ const CART_LINK = '<a href="/cart.html" class="cart-link" aria-label="Cart">'
    LAUNCH object is parsed further down this file. */
 const SALE_LINE = /^\s*SALE_PAGE:\s*null/m.test(
   fs.readFileSync(path.join(__dirname, '..', 'assets', 'launch-config.js'), 'utf8'))
-  ? null : 'Christmas sale. 15% off, ends Dec 27 at 11:59 PM CT';
+  ? null : 'Christmas sale, 15% off';
 
 const MULTI_BUY_OFFER = (() => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'promo-config.js'), 'utf8');
@@ -1216,7 +1218,8 @@ const ANNOUNCE_BAR = `  <div class="announce" role="region" aria-label="Announce
     <p class="announce-drop" data-drop-countdown></p>
     <div class="announce-track" data-announce>
 ${ANNOUNCEMENTS.map((m, i) =>
-  `      <p class="announce-msg${i === 0 ? ' is-on' : ''}"${i === 0 ? '' : ' aria-hidden="true"'}${m === SALE_LINE ? ' data-sale' : ''}>${esc(m)}</p>`).join('\n')}
+  `      <p class="announce-msg${i === 0 ? ' is-on' : ''}"${i === 0 ? '' : ' aria-hidden="true"'}${m === SALE_LINE ? ' data-sale' : ''}>${m === SALE_LINE
+    ? `<a href="/collections/christmas-sale.html">${esc(m)} <span data-sale-ends>Ends Dec 27 at 11:59 PM CT</span></a>` : esc(m)}</p>`).join('\n')}
     </div>
   </div>
 `;
@@ -1335,6 +1338,48 @@ const ALL_COLLECTIONS = [
   ...CATEGORIES.map(c => ({ ...c, source: 'config' })),
   ...SHOPIFY_COLLECTIONS.map(c => ({ ...c, source: 'shopify' })),
 ];
+
+/* The sale's front page, used on the homepage and at the top of the
+   sale page. Two photographs and one panel in the couch's own oxblood.
+   Everything about how it looks is assets/sale.css. */
+function saleHero(kind) {
+  const pic = (webp, jpg, alt, eager, link) => `    <a class="xhero-shot" href="${link}">
+      <picture>
+        <source type="image/webp" srcset="${webp}" sizes="(max-width: 900px) 100vw, 34vw">
+        <img src="${jpg}" alt="${esc(alt)}" width="800" height="1200" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
+      </picture>
+    </a>`;
+  const home = kind === 'home';
+  const shots = home ? [
+    pic('/images/look-03.webp 800w', '/images/look-03.jpg', 'Two models on an oxblood leather couch in Asior JAG Shorts', true, '/products/jag-shorts.html'),
+    pic('/images/oli04236-800.webp 800w, /images/oli04236.webp 1600w', '/images/oli04236-800.jpg', 'Two models in the Asior Scripture Polo and JAG Shorts', false, '/products/scripture-polo.html'),
+  ] : [
+    pic('/images/flat/oli05410-800.webp 800w, /images/flat/oli05410-1200.webp 1200w', '/images/flat/oli05410-1200.jpg', 'Asior JAG Shorts over a wooden chair', true, '/products/jag-shorts.html'),
+    pic('/images/look-02.webp 800w', '/images/look-02.jpg', 'Model on steel stairs in the Asior Scripture Polo', false, '/products/scripture-polo.html'),
+  ];
+  return `  <section class="xhero xhero--${kind}" data-sale aria-label="Christmas sale">
+${shots.join('\n')}
+    <div class="xhero-panel">
+      ${home ? '<h1 class="xhero-title">Christmas sale</h1>' : '<p class="xhero-title" aria-hidden="true">Christmas sale</p>'}
+      <p class="xhero-line">15% off, already in the price.</p>
+      <p class="xhero-ends"><span data-sale-ends>Ends Dec 27 at 11:59 PM CT</span></p>
+${home ? '      <a class="xhero-btn" href="/collections/christmas-sale.html">Shop the sale</a>\n' : ''}    </div>
+  </section>
+`;
+}
+
+/* Filled from live prices by renderSalePairs(), so it stays hidden
+   until there are real numbers to put in it. */
+const SALE_PAIRS_HTML = `  <section class="pairs" id="salePairs" data-sale hidden aria-labelledby="pairsTitle">
+    <div class="pairs-in">
+      <div class="pairs-head">
+        <h2 class="pairs-title" id="pairsTitle">Better together</h2>
+        <p class="pairs-sub">Put both in your bag and you get the pair price at checkout.</p>
+      </div>
+      <ul class="pairs-list"></ul>
+    </div>
+  </section>
+`;
 
 const NAV_LINKS = [
   ...(SALE_PAGE ? [[SALE_PAGE.name, `/collections/${SALE_PAGE.slug}.html`, ' data-sale']] : []),
@@ -1657,6 +1702,9 @@ const HEAD_SHARED_RAW = `  <link rel="preconnect" href="https://static.klaviyo.c
        on the Vercel project or this script 404s harmlessly and counts
        nothing. See OWNER-ACTIONS.md. -->
   <script defer src="/_vercel/insights/script.js"></script>
+  <!-- The sale's look, on only until the sale ends. The class goes on
+       before anything paints; site.js takes it off at the end. -->
+  <!--SALEHEAD-->
   <link rel="preconnect" href="https://monorail-edge.shopifysvc.com">
   <script defer src="/assets/shopify-analytics.js"></script>
   <!-- Ad pixels. Both files are inert until assets/ads-config.js is
@@ -1785,7 +1833,14 @@ function gateOpenMsFromConfig() {
   } catch (err) { return 0; }
 }
 const GATE_OPEN_MS = gateOpenMsFromConfig();
-const HEAD_SHARED = HEAD_SHARED_RAW.replace(
+const SALE_END_MS = (() => {
+  const src = fs.readFileSync(path.join(ROOT, 'assets', 'promo-config.js'), 'utf8');
+  const ms = Date.parse((src.match(/ASIOR_SALE = \{\s*END: '([^']+)'/) || [])[1] || '');
+  return SALE_LINE && !isNaN(ms) ? ms : 0;
+})();
+const HEAD_SHARED = HEAD_SHARED_RAW.replace('  <!--SALEHEAD-->\n', SALE_END_MS
+  ? `  <link rel="stylesheet" href="/assets/sale.css">\n  <script>if(Date.now()<=${SALE_END_MS})document.documentElement.classList.add('xmas')</script>\n` : ''
+).replace(
   '/*GATE_ON*/true/*END_GATE_ON*/',
   '/*GATE_ON*/' + GATE_ON + '/*END_GATE_ON*/'
 ).replace(
@@ -2236,8 +2291,24 @@ function syncHero() {
     + `          <img src="images/${file}.jpg" alt="${esc(alt)}" width="1600" height="2400" fetchpriority="high" decoding="async">\n`
     + '        </picture>\n';
 
-  const next = replaceBetween(html, '<!-- HERO:START -->', '<!-- HERO:END -->', block);
+  /* During the sale its own hero stands in front and this one waits,
+     hidden and unfetched, until the end instant. */
+  const heroBlock = SALE_PAGE ? block.replace('fetchpriority="high"', 'loading="lazy"') : block;
+  let next = replaceBetween(html, '<!-- HERO:START -->', '<!-- HERO:END -->', heroBlock);
   if (next === null) throw new Error('index.html: HERO markers missing');
+  next = replaceBetween(next, '<!-- SALEHERO:START -->', '<!-- SALEHERO:END -->', SALE_PAGE ? saleHero('home') : '');
+  if (next === null) throw new Error('index.html: SALEHERO markers missing');
+  next = replaceBetween(next, '<!-- SALEPAIRS:START -->', '<!-- SALEPAIRS:END -->', SALE_PAGE ? SALE_PAIRS_HTML : '');
+  if (next === null) throw new Error('index.html: SALEPAIRS markers missing');
+  next = replaceBetween(next, '<!-- HEROPRELOAD:START -->', '<!-- HEROPRELOAD:END -->', SALE_PAGE
+    ? '<link rel="preload" as="image" type="image/webp" href="/images/look-03.webp" fetchpriority="high">\n'
+    : `<link rel="preload" as="image" type="image/webp"
+      href="images/${file}.webp"
+      imagesrcset="images/${file}-800.webp 800w, images/${file}.webp 1600w, images/${file}-full.webp 1717w, images/${file}-2400.webp 2400w"
+      imagesizes="100vw"
+      fetchpriority="high">\n`);
+  if (next === null) throw new Error('index.html: HEROPRELOAD markers missing');
+  next = next.replace(/<section class="hero"[^>]*>/, `<section class="hero"${SALE_PAGE ? ' data-sale-over hidden' : ''} aria-label="Asior Fall 2026 campaign">`);
   if (next !== html) fs.writeFileSync(target, next);
   return 1;
 }

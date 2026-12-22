@@ -49,11 +49,13 @@
      -- without them the preload picks a different candidate than the
      <picture> does and the image is fetched twice. Change them in the
      same commit as the hero, or the two disagree. -->
+<!-- HEROPRELOAD:START -->
 <link rel="preload" as="image" type="image/webp"
       href="images/oli04155.2d9efc58.webp"
       imagesrcset="images/oli04155-800.cb777e75.webp 800w, images/oli04155.2d9efc58.webp 1600w, images/oli04155-full.35628a1a.webp 1717w, images/oli04155-2400.36c9d1ef.webp 2400w"
       imagesizes="100vw"
       fetchpriority="high">
+<!-- HEROPRELOAD:END -->
 <!-- launch-config.js still carries FALL_PRODUCTS (customer-facing name
      overrides) and the commerce flag. It no longer carries a drop-close
      date: the collection has no end date. -->
@@ -306,6 +308,7 @@
     background: var(--surface);
   }
 
+  .hero[hidden] { display: none; }
   .hero-art { display: block; height: 100%; width: 100%; }
   /* The frame carries the page's own surface colour, so the moment
      before the photograph decodes is a dark panel rather than a flat
@@ -433,7 +436,7 @@
 
   .hero-cta { animation: hero-rise .9s cubic-bezier(.2, .7, .2, 1) .6s both; }
   @media (prefers-reduced-motion: reduce) {
-    .hero-figure img, .hero-cta, .hero-sale { animation: none; }
+    .hero-figure img, .hero-cta { animation: none; }
   }
 
   /* A flat 20% black is what the reference banner uses, and measured
@@ -497,27 +500,6 @@
   }
 
   .hero-cta[hidden] { display: none; }
-
-  /* The sale block. Bottom right, on the empty stretch of wall: the
-     left is where the cookie notice lands, and the middle is clothes. */
-  .hero-sale {
-    position: absolute;
-    right: 40px;
-    bottom: clamp(36px, 7vh, 72px);
-    z-index: 2;
-    width: min(27vw, 400px);
-    color: #fff;
-    animation: hero-sale-in .9s cubic-bezier(.2, .7, .2, 1) .4s both;
-  }
-  /* The wall is pale; this is what keeps 15px type readable on it. */
-  .hero-sale::before { content: ""; position: absolute; z-index: -1; inset: -90px -110px -120px; pointer-events: none; background: radial-gradient(closest-side, rgba(0, 0, 0, .58), rgba(0, 0, 0, .34) 55%, rgba(0, 0, 0, 0)); }
-  @media (max-width: 900px) { .hero-sale::before { content: none; } }
-  @keyframes hero-sale-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  .hero-sale-title { margin: 0; font-family: var(--font); font-size: clamp(40px, 5.6vw, 88px); font-weight: 500; line-height: .92; letter-spacing: -0.035em; text-wrap: balance; text-shadow: 0 2px 30px rgba(0, 0, 0, .35); }
-  .hero-sale-line { margin: 18px 0 22px; font-size: 15px; line-height: 1.5; text-shadow: 0 1px 14px rgba(0, 0, 0, .6); }
-  .hero-sale-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 28px; background: var(--ink); color: var(--bg); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; transition: opacity var(--dur) var(--ease-out); }
-  .hero-sale-btn:hover { opacity: .86; }
-  .hero-sale-btn:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 
   .hero-cta:hover { opacity: 0.72; }
   .hero-cta:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
@@ -777,13 +759,7 @@
     .hero-figure img { object-position: center 50%; }
     .hero-figure img { object-position: center 72%; }
     .hero-cta { bottom: 28px; }
-    .hero-sale { left: 16px; right: 16px; bottom: 24px; width: auto; }
-    .hero-sale-title { font-size: clamp(44px, 14vw, 60px); }
-    .hero-sale-line { margin: 12px 0 16px; font-size: 14px; }
-    .hero-sale-btn { width: 100%; justify-content: center; }
-    .hero:has(.hero-sale)::after { background:
-      linear-gradient(to bottom, rgba(0, 0, 0, .55) 0, rgba(0, 0, 0, 0) 26%),
-      linear-gradient(to top, rgba(0, 0, 0, .82) 0, rgba(0, 0, 0, .6) 26%, rgba(0, 0, 0, 0) 52%); }
+
 
     /* Edge to edge, like the banner above it and like every other
        photograph on a phone. The 15px inset left the grid floating in
@@ -793,6 +769,7 @@
     .home-row + .home-row { padding-top: 56px; }
     .home-row:last-of-type { padding-bottom: 56px; }
     /* The first row is not flush against the hero's bottom edge. */
+    #lineup { padding-top: 28px; }
 
     /* Taller and narrower on a phone: a wide landscape crop at 390px
        would cut both figures out of a frame whose subject reads across
@@ -1149,6 +1126,8 @@
   <!-- The hero headline is the page's h1 now. It used to be a
        visually hidden line here because the hero carried no heading of
        its own; it does, so a second one would be two h1s on one page. -->
+  <!-- SALEHERO:START -->
+  <!-- SALEHERO:END -->
   <section class="hero" aria-label="Asior Fall 2026 campaign">
     <div class="hero-art">
       <!-- HERO:START -->
@@ -1159,12 +1138,7 @@
         </picture>
   <!-- HERO:END -->
     </div>
-    <div class="hero-sale" data-sale>
-      <h1 class="hero-sale-title">Christmas sale</h1>
-      <p class="hero-sale-line">15% off, already in the price.<br>Ends Dec 27 at 11:59 PM CT.</p>
-      <a class="hero-sale-btn" href="/collections/christmas-sale.html">Shop the sale</a>
-    </div>
-    <a class="hero-cta" href="/shop.html" data-hero-cta data-sale-over hidden>Shop Fall Collection</a>
+    <a class="hero-cta" href="/shop.html" data-hero-cta>Shop Fall Collection</a>
     <!-- Both empty unless NEXT_DROP is configured. See wireDropCountdown()
          and wireHeroCta() in assets/site.js. -->
     <p class="hero-drop" data-drop-countdown></p>
@@ -1266,6 +1240,9 @@
   <!-- LINEUPGRID:END -->
     </div>
   </section>
+
+  <!-- SALEPAIRS:START -->
+  <!-- SALEPAIRS:END -->
 
   <!-- Editorial campaign panel keeps the portrait photograph intact. -->
   <section class="campaign-frame" data-reveal aria-label="Fall collection, worn">
@@ -1836,6 +1813,7 @@
       : card(p, false, A.CARD_SIZES.row);
 
     grid.innerHTML = fall.map(draw).join('');
+    if (A.renderSalePairs) A.renderSalePairs(p => byHandle.get(p));
     const restGrid = document.querySelector('#everything .shop-grid');
     if (restGrid) restGrid.innerHTML = rest.map(draw).join('');
 
