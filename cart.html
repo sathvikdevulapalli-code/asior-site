@@ -980,6 +980,18 @@
 
   const shopifyFetch = A.shopifyFetch;
 
+  /* Asked separately, so a store API without targetType costs nothing
+     but this one line: on any failure every discount counts, as before. */
+  async function itemDiscounts(cart) {
+    const all = cart.discountAllocations || [];
+    if (!all.length) return all;
+    try {
+      const data = await shopifyFetch(
+        'query($id: ID!) { cart(id: $id) { discountAllocations { targetType discountedAmount { amount } } } }', { id: cart.id });
+      return data.cart.discountAllocations.filter(a => a.targetType !== 'SHIPPING_LINE');
+    } catch (err) { return all; }
+  }
+
   async function getShopifyCart() {
     const id = A.cartIdGet ? A.cartIdGet() : localStorage.getItem('shopify_cart_id');
     if (!id) return null;
@@ -1094,7 +1106,10 @@
     const codes = cart.discountCodes || [];
     const applied = codes.filter(c => c.applicable);
     const rejected = codes.filter(c => !c.applicable);
-    const off = A.cartDiscountTotal(cart);
+    /* A shipping code is listed among the cart's discounts once the
+       address is known. It is not money off the clothes, so it never
+       comes out of the subtotal here. */
+    const off = A.cartDiscountTotal({ discountAllocations: await itemDiscounts(cart) });
     const gross = parseFloat(cart.cost.subtotalAmount.amount);
     const currency = cart.cost.subtotalAmount.currencyCode;
 
@@ -1115,6 +1130,12 @@
         <button type="button" class="clear" id="cartDiscountClear">Remove</button>
       </div>` : '';
 
+    const atCheckoutRow = applied.length && !showsDiscount ? `
+      <div class="cart-discount-applied">
+        <span>${A.escapeHtml(applied[0].code)} applied, comes off at checkout</span>
+        <button type="button" class="clear" id="cartDiscountClear">Remove</button>
+      </div>` : '';
+
     const initialMsg = rejected.length && !showsDiscount
       ? `That code isn't valid for the items in your cart.` : '';
 
@@ -1125,7 +1146,7 @@
       </div>
       <aside class="cart-side">
       <div class="cart-summary">${summary}</div>
-      ${appliedRow}
+      ${appliedRow}${atCheckoutRow}
       <div class="cart-discount">
         <form class="cart-discount-form" id="cartDiscountForm">
           <label class="sr-only" for="cartDiscountInput">Discount code</label>
