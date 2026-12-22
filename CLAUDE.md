@@ -80,7 +80,9 @@ doesn't fit", fonts "like how we did it before". So:
   and footer; 16px on a phone.
 - **Sale, said once per place:** the bar (with the clock, not rotating
   while the sale runs), the hero, struck prices, and one muted clock
-  line by checkout. No tags on cards and no clock on the product page.
+  line by checkout. One small off-white "Christmas sale" chip on product
+  tiles, bundles and the first product photo (asked for the same day,
+  `saleTagHTML`); no percentage tag, no clock on the product page.
   The clock shows days and hours until the last day, then seconds.
   `data-sale` / `data-sale-over` still swap everything at `END`.
 - **Bundles are shoppable.** `ASIOR_SALE.PAIRS` in `promo-config.js`.
@@ -93,6 +95,10 @@ doesn't fit", fonts "like how we did it before". So:
   one; all six totals matched real carts on 2026-12-22. Those four
   "Pair:" discounts have **no end date** in Shopify, while the site
   stops showing them at `END`.
+- **Bundle photos are flat lays**, never worn shots: `ASIOR_SALE.PHOTOS`
+  and `images/bundles/`. The polo's is its flat lay with the Holes Tee
+  under it retouched out; the Lotus tee has none yet and uses a close
+  crop of its back print.
 - **Motion:** headline lines rise on load; the hero and lookbook drift
   with scroll (`data-drift`, `wireDrift`); photographs uncover from the
   foot as they arrive; a bundle's two photographs slide together and the

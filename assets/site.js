@@ -2291,7 +2291,7 @@
        wording may only be used if it opens a working restock signup,
        and the grid card does not have one. The product page does. */
     var badge = p.soldOut ? '<span class="product-badge product-badge--sold">Sold out</span>'
-      : '';
+      : saleTagHTML(p.fullPrice > p.minPrice);
 
     return '\n      <div class="product" data-handle="' + escapeAttr(p.handle) + '">'
       + '<div class="product-frame">'
@@ -2423,6 +2423,20 @@
     return '<p class="sale-clock sale-clock--' + where + '" data-sale><span>Christmas sale</span>' + saleEndsHTML() + '</p>';
   }
 
+  /* The one sale mark on a photograph. Only for a piece whose price
+     really is down, and only while the sale runs. */
+  function saleTagHTML(reduced) {
+    return reduced && saleLive()
+      ? '<span class="product-badge product-badge--sale" data-sale>Christmas sale</span>' : '';
+  }
+
+  /* A bundled piece laid flat, where there is such a photo. */
+  function bundleImage(p) {
+    if (((window.ASIOR_SALE || {}).PHOTOS || []).indexOf(p.handle) === -1) return p.image;
+    var f = '/images/bundles/' + p.handle;
+    return { url: f + '-800.webp', w400: f + '-400.webp', w800: f + '-800.webp', w1200: f + '-800.webp', width: 800, height: 1280 };
+  }
+
   var saleTimer = null;
   function tickSale() {
     if (!saleLive()) { syncSale(); return; }
@@ -2498,7 +2512,7 @@
       if (!x) return '';
       var other = x.items[0].handle === handle ? x.items[1] : x.items[0];
       return '<button type="button" class="pd-pair" data-pair-open="' + i + '">'
-        + imgTag(other.image, { sizes: '56px' })
+        + imgTag(bundleImage(other), { sizes: '56px' })
         + '<span><span class="pd-pair-name">With ' + escapeHtml(other.name) + '</span>'
         + '<span class="pd-pair-price tnum">Both for ' + money(x.now) + '</span></span>'
         + '<span class="pd-pair-go">Choose</span></button>';
@@ -2550,7 +2564,7 @@
     d.innerHTML = '<div class="pick-head"><h2 class="pick-title display" id="pickTitle">Choose sizes</h2>'
       + '<button type="button" class="pick-close" data-pick-close>Close</button></div>'
       + '<div class="pick-body">' + x.items.map(function (p, n) {
-        return '<div class="pick-item">' + imgTag(p.image, { sizes: '112px' }) + '<div>'
+        return '<div class="pick-item">' + imgTag(bundleImage(p), { sizes: '112px' }) + '<div>'
           + '<a class="pick-name" href="/products/' + encodeURIComponent(p.handle) + '.html">' + escapeHtml(p.name) + '</a>'
           + (p.shipLine ? '<p class="pick-was">Ships in ' + escapeHtml(p.shipLine) + '</p>' : '')
           + p.options.filter(function (o) { return o.values.length > 1; }).map(function (o) {
@@ -3031,6 +3045,7 @@
     cartIdGet: cartIdGet,
     saleShowing: saleLive,
     saleClockHTML: saleClockHTML,
+    saleTagHTML: saleTagHTML,
     renderSalePairs: renderSalePairs,
     renderPdPairs: renderPdPairs,
     money: money,
