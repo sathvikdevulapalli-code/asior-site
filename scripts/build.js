@@ -378,7 +378,9 @@ function renderCollectionPage(template, c) {
   const bannerFiles = BANNERS[c.slug] || BANNERS.tops;
   const bannerFocus = BANNER_FOCUS[c.slug] || [];
   /* Accessories has never carried one; BANNER_STYLE turns the rest off. */
-  const compactBanner = c.slug === 'accessories' || BANNER_STYLE === 'none';
+  /* The sale page opens on its title and the clothes, no banner. */
+  const onSalePage = SALE_PAGE && c.slug === SALE_PAGE.slug;
+  const compactBanner = onSalePage || c.slug === 'accessories' || BANNER_STYLE === 'none';
   const bannerAlt = c.slug === 'tops'
     ? 'Asior Scripture Polo and Holes Tee laid flat on concrete'
     : c.slug === 'bottoms'
@@ -395,9 +397,7 @@ ${bannerFiles.map((f, i) => `    <img src="/images/${flat(f) ? f + '-1200' : f}.
     + ` ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`).join('\n')}
   </div>
 `;
-  const onSalePage = SALE_PAGE && c.slug === SALE_PAGE.slug;
-  html = replaceBetween(html, '<!-- BANNER:START -->', '<!-- BANNER:END -->', onSalePage
-    ? saleHero('band') + bannerHtml.replace('<div class="coll-banner', '<div data-sale-over hidden class="coll-banner') : bannerHtml);
+  html = replaceBetween(html, '<!-- BANNER:START -->', '<!-- BANNER:END -->', bannerHtml);
   if (html === null) throw new Error(`${c.slug}: BANNER markers missing`);
   if (compactBanner) {
     html = html.replace('<body class="page--hero">', '<body>');
@@ -419,12 +419,12 @@ ${bannerFiles.map((f, i) => `    <img src="/images/${flat(f) ? f + '-1200' : f}.
   html = replaceBetween(html, '<!-- COLLTITLE:START -->', '<!-- COLLTITLE:END -->', esc(c.name));
   if (html === null) throw new Error(`${c.slug}: COLLTITLE markers missing`);
   if (onSalePage) {
-    html = html.replace('<body class="page--hero', '<body class="page--sale page--hero');
-    html = replaceBetween(html, '<!-- SALEPAIRS:START -->', '<!-- SALEPAIRS:END -->', SALE_PAIRS_HTML);
+    html = html.replace('<body>', '<body class="page--sale">');
+    html = replaceBetween(html, '<!-- SALEPAIRS:START -->', '<!-- SALEPAIRS:END -->', bundlesHTML(c.products));
     if (html === null) throw new Error(`${c.slug}: SALEPAIRS markers missing`);
   }
   html = replaceBetween(html, '<!-- COLLNOTE:START -->', '<!-- COLLNOTE:END -->', onSalePage
-    ? `    <p class="coll-note" data-sale>In-stock sizes only. Gift cards not included.</p>
+    ? `    <p class="coll-note" data-sale>15% off, already in the price. Ends December 27. In-stock sizes only, gift cards not included.</p>
     <p class="coll-note" data-sale-over hidden>The sale's over. Everything here is back to regular price.</p>
 ` : '');
   if (html === null) throw new Error(`${c.slug}: COLLNOTE markers missing`);
@@ -1339,50 +1339,79 @@ const ALL_COLLECTIONS = [
   ...SHOPIFY_COLLECTIONS.map(c => ({ ...c, source: 'shopify' })),
 ];
 
-/* The sale's front page, used on the homepage and at the top of the
-   sale page. Two photographs and one panel in the couch's own oxblood.
-   Everything about how it looks is assets/sale.css. */
-function saleHero(kind) {
-  const pic = (webp, jpg, alt, eager, link) => `    <a class="xhero-shot" href="${link}">
-      <picture>
-        <source type="image/webp" srcset="${webp}" sizes="(max-width: 900px) 100vw, 34vw">
-        <img src="${jpg}" alt="${esc(alt)}" width="800" height="1200" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">
-      </picture>
-    </a>`;
-  const home = kind === 'home';
-  const shots = home ? [
-    pic('/images/look-03.webp 800w', '/images/look-03.jpg', 'Two models on an oxblood leather couch in Asior JAG Shorts', true, '/products/jag-shorts.html'),
-    pic('/images/oli04236-800.webp 800w, /images/oli04236.webp 1600w', '/images/oli04236-800.jpg', 'Two models in the Asior Scripture Polo and JAG Shorts', false, '/products/scripture-polo.html'),
-  ] : [
-    pic('/images/flat/oli05410-800.webp 800w, /images/flat/oli05410-1200.webp 1200w', '/images/flat/oli05410-1200.jpg', 'Asior JAG Shorts over a wooden chair', true, '/products/jag-shorts.html'),
-    pic('/images/look-02.webp 800w', '/images/look-02.jpg', 'Model on steel stairs in the Asior Scripture Polo', false, '/products/scripture-polo.html'),
-  ];
-  return `  <section class="xhero xhero--${kind}" data-sale aria-label="Christmas sale">
-${shots.join('\n')}
-    <div class="xhero-panel">
-      ${home ? '<h1 class="xhero-title">Christmas sale</h1>' : '<p class="xhero-title" aria-hidden="true">Christmas sale</p>'}
-      <p class="xhero-line">15% off, already in the price.</p>
-      <p class="xhero-ends"><span data-sale-ends>Ends Dec 27 at 11:59 PM CT</span></p>
-${home ? '      <a class="xhero-btn" href="/collections/christmas-sale.html">Shop the sale</a>\n' : ''}    </div>
+/* The words on the homepage hero. The sale's stand in front until its
+   end instant (data-sale); the season's wait behind them. */
+function heroCopy() {
+  const title = (a, b) => `<h1 class="hero-title display"><span><span>${a}</span></span> <span><span>${b}</span></span></h1>`;
+  const season = `<div${SALE_PAGE ? ' data-sale-over hidden' : ''}>
+        ${title('Fall', '2026')}
+        <p class="hero-line">Polos, tees, crewnecks and sweat shorts.</p>
+        <p class="hero-actions"><a class="hero-btn" href="/shop.html" data-hero-cta>Shop the collection</a></p>
+      </div>`;
+  const sale = SALE_PAGE ? `      <div data-sale>
+        ${title('Christmas', 'sale')}
+        <p class="hero-line">15% off, already in the price. Ends December 27.</p>
+        <p class="hero-actions"><a class="hero-btn" href="/collections/${SALE_PAGE.slug}.html">Shop the sale</a>
+          <a class="hero-more" href="#bundles">See the bundles</a></p>
+      </div>
+` : '';
+  return `${sale}      ${season}\n`;
+}
+
+/* The bundles: one tile per ASIOR_SALE.PAIRS entry, both pieces side by
+   side. The tile is a link to the first piece, so it goes somewhere
+   without JavaScript; wireBundles() in assets/site.js opens the size
+   picker over the page instead and keeps the prices live. The same
+   rules as there: both pieces buyable, both regular prices verified. */
+const SALE_PAIRS = (() => {
+  const g = {};
+  new Function('window', fs.readFileSync(path.join(__dirname, '..', 'assets', 'promo-config.js'), 'utf8'))(g);
+  return (g.ASIOR_SALE || {}).PAIRS || [];
+})();
+
+function bundlesHTML(products) {
+  const by = new Map(products.map(p => [p.handle, p]));
+  const read = (h) => {
+    const p = by.get(h);
+    if (!p) return null;
+    const vs = p.variants.edges.map(e => e.node);
+    const now = Math.min(...vs.map(v => parseFloat(v.price.amount)));
+    const was = VERIFIED_COMPARE_AT.includes(h)
+      ? vs.map(v => v.compareAtPrice && parseFloat(v.compareAtPrice.amount)).filter(Boolean)[0] : null;
+    return vs.some(v => v.availableForSale)
+      ? { name: displayName(p), img: leadImage(p), now, was: was > now ? was : now } : null;
+  };
+  const shot = (x, side) => `<span class="set-shot set-shot--${side}"><img src="${esc(x.img.w800 || x.img.url)}" srcset="${srcsetFor(x.img)}" sizes="(max-width: 900px) 41vw, 17vw" alt="" loading="lazy" decoding="async"></span>`;
+  const tiles = SALE_PAIRS.map((pair, i) => {
+    const a = read(pair.a[0]), b = read(pair.b[0]);
+    if (!a || !b || !a.img || !b.img) return '';
+    const now = (Math.round((a.now + b.now - pair.off) * 100) / 100);
+    const was = (Math.round((a.was + b.was) * 100) / 100);
+    if (now >= was) return '';
+    return `        <li class="set" data-reveal data-pair="${i}">
+          <a class="set-open" href="/products/${pair.a[0]}.html">
+            <span class="set-shots">${shot(a, 'a')}${shot(b, 'b')}<span class="set-plus" aria-hidden="true"></span></span>
+            <span class="set-name">${esc(a.name)} + ${esc(b.name)}</span>
+            <span class="set-price tnum"><span class="compare"><span class="sr-only">Was </span>${cardMoney(was)}</span> <span class="set-now"><span class="sr-only">Now </span>${cardMoney(now)}</span></span>
+            <span class="set-go">Choose sizes</span>
+          </a>
+        </li>`;
+  }).filter(Boolean);
+  if (!tiles.length) return '';
+  return `  <section class="sets" id="bundles" data-sale aria-labelledby="bundlesTitle">
+    <div class="sets-head">
+      <h2 class="sets-title display" id="bundlesTitle">Bundles</h2>
+      <p class="sets-sub">Two pieces, one lower price. It comes off in your bag, no code.</p>
+    </div>
+    <ul class="sets-list">
+${tiles.join('\n')}
+    </ul>
   </section>
 `;
 }
 
-/* Filled from live prices by renderSalePairs(), so it stays hidden
-   until there are real numbers to put in it. */
-const SALE_PAIRS_HTML = `  <section class="pairs" id="salePairs" data-sale hidden aria-labelledby="pairsTitle">
-    <div class="pairs-in">
-      <div class="pairs-head">
-        <h2 class="pairs-title" id="pairsTitle">Better together</h2>
-        <p class="pairs-sub">Put both in your bag and you get the pair price at checkout.</p>
-      </div>
-      <ul class="pairs-list"></ul>
-    </div>
-  </section>
-`;
-
 const NAV_LINKS = [
-  ...(SALE_PAGE ? [[SALE_PAGE.name, `/collections/${SALE_PAGE.slug}.html`, ' data-sale']] : []),
+  ...(SALE_PAGE ? [['Sale', `/collections/${SALE_PAGE.slug}.html`, ' data-sale'], ['Bundles', '/#bundles', ' data-sale']] : []),
   ['Shop all', '/shop.html'],
   /* Accessories is deliberately NOT in the header.
 
@@ -1410,7 +1439,8 @@ const NAV_LINKS = [
      untouched, and it keeps its footer link and its homepage category
      tile. If the inquiries drop off, that earlier reasoning is the
      argument for putting it back. */
-  ['Waitlist', '/waitlist.html'],
+  /* The waitlist lives in the footer since 2026-12-22: the header holds
+     what can be bought and nothing else. */
 ];
 
 /* Header [measured: 85px tall, 40px side padding, nav left, logo
@@ -1431,9 +1461,6 @@ ${NAV_LINKS.map(([label, href, attr]) => `      <a href="${href}"${attr || ''}>$
     <a class="mark" href="/" aria-label="Asior, home">${WORDMARK}</a>
 
     <div class="header-right">
-      <!-- Static, not a picker. One market is enabled in Shopify, so a
-           dropdown here would offer a choice that does not exist. -->
-      <span class="market" aria-label="Market: United States, US dollars">United States (US $)</span>
       <button type="button" class="search-toggle" id="searchToggle"
               aria-expanded="false" aria-controls="searchPanel" aria-label="Search our store">
         <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
@@ -1581,11 +1608,7 @@ const ABOUT_WHY = '';
    Column 4 is the reference's email capture, switched to SMS per the
    spec, which means it carries the TCPA consent sentence -- generated
    from smsSignupBlock so it cannot drift from the other placements. */
-const FOOTER_HTML = `  <!-- The brand signature's strongest placement. Shopping is finished
-       by the time anyone is here, so the pattern can be loud without
-       costing a sale. Decorative only: no text sits on it. -->
-  <div class="leo leo-band footer-leo" aria-hidden="true"></div>
-  <footer class="site-footer" id="order">
+const FOOTER_HTML = `  <footer class="site-footer" id="order">
     <div class="footer-cols">
       <div class="fcol fcol--brand">
         <div class="fmark">${WORDMARK}</div>
@@ -1606,6 +1629,7 @@ const FOOTER_HTML = `  <!-- The brand signature's strongest placement. Shopping 
                drop-access.js intercepts the click and opens the
                overlay instead when it is running. -->
           <li><a href="/drop.html" data-drop-open="footer">Drop access</a></li>
+          <li><a href="/waitlist.html">Waitlist</a></li>
         </ul>
         <div class="social">
           <a href="https://www.instagram.com/asior_clothing/" aria-label="Instagram" target="_blank" rel="noopener">
@@ -1621,6 +1645,7 @@ const FOOTER_HTML = `  <!-- The brand signature's strongest placement. Shopping 
         <h2 class="fhead">Customer service</h2>
         <ul class="flinks">
           <li><a href="/contact.html">Contact us</a></li>
+          <li><a href="/collections/accessories.html">Accessories</a></li>
           <!-- Shopify's own hosted customer accounts. Not a login form
                of ours and no customer API is called from this repo. -->
           <li><a href="/account.html">Account</a></li>
@@ -1636,7 +1661,6 @@ const FOOTER_HTML = `  <!-- The brand signature's strongest placement. Shopping 
           <li><a href="/privacy-policy.html#your-privacy-choices" data-asior-privacy-choices>Your Privacy Choices</a></li>
           <li><a href="/shipping-policy.html">Shipping Policy</a></li>
           <li><a href="/refund-policy.html">Refunds and Returns</a></li>
-          <li><a href="/contact.html">Contact Information</a></li>
           <li><a href="/text.html">Text List</a></li>
         </ul>
       </div>
@@ -1649,7 +1673,7 @@ const FOOTER_HTML = `  <!-- The brand signature's strongest placement. Shopping 
       </div>
     </div>
 
-    <div class="footer-base">&copy; ASIOR ${new Date().getFullYear()}</div>
+    <div class="footer-base">&copy; ASIOR ${new Date().getFullYear()}<span class="market">United States (US $)</span></div>
   </footer>
 `;
 
@@ -1680,7 +1704,9 @@ const FOOTER_HTML = `  <!-- The brand signature's strongest placement. Shopping 
    Klaviyo async and analytics deferred, so neither blocks first paint,
    and the preconnects save a round trip on each handshake. Synced into
    every page from here, so the tags exist in exactly one place. */
-const HEAD_SHARED_RAW = `  <link rel="preconnect" href="https://static.klaviyo.com" crossorigin>
+const HEAD_SHARED_RAW = `  <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-tight-var-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/anton-latin.woff2" crossorigin>
+  <link rel="preconnect" href="https://static.klaviyo.com" crossorigin>
   <script async src="https://static.klaviyo.com/onsite/js/${KLAVIYO_COMPANY_ID}/klaviyo.js?company_id=${KLAVIYO_COMPANY_ID}"></script>
   <!-- A REAL VISITOR COUNT, which nothing else here provides.
 
@@ -2291,24 +2317,16 @@ function syncHero() {
     + `          <img src="images/${file}.jpg" alt="${esc(alt)}" width="1600" height="2400" fetchpriority="high" decoding="async">\n`
     + '        </picture>\n';
 
-  /* During the sale its own hero stands in front and this one waits,
-     hidden and unfetched, until the end instant. */
-  const heroBlock = SALE_PAGE ? block.replace('fetchpriority="high"', 'loading="lazy"') : block;
-  let next = replaceBetween(html, '<!-- HERO:START -->', '<!-- HERO:END -->', heroBlock);
+  let next = replaceBetween(html, '<!-- HERO:START -->', '<!-- HERO:END -->', block);
   if (next === null) throw new Error('index.html: HERO markers missing');
-  next = replaceBetween(next, '<!-- SALEHERO:START -->', '<!-- SALEHERO:END -->', SALE_PAGE ? saleHero('home') : '');
-  if (next === null) throw new Error('index.html: SALEHERO markers missing');
-  next = replaceBetween(next, '<!-- SALEPAIRS:START -->', '<!-- SALEPAIRS:END -->', SALE_PAGE ? SALE_PAIRS_HTML : '');
-  if (next === null) throw new Error('index.html: SALEPAIRS markers missing');
-  next = replaceBetween(next, '<!-- HEROPRELOAD:START -->', '<!-- HEROPRELOAD:END -->', SALE_PAGE
-    ? '<link rel="preload" as="image" type="image/webp" href="/images/look-03.webp" fetchpriority="high">\n'
-    : `<link rel="preload" as="image" type="image/webp"
+  next = replaceBetween(next, '<!-- HEROCOPY:START -->', '<!-- HEROCOPY:END -->', heroCopy());
+  if (next === null) throw new Error('index.html: HEROCOPY markers missing');
+  next = replaceBetween(next, '<!-- HEROPRELOAD:START -->', '<!-- HEROPRELOAD:END -->', `<link rel="preload" as="image" type="image/webp"
       href="images/${file}.webp"
       imagesrcset="images/${file}-800.webp 800w, images/${file}.webp 1600w, images/${file}-full.webp 1717w, images/${file}-2400.webp 2400w"
       imagesizes="100vw"
       fetchpriority="high">\n`);
   if (next === null) throw new Error('index.html: HEROPRELOAD markers missing');
-  next = next.replace(/<section class="hero"[^>]*>/, `<section class="hero"${SALE_PAGE ? ' data-sale-over hidden' : ''} aria-label="Asior Fall 2026 campaign">`);
   if (next !== html) fs.writeFileSync(target, next);
   return 1;
 }
@@ -2354,10 +2372,12 @@ function syncLineup(products) {
      one section further down, no longer claiming to be Fall. */
   const fallSet = new Set(fall.map(p => p.handle));
   const rest = sortForMerchandising(products).filter(p => !fallSet.has(p.handle));
-  const restRows = rest.map(p => shopCard(p, false, CARD_SIZES.row))
+  const restRows = rest.slice(0, 4).map(p => shopCard(p, false, CARD_SIZES.row))
     .filter(Boolean).join('\n') + '\n';
   next = replaceBetween(next, '<!-- RESTGRID:START -->', '<!-- RESTGRID:END -->', restRows);
   if (next === null) throw new Error('index.html: RESTGRID markers missing');
+  next = replaceBetween(next, '<!-- SALEPAIRS:START -->', '<!-- SALEPAIRS:END -->', SALE_PAGE ? bundlesHTML(products) : '');
+  if (next === null) throw new Error('index.html: SALEPAIRS markers missing');
 
   if (next !== html) fs.writeFileSync(target, next);
   return fall.length + rest.length;

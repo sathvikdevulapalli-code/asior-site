@@ -241,14 +241,20 @@
     return created;
   }
 
-  async function addToShopifyCart(variantId, qty) {
+  function addToShopifyCart(variantId, qty) {
+    return addLinesToCart([{ merchandiseId: variantId, quantity: qty }]);
+  }
+
+  /* One mutation for however many lines, so a bundle is either in the
+     bag whole or not at all -- never one half of it at full price. */
+  async function addLinesToCart(lines) {
     var ADD = 'mutation($cartId: ID!, $lines: [CartLineInput!]!) {' +
       '  cartLinesAdd(cartId: $cartId, lines: $lines) { cart { id checkoutUrl totalQuantity } }' +
       '}';
     var cart = await getOrCreateCart();
     var updated = null;
     try {
-      var data = await shopifyFetch(ADD, { cartId: cart.id, lines: [{ merchandiseId: variantId, quantity: qty }] });
+      var data = await shopifyFetch(ADD, { cartId: cart.id, lines: lines });
       updated = data && data.cartLinesAdd && data.cartLinesAdd.cart;
     } catch (err) { updated = null; }
     if (!updated) {
@@ -257,7 +263,7 @@
          new cart; if that fails too, the error is real and is thrown. */
       cartIdClear();
       cart = await getOrCreateCart();
-      var again = await shopifyFetch(ADD, { cartId: cart.id, lines: [{ merchandiseId: variantId, quantity: qty }] });
+      var again = await shopifyFetch(ADD, { cartId: cart.id, lines: lines });
       updated = again.cartLinesAdd.cart;
       if (!updated) throw new Error('cartLinesAdd returned no cart');
     }
@@ -2155,6 +2161,8 @@
           : 'From ' + money(minPrice),
         minPrice: minPrice,
         fullPrice: compare || minPrice,
+        variants: variants,
+        options: opts,
         /* Quick-add only makes sense when Size is the one and only
            choice. A product with a second option (color, material)
            needs the full product page, where that choice has room to be
@@ -2396,7 +2404,10 @@
     var s = Math.max(0, Math.floor((Date.parse((window.ASIOR_SALE || {}).END || '') - Date.now()) / 1000)) || 0;
     var two = function (n) { return (n < 10 ? '0' : '') + n; };
     var d = Math.floor(s / 86400);
-    return (d ? d + 'd ' : '') + two(Math.floor(s % 86400 / 3600)) + ':' + two(Math.floor(s % 3600 / 60)) + ':' + two(s % 60);
+    /* Seconds only on the last day. A number changing every second in
+       the corner of the eye is noise while there are days left. */
+    if (d) return d + 'd ' + Math.floor(s % 86400 / 3600) + 'h';
+    return two(Math.floor(s % 86400 / 3600)) + ':' + two(Math.floor(s % 3600 / 60)) + ':' + two(s % 60);
   }
 
   /* "Ends in 5d 04:12:33". The ticking part is hidden from screen
@@ -2421,30 +2432,222 @@
     document.querySelectorAll('[data-sale-clock]').forEach(function (el) { if (el.textContent !== t) el.textContent = t; });
   }
 
-  /* Two real pieces, their regular prices added up and struck through,
-     and what the bag really comes to. Drawn only while the sale is on
-     and only for pairs where both pieces can be bought. `get` returns a
-     normalized product for a handle. */
-  function renderSalePairs(get) {
-    var box = document.getElementById('salePairs');
-    if (!box || !saleLive()) return;
-    var rows = ((window.ASIOR_SALE || {}).PAIRS || []).map(function (pair) {
-      var a = get(pair.a[0]), b = get(pair.b[0]);
-      if (!a || !b || a.soldOut || b.soldOut) return '';
-      var now = Math.round((a.minPrice + b.minPrice - pair.off) * 100) / 100;
-      var was = Math.round((a.fullPrice + b.fullPrice) * 100) / 100;
-      if (now >= was) return '';
-      var link = function (p) {
-        return '<a href="/products/' + encodeURIComponent(p.handle) + '.html">' + escapeHtml(p.name) + '</a>';
-      };
-      return '<li><span class="pairs-names">' + link(a) + ' <span aria-hidden="true">+</span> ' + link(b) + '</span>'
-        + '<span class="pairs-price tnum"><span class="compare"><span class="sr-only">Was </span>' + window.Asior.money(was) + '</span>'
-        + '<span class="sr-only">Now </span>' + window.Asior.money(now) + '</span></li>';
-    }).join('');
-    if (!rows) return;
-    box.querySelector('.pairs-list').innerHTML = rows;
-    box.hidden = false;
+  /* ---- bundles -------------------------------------------------------
+
+     ASIOR_SALE.PAIRS: two real pieces, their regular prices added up and
+     struck through, and what the bag really comes to -- each one is a
+     live Shopify automatic discount. The build writes the tiles; this
+     keeps their prices live, takes out a pair whose piece sold out, and
+     opens the size picker. Nothing here computes a charge: the bag and
+     checkout show Shopify's own figure. */
+  var bundleGet = null;
+
+  function salePair(i) {
+    var pair = ((window.ASIOR_SALE || {}).PAIRS || [])[i];
+    if (!pair || !bundleGet || !saleLive()) return null;
+    var a = bundleGet(pair.a[0]), b = bundleGet(pair.b[0]);
+    if (!a || !b || a.soldOut || b.soldOut) return null;
+    var now = Math.round((a.minPrice + b.minPrice - pair.off) * 100) / 100;
+    var was = Math.round((a.fullPrice + b.fullPrice) * 100) / 100;
+    return now < was ? { items: [a, b], now: now, was: was } : null;
   }
+
+  function pairPriceHTML(x) {
+    return '<span class="compare"><span class="sr-only">Was </span>' + money(x.was) + '</span> '
+      + '<span class="set-now"><span class="sr-only">Now </span>' + money(x.now) + '</span>';
+  }
+
+  /* `get` returns a normalized product for a handle. */
+  function renderSalePairs(get) {
+    bundleGet = get;
+    var box = document.getElementById('bundles');
+    if (!box) return;
+    box.querySelectorAll('[data-pair]').forEach(function (li) {
+      var x = salePair(Number(li.dataset.pair));
+      if (!x) { li.parentNode.removeChild(li); return; }
+      var price = li.querySelector('.set-price');
+      var html = pairPriceHTML(x);
+      if (price.innerHTML !== html) price.innerHTML = html;
+    });
+    if (!box.querySelector('[data-pair]')) box.parentNode.removeChild(box);
+  }
+
+  async function loadBundleProducts() {
+    if (bundleGet) return;
+    var data = await shopifyFetch('{ products(first: 50) { edges { node { ' + PRODUCT_CARD_FIELDS + ' } } } }');
+    var by = {};
+    data.products.edges.forEach(function (e) {
+      var p = normalizeProduct(e.node);
+      if (p) by[p.handle] = p;
+    });
+    bundleGet = function (h) { return by[h]; };
+  }
+
+  /* On a product page: the pieces this one is bundled with. */
+  async function renderPdPairs(handle) {
+    var box = document.getElementById('pdPairs');
+    if (!box || !saleLive()) return;
+    var pairs = (window.ASIOR_SALE || {}).PAIRS || [];
+    var mine = pairs.map(function (p, i) { return i; }).filter(function (i) {
+      return pairs[i].a[0] === handle || pairs[i].b[0] === handle;
+    });
+    if (!mine.length) return;
+    try { await loadBundleProducts(); } catch (err) { return; }
+    box.innerHTML = mine.slice(0, 2).map(function (i) {
+      var x = salePair(i);
+      if (!x) return '';
+      var other = x.items[0].handle === handle ? x.items[1] : x.items[0];
+      return '<button type="button" class="pd-pair" data-pair-open="' + i + '">'
+        + imgTag(other.image, { sizes: '56px' })
+        + '<span><span class="pd-pair-name">With ' + escapeHtml(other.name) + '</span>'
+        + '<span class="pd-pair-price tnum">Both for ' + money(x.now) + '</span></span>'
+        + '<span class="pd-pair-go">Choose</span></button>';
+    }).join('');
+  }
+
+  function optionOf(v, name) {
+    var o = (v.selectedOptions || []).filter(function (x) { return x.name === name; })[0];
+    return o ? o.value : '';
+  }
+
+  /* The picker. Both pieces, a row of sizes each, one button. A choice
+     with one possible answer is made silently (the pendant has no size);
+     a size is never chosen for anyone. */
+  function openBundle(i, opts) {
+    var x = salePair(i);
+    if (!x || typeof HTMLDialogElement === 'undefined') return false;
+    var picks = x.items.map(function (p) {
+      var c = {};
+      p.options.forEach(function (o) { if (o.values.length === 1) c[o.name] = o.values[0]; });
+      return c;
+    });
+    if (opts && opts.handle && opts.pick) {
+      x.items.forEach(function (p, n) {
+        if (p.handle !== opts.handle) return;
+        p.options.forEach(function (o) { if (opts.pick[o.name]) picks[n][o.name] = opts.pick[o.name]; });
+      });
+    }
+    /* Can this value still be bought, given the other choices made? */
+    var open = function (n, name, value) {
+      return x.items[n].variants.some(function (v) {
+        return v.availableForSale && optionOf(v, name) === value
+          && x.items[n].options.every(function (o) {
+            return o.name === name || !picks[n][o.name] || optionOf(v, o.name) === picks[n][o.name];
+          });
+      });
+    };
+    var chosen = function (n) {
+      var os = x.items[n].options;
+      if (!os.every(function (o) { return picks[n][o.name]; })) return null;
+      return x.items[n].variants.filter(function (v) {
+        return v.availableForSale && os.every(function (o) { return optionOf(v, o.name) === picks[n][o.name]; });
+      })[0] || null;
+    };
+
+    var d = document.createElement('dialog');
+    d.className = 'pick';
+    d.setAttribute('aria-labelledby', 'pickTitle');
+    d.innerHTML = '<div class="pick-head"><h2 class="pick-title display" id="pickTitle">Choose sizes</h2>'
+      + '<button type="button" class="pick-close" data-pick-close>Close</button></div>'
+      + '<div class="pick-body">' + x.items.map(function (p, n) {
+        return '<div class="pick-item">' + imgTag(p.image, { sizes: '112px' }) + '<div>'
+          + '<a class="pick-name" href="/products/' + encodeURIComponent(p.handle) + '.html">' + escapeHtml(p.name) + '</a>'
+          + (p.shipLine ? '<p class="pick-was">Ships in ' + escapeHtml(p.shipLine) + '</p>' : '')
+          + p.options.filter(function (o) { return o.values.length > 1; }).map(function (o) {
+            return '<fieldset class="pick-group" data-n="' + n + '" data-name="' + escapeAttr(o.name) + '"><legend>' + escapeHtml(o.name) + '</legend>'
+              + '<div class="pick-opts">' + o.values.map(function (val) {
+                return '<button type="button" class="pick-opt" aria-pressed="false" data-value="' + escapeAttr(val) + '">' + escapeHtml(val) + '</button>';
+              }).join('') + '</div></fieldset>';
+          }).join('') + '</div></div>';
+      }).join('') + '</div>'
+      + '<div class="pick-foot"><p class="pick-total tnum"><span>Both pieces</span><span>' + pairPriceHTML(x) + '</span></p>'
+      + '<p class="pick-msg" role="status" aria-live="polite"></p>'
+      + '<button type="button" class="pick-add">Add both to bag</button></div>';
+    document.body.appendChild(d);
+
+    var msg = d.querySelector('.pick-msg'), add = d.querySelector('.pick-add');
+    var draw = function () {
+      d.querySelectorAll('.pick-group').forEach(function (g) {
+        var n = Number(g.dataset.n), name = g.dataset.name;
+        g.querySelectorAll('.pick-opt').forEach(function (b) {
+          var ok = open(n, name, b.dataset.value);
+          b.disabled = !ok;
+          if (!ok) b.setAttribute('aria-label', b.dataset.value + ', sold out'); else b.removeAttribute('aria-label');
+          b.setAttribute('aria-pressed', String(picks[n][name] === b.dataset.value));
+        });
+      });
+    };
+    var close = function (then) {
+      var done = function () { if (d.open) d.close(); d.remove(); if (then) then(); };
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+      d.classList.add('is-closing');
+      setTimeout(done, 220);
+    };
+    d.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+    d.addEventListener('click', async function (e) {
+      if (e.target === d || e.target.closest('[data-pick-close]')) { close(); return; }
+      var opt = e.target.closest('.pick-opt');
+      if (opt) {
+        var g = opt.closest('.pick-group'), n = Number(g.dataset.n), name = g.dataset.name;
+        if (picks[n][name] === opt.dataset.value) delete picks[n][name];
+        else picks[n][name] = opt.dataset.value;
+        msg.textContent = '';
+        draw();
+        return;
+      }
+      if (e.target !== add || add.getAttribute('aria-busy') === 'true') return;
+      for (var k = 0; k < x.items.length; k++) {
+        if (chosen(k)) continue;
+        var miss = x.items[k].options.filter(function (o) { return !picks[k][o.name]; })[0];
+        msg.textContent = miss
+          ? 'Pick a ' + miss.name.toLowerCase() + ' for the ' + x.items[k].name + '.'
+          : 'That one just sold out. Pick another.';
+        var first = d.querySelector('.pick-group[data-n="' + k + '"]' + (miss ? '[data-name="' + miss.name + '"]' : '') + ' .pick-opt:not(:disabled)');
+        if (first) first.focus();
+        return;
+      }
+      add.setAttribute('aria-busy', 'true');
+      add.textContent = 'Adding…';
+      var vs = [chosen(0), chosen(1)];
+      try {
+        await addLinesToCart(vs.map(function (v) { return { merchandiseId: v.id, quantity: 1 }; }));
+      } catch (err) {
+        trackCart('Quick Add Failed', { handle: x.items[0].handle + '+' + x.items[1].handle, source: 'bundle' });
+        add.removeAttribute('aria-busy');
+        add.textContent = 'Add both to bag';
+        msg.textContent = 'Couldn\'t add those. Try again.';
+        return;
+      }
+      /* They are in the bag. Nothing past here may look like a failure. */
+      try {
+        x.items.forEach(function (p, n) {
+          var size = optionOf(vs[n], 'Size');
+          var price = parseFloat(vs[n].price.amount);
+          if (size) recordSizeChoice(size);
+          trackCart('Added To Cart', { handle: p.handle, size: size, source: 'bundle' });
+          klaviyoAddedToCart({ handle: p.handle, name: p.name, url: location.origin + '/products/' + p.handle + '.html', size: size, quantity: 1, price: price, source: 'bundle' });
+          if (window.AsiorAds) window.AsiorAds.addToCart({ handle: p.handle, name: p.name, quantity: 1 });
+          if (window.AsiorAnalytics) window.AsiorAnalytics.addToCart({ handle: p.handle, name: p.name, variantId: vs[n].id, quantity: 1 });
+        });
+      } catch (err) { /* tracking never costs a sale */ }
+      close(function () { openCartDrawer('bundle'); });
+    });
+    draw();
+    d.showModal();
+    return true;
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.set-open, [data-pair-open]');
+    if (!t || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    var link = t.classList.contains('set-open');
+    var i = Number(link ? t.closest('[data-pair]').dataset.pair : t.dataset.pairOpen);
+    e.preventDefault();
+    loadBundleProducts().then(function () { return openBundle(i); }, function () { return false; }).then(function (ok) {
+      /* No live catalogue, no picker: the tile is still a link. */
+      if (!ok && link) location.href = t.href;
+    });
+  });
 
   /* Sale words ship in the HTML marked data-sale, with whatever they
      replaced beside them marked data-sale-over and hidden. At the end
@@ -2829,6 +3032,7 @@
     saleShowing: saleLive,
     saleClockHTML: saleClockHTML,
     renderSalePairs: renderSalePairs,
+    renderPdPairs: renderPdPairs,
     money: money,
     productCard: productCard,
     wireHoverSwap: wireHoverSwap,
@@ -2849,6 +3053,7 @@
     escapeHtml: escapeHtml,
     getOrCreateCart: getOrCreateCart,
     addToShopifyCart: addToShopifyCart,
+    addLinesToCart: addLinesToCart,
     updateCartLine: updateCartLine,
     removeCartLine: removeCartLine,
     createBuyNowCart: createBuyNowCart,
@@ -3010,7 +3215,8 @@
       // A timed offer can leave the bar while the page is open.
       msgs = msgs.filter(function (m) { return m.isConnected; });
       if (!msgs.length) return;
-      if (!paused) { i = (i + 1) % msgs.length; show(i); }
+      /* One message while a sale is on: the bar holds still. */
+      if (!paused && !saleLive()) { i = (i + 1) % msgs.length; show(i); }
     }
 
     var bar = track.closest('.announce') || track;
@@ -3482,8 +3688,9 @@
          instead.
        - grids re-render from the live catalogue after first paint, so
          new cards appear that nobody is observing. A MutationObserver
-         picks those up, and a 2.5s failsafe reveals anything still
-         hidden whatever the reason.
+         picks those up; a card that had already arrived before the
+         redraw is shown at once instead of arriving twice; and a slow
+         sweep shows anything on screen that was somehow missed.
 
      Stagger is by position in the row, not by index in the batch: the
      entries of one observer callback are not in document order, so
@@ -3491,8 +3698,28 @@
   var revealObserver = null;
   var REVEAL_SEL = '.product, [data-reveal]';
 
+  var seen = new WeakMap();
+  function cardKey(el) {
+    var a = el.querySelector && el.querySelector('a[href]');
+    return a ? a.getAttribute('href') : '';
+  }
+  /* Same card, redrawn with live prices in the same grid. */
+  function keepSeen(grid) {
+    var had = grid && seen.get(grid);
+    if (!had) return;
+    for (var i = 0; i < grid.children.length; i++) {
+      var el = grid.children[i];
+      if (!el.classList.contains('in') && had[cardKey(el)]) el.classList.add('still', 'in');
+    }
+  }
+
   function revealNow(el) {
     if (!el || el.classList.contains('in')) return;
+    if (el.classList.contains('product') && el.parentElement) {
+      var had = seen.get(el.parentElement) || {};
+      had[cardKey(el)] = 1;
+      seen.set(el.parentElement, had);
+    }
     var cols = 0;
     var parent = el.parentElement;
     if (parent) {
@@ -3502,7 +3729,7 @@
     var step = 0;
     if (cols > 1) {
       var sibs = Array.prototype.indexOf.call(parent.children, el);
-      step = (sibs % cols) * 55;
+      step = (sibs % cols) * 90;
     }
     if (step) setTimeout(function () { el.classList.add('in'); }, step);
     else el.classList.add('in');
@@ -3533,13 +3760,13 @@
        call it. */
     try { decorateStock(root); } catch (err) { /* never block the reveal */ }
     var items = (root || document).querySelectorAll(REVEAL_SEL);
-    var fold = window.innerHeight + 200;
+    var fold = window.innerHeight;
     for (var i = 0; i < items.length; i++) {
       var el = items[i];
       if (el.classList.contains('in')) continue;
-      /* On, or just under, the first screen: show it now. Nothing
-         above the fold should wait to be scrolled into. */
-      if (!revealObserver || el.getBoundingClientRect().top < fold) {
+      /* On the first screen: show it now. */
+      var box = el.getBoundingClientRect();
+      if (!revealObserver || (box.top < fold && box.left < window.innerWidth)) {
         revealNow(el);
         continue;
       }
@@ -3570,7 +3797,7 @@
         revealNow(entries[i].target);
         revealObserver.unobserve(entries[i].target);
       }
-    }, { threshold: 0, rootMargin: '0px 0px 240px 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
 
     /* Only now, with a working observer in hand, does anything get
        hidden. The order matters: if the line above had thrown, the
@@ -3590,17 +3817,50 @@
         for (var i = 0; i < muts.length; i++) {
           var added = muts[i].addedNodes;
           for (var j = 0; j < added.length; j++) {
-            if (added[j].nodeType === 1) observeReveal(added[j].parentNode || document);
+            if (added[j].nodeType !== 1) continue;
+            /* Before the next paint, or a redrawn card blinks. */
+            keepSeen(added[j].parentNode);
+            observeReveal(added[j].parentNode || document);
           }
         }
       }).observe(document.body, { childList: true, subtree: true });
     }
 
-    /* Last resort. Whatever went wrong -- an observer that never
-       fired, a container that was display:none when it was measured,
-       a re-render this missed -- nothing stays invisible. */
-    setTimeout(revealEverything, 2500);
+    /* Last resort: anything on screen that is still waiting is shown. */
+    setInterval(function () {
+      document.querySelectorAll('.product:not(.in), [data-reveal]:not(.in)').forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < window.innerHeight * .8 && r.right > 0 && r.left < window.innerWidth) revealNow(el);
+      });
+    }, 1500);
+    window.addEventListener('beforeprint', revealEverything);
   }
+
+  /* Scroll-linked drift, for the two full-width photographs on the
+     homepage. Sets one number per element and lets the page's own CSS
+     decide what it means: --p, 0 to 1, how far the hero has been
+     scrolled away; --d, -1 to 1, where a band sits in the window. */
+  function wireDrift() {
+    var els = Array.prototype.slice.call(document.querySelectorAll('[data-drift]'));
+    if (!els.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var queued = false;
+    var run = function () {
+      queued = false;
+      var h = window.innerHeight;
+      els.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < -50 || r.top > h + 50) return;
+        if (el.dataset.drift === 'hero') el.style.setProperty('--p', Math.min(1, Math.max(0, -r.top / r.height)).toFixed(4));
+        else el.style.setProperty('--d', Math.min(1, Math.max(-1, (r.top + r.height / 2 - h / 2) / ((h + r.height) / 2))).toFixed(4));
+      });
+    };
+    var ask = function () { if (!queued) { queued = true; requestAnimationFrame(run); } };
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask);
+    run();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireDrift);
+  else wireDrift();
 
   /* ---- the size row on a grid card ------------------------------
 

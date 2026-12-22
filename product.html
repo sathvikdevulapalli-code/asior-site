@@ -183,8 +183,6 @@
     font-family: var(--font);
     font-size: 17px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
     line-height: 1.35;
     color: var(--ink);
   }
@@ -242,8 +240,6 @@
     font-family: var(--font);
     font-size: var(--t-sm);
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.52px;
     color: var(--ink);
   }
 
@@ -265,7 +261,6 @@
     font-family: var(--font);
     font-size: var(--t-sm);
     font-weight: 500;
-    text-transform: uppercase;
     cursor: pointer;
     transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
   }
@@ -305,8 +300,6 @@
     font-family: var(--font);
     font-size: 14px;
     font-weight: 700;
-    letter-spacing: var(--btn-ls);
-    text-transform: uppercase;
     cursor: pointer;
     transition: background var(--dur) var(--ease-out);
   }
@@ -328,8 +321,6 @@
     font-family: var(--font);
     font-size: 14px;
     font-weight: 500;
-    letter-spacing: var(--btn-ls);
-    text-transform: uppercase;
     cursor: pointer;
     transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
   }
@@ -356,8 +347,6 @@
     font-family: var(--font);
     font-size: 12px;
     font-weight: 500;
-    letter-spacing: var(--btn-ls);
-    text-transform: uppercase;
     cursor: pointer;
     transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
   }
@@ -507,8 +496,6 @@
     font-family: var(--font-mono);
     margin-bottom: 14px;
     font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--muted);
   }
 
@@ -551,8 +538,6 @@
 
   .ship-rates thead th {
     font-size: 9.5px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
     color: var(--muted);
   }
 
@@ -572,8 +557,6 @@
     margin-top: 14px;
     font-family: var(--font-mono);
     font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--ink);
   }
 
@@ -583,8 +566,6 @@
     display: none;
     margin-top: 16px;
     font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--muted);
   }
 
@@ -679,8 +660,6 @@
     font-family: var(--font-mono);
     margin-bottom: 20px;
     font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: var(--muted);
   }
 
@@ -720,8 +699,6 @@
     right: 10px;
     font-family: var(--font-mono);
     font-size: 11.5px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: #fff;
     text-shadow: 0 1px 6px rgba(0,0,0,0.45);
   }
@@ -755,8 +732,6 @@
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   .pd-loading.hide { display: none; }
@@ -918,8 +893,6 @@
   .pd-spec dt {
     font-family: var(--font-mono);
     font-size: 11.5px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--muted);
     padding-top: 2px;
   }
@@ -1030,8 +1003,6 @@
     text-align: left;
     font-family: var(--font-mono);
     font-size: 9.5px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: var(--muted);
     padding-bottom: 8px;
   }
@@ -1046,8 +1017,6 @@
   .pd-measure-table th {
     font-family: var(--font-mono);
     font-size: 9.5px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     font-weight: 400;
     color: var(--muted);
   }
@@ -1083,8 +1052,6 @@
   .pd-offer {
     margin: 10px 0 0;
     font-size: 12px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--muted);
   }
 
@@ -1099,8 +1066,6 @@
   .pd-code-offer {
     margin: 10px 0 0;
     font-size: 12px;
-    letter-spacing: .04em;
-    text-transform: uppercase;
     color: var(--ink);
   }
 
@@ -1144,8 +1109,6 @@
   .pd-drop-label {
     font-family: var(--font-mono);
     font-size: 11.5px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--muted);
     margin-bottom: 12px;
   }
@@ -1159,8 +1122,6 @@
     color: var(--ink);
     font-family: var(--font-mono);
     font-size: 11.5px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     /* The row wraps on a phone. Unwrapped, the button stretched to
        the input's height beside it; wrapped onto its own line it had
        nothing to stretch against and collapsed to its 14px line box
@@ -1226,6 +1187,23 @@
     .pd-buynow { margin-top: 10px; }
     .pd-code-offer { margin-top: 8px; }
     .pd-offer { margin-top: 8px; }
+  }
+  /* ---------- the quiet pass (2026-12-22) ----------
+     Last in the sheet on purpose. Name larger, tabs as plain words with
+     a rule under the open one, everything on the panel's left edge. */
+  .pd-titlerow { border-bottom: 0; }
+  .pd-name { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+  .pd-price { font-size: 16px; }
+  .pd-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); }
+  .pd-tab, .pd-tab.is-on { flex: 0 0 auto; width: auto; min-height: 44px; margin-bottom: -1px; padding: 0; background: none; border: 0; border-bottom: 1px solid transparent; color: var(--muted); font-size: 14px; font-weight: 500; }
+  .pd-tab:hover { color: var(--ink); }
+  .pd-tab.is-on { color: var(--ink); border-bottom-color: var(--ink); }
+  .pd-tabpanel { padding: 20px 0 0; background: none; }
+  .pd-trustlines, .pd-trustlines li, .pd-signup-prop { text-align: left; justify-content: flex-start; }
+  .rel-label { font-family: var(--font-head); font-weight: 400; font-size: clamp(30px, 3.2vw, 48px); line-height: 1; text-transform: uppercase; color: var(--ink); }
+  @media (max-width: 900px) {
+    .pd-name { font-size: 19px; }
+    .pd-price { font-size: 15px; }
   }
 </style>
 
@@ -2276,7 +2254,6 @@
                  nothing, because a guessed size is a measurement the
                  site invented. The same text still appears in the
                  Details tab for anyone who scrolls. -->
-            ${A.saleClockHTML && product.variants.some(v => v.comparePrice > v.price) && A.compareAtVerified(product.handle) ? A.saleClockHTML('pd') : ''}
             ${fitLine ? `<p class="pd-fit">${A.escapeHtml(fitLine)}</p>` : ''}
 
             ${hasOptions ? `
@@ -2336,6 +2313,9 @@
               <div class="pd-confirm" id="addConfirm" role="status" aria-live="polite">added. <a href="/cart.html">View cart</a></div>
             </div>
             <p class="pd-stock-note" id="pdStockNote"></p>
+            <!-- The pieces this one is bundled with. Empty, and gone,
+                 when it is in no bundle or the sale is over. -->
+            <div class="pd-pairs" id="pdPairs" data-sale></div>
 
             <div class="pd-drop" id="pdDrop">
               <div class="pd-drop-label" id="pdDropLabel">Get first access to the next drop</div>
@@ -3074,6 +3054,7 @@
     A.wireSmsSignup(relRoot);
 
     A.recordView(product.handle);
+    if (A.renderPdPairs) A.renderPdPairs(product.handle);
     // Onsite twin of the line above. Only this one sets the cookie
     // Klaviyo's Browse Abandonment flow keys off — the Client API
     // event above rides an anonymous_id of our own and can't trigger
