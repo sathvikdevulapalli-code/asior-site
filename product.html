@@ -2233,7 +2233,7 @@
         <!-- [measured] Images stacked vertically, ~20px apart, no
              thumbnails and no carousel on desktop. The gallery scrolls
              with the page while the panel stays put. -->
-        <div class="pd-gallery">${galleryHTML}</div>
+        <div class="pd-gallery">${galleryHTML}${A.saleTagHTML ? A.saleTagHTML(A.compareAtVerified(product.handle) && product.variants.some(v => v.comparePrice > v.price)) : ''}</div>
 
         <!-- [measured] Info column 642px, position: sticky, top 30px. -->
         <aside class="pd-panel">

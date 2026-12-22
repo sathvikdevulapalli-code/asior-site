@@ -390,4 +390,11 @@ window.ASIOR_SALE = {
     { a: ['ja-yu-blossom-tee'], b: ['helia-pendant'], off: 2 },
     { a: ['kova-eternal-lotus-graphic-t-shirt'], b: ['helia-pendant'], off: 2 },
   ],
+  /* Bundles show the clothes laid flat, not worn (founder, 2026-12-22).
+     Each handle here has images/bundles/<handle>-400.webp and -800.webp,
+     5:8. A handle not listed falls back to its normal lead photo.
+     The Lotus tee has no flat lay yet: its file is a close crop of the
+     back print from a worn photo. Replace the two files when one is shot. */
+  PHOTOS: ['scripture-polo', 'jag-shorts', 'asr-shorts', 'holes-tee', 'jaguar-sweats',
+    'jaguar-crewneck', 'ja-yu-blossom-tee', 'kova-eternal-lotus-graphic-t-shirt', 'helia-pendant'],
 };

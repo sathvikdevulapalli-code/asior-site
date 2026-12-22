@@ -1363,11 +1363,13 @@ function heroCopy() {
    without JavaScript; wireBundles() in assets/site.js opens the size
    picker over the page instead and keeps the prices live. The same
    rules as there: both pieces buyable, both regular prices verified. */
-const SALE_PAIRS = (() => {
+const SALE_CONFIG = (() => {
   const g = {};
   new Function('window', fs.readFileSync(path.join(__dirname, '..', 'assets', 'promo-config.js'), 'utf8'))(g);
-  return (g.ASIOR_SALE || {}).PAIRS || [];
+  return g.ASIOR_SALE || {};
 })();
+const SALE_PAIRS = SALE_CONFIG.PAIRS || [];
+const SALE_TAG = '<span class="product-badge product-badge--sale" data-sale>Christmas sale</span>';
 
 function bundlesHTML(products) {
   const by = new Map(products.map(p => [p.handle, p]));
@@ -1379,9 +1381,15 @@ function bundlesHTML(products) {
     const was = VERIFIED_COMPARE_AT.includes(h)
       ? vs.map(v => v.compareAtPrice && parseFloat(v.compareAtPrice.amount)).filter(Boolean)[0] : null;
     return vs.some(v => v.availableForSale)
-      ? { name: displayName(p), img: leadImage(p), now, was: was > now ? was : now } : null;
+      ? { handle: h, name: displayName(p), img: leadImage(p), now, was: was > now ? was : now } : null;
   };
-  const shot = (x, side) => `<span class="set-shot set-shot--${side}"><img src="${esc(x.img.w800 || x.img.url)}" srcset="${srcsetFor(x.img)}" sizes="(max-width: 900px) 41vw, 17vw" alt="" loading="lazy" decoding="async"></span>`;
+  const files = (x) => {
+    const f = `/images/bundles/${x.handle}`;
+    return (SALE_CONFIG.PHOTOS || []).includes(x.handle)
+      ? `src="${f}-800.webp" srcset="${f}-400.webp 400w, ${f}-800.webp 800w"`
+      : `src="${esc(x.img.w800 || x.img.url)}" srcset="${srcsetFor(x.img)}"`;
+  };
+  const shot = (x, side) => `<span class="set-shot set-shot--${side}"><img ${files(x)} sizes="(max-width: 900px) 41vw, 17vw" alt="" loading="lazy" decoding="async"></span>`;
   const tiles = SALE_PAIRS.map((pair, i) => {
     const a = read(pair.a[0]), b = read(pair.b[0]);
     if (!a || !b || !a.img || !b.img) return '';
@@ -1390,7 +1398,7 @@ function bundlesHTML(products) {
     if (now >= was) return '';
     return `        <li class="set" data-reveal data-pair="${i}">
           <a class="set-open" href="/products/${pair.a[0]}.html">
-            <span class="set-shots">${shot(a, 'a')}${shot(b, 'b')}<span class="set-plus" aria-hidden="true"></span></span>
+            <span class="set-shots">${shot(a, 'a')}${shot(b, 'b')}<span class="set-plus" aria-hidden="true"></span>${SALE_TAG}</span>
             <span class="set-name">${esc(a.name)} + ${esc(b.name)}</span>
             <span class="set-price tnum"><span class="compare"><span class="sr-only">Was </span>${cardMoney(was)}</span> <span class="set-now"><span class="sr-only">Now </span>${cardMoney(now)}</span></span>
             <span class="set-go">Choose sizes</span>
@@ -2166,6 +2174,7 @@ function shopCard(p, eager, sizes) {
             <div class="product-img"${altAttr}>${media}</div>
           </a>
 ${soldOut ? '          <span class="product-badge product-badge--sold">Sold out</span>\n'
+  : SALE_PAGE && SALE_PAGE.handles.includes(p.handle) && priceLabel.includes('class="compare"') ? `          ${SALE_TAG}\n`
   : ''}          ${trigger}
 ${sizeRow ? `          ${sizeRow}\n` : ''}        </div>
         <a class="product-link" href="/products/${esc(p.handle)}.html">
