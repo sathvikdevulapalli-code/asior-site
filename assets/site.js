@@ -2461,9 +2461,12 @@
     if (!pair || !bundleGet || !saleLive()) return null;
     var a = bundleGet(pair.a[0]), b = bundleGet(pair.b[0]);
     if (!a || !b || a.soldOut || b.soldOut) return null;
-    var now = Math.round((a.minPrice + b.minPrice - pair.off) * 100) / 100;
+    /* Sold in Shopify as one product: its own price, its own stock. */
+    var set = pair.set ? bundleGet(pair.set) : null;
+    if (pair.set && (!set || set.soldOut)) return null;
+    var now = set ? set.minPrice : Math.round((a.minPrice + b.minPrice - pair.off) * 100) / 100;
     var was = Math.round((a.fullPrice + b.fullPrice) * 100) / 100;
-    return now < was ? { items: [a, b], now: now, was: was } : null;
+    return now < was ? { items: [a, b], now: now, was: was, save: Math.round((was - now) * 100) / 100, set: pair.set || '' } : null;
   }
 
   function pairPriceHTML(x) {
@@ -2482,6 +2485,8 @@
       var price = li.querySelector('.set-price');
       var html = pairPriceHTML(x);
       if (price.innerHTML !== html) price.innerHTML = html;
+      var save = li.querySelector('.set-save');
+      if (save) save.textContent = 'Save ' + money(x.save);
     });
     if (!box.querySelector('[data-pair]')) box.parentNode.removeChild(box);
   }
@@ -2511,11 +2516,12 @@
       var x = salePair(i);
       if (!x) return '';
       var other = x.items[0].handle === handle ? x.items[1] : x.items[0];
-      return '<button type="button" class="pd-pair" data-pair-open="' + i + '">'
+      var tag = x.set ? 'a' : 'button';
+      return '<' + tag + (x.set ? ' href="/products/' + encodeURIComponent(x.set) + '.html"' : ' type="button" data-pair-open="' + i + '"') + ' class="pd-pair">'
         + imgTag(bundleImage(other), { sizes: '56px' })
         + '<span><span class="pd-pair-name">With ' + escapeHtml(other.name) + '</span>'
-        + '<span class="pd-pair-price tnum">Both for ' + money(x.now) + '</span></span>'
-        + '<span class="pd-pair-go">Choose</span></button>';
+        + '<span class="pd-pair-price tnum">Both for ' + money(x.now) + '. <span class="pd-pair-save">Save ' + money(x.save) + '</span></span></span>'
+        + '<span class="pd-pair-go">Choose</span></' + tag + '>';
     }).join('');
   }
 
@@ -2529,7 +2535,7 @@
      a size is never chosen for anyone. */
   function openBundle(i, opts) {
     var x = salePair(i);
-    if (!x || typeof HTMLDialogElement === 'undefined') return false;
+    if (!x || x.set || typeof HTMLDialogElement === 'undefined') return false;
     var picks = x.items.map(function (p) {
       var c = {};
       p.options.forEach(function (o) { if (o.values.length === 1) c[o.name] = o.values[0]; });
@@ -2575,6 +2581,7 @@
           }).join('') + '</div></div>';
       }).join('') + '</div>'
       + '<div class="pick-foot"><p class="pick-total tnum"><span>Both pieces</span><span>' + pairPriceHTML(x) + '</span></p>'
+      + '<p class="pick-save tnum">You save ' + money(x.save) + '</p>'
       + '<p class="pick-msg" role="status" aria-live="polite"></p>'
       + '<button type="button" class="pick-add">Add both to bag</button></div>';
     document.body.appendChild(d);
@@ -2656,6 +2663,7 @@
     if (!t || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     var link = t.classList.contains('set-open');
     var i = Number(link ? t.closest('[data-pair]').dataset.pair : t.dataset.pairOpen);
+    if ((((window.ASIOR_SALE || {}).PAIRS || [])[i] || {}).set) return;   // one product: the link goes to its page
     e.preventDefault();
     loadBundleProducts().then(function () { return openBundle(i); }, function () { return false; }).then(function (ok) {
       /* No live catalogue, no picker: the tile is still a link. */
