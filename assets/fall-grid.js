@@ -169,7 +169,7 @@
 
     if (mapped.length === 0) {
       opts.gridEl.innerHTML = products.map(placeholderCard).join('');
-      if (opts.subEl) opts.subEl.textContent = 'Dropping september 10. Limited run. Real photos and pricing land the moment Shopify confirms them.';
+      if (opts.subEl) opts.subEl.textContent = 'These aren't up yet. Check back soon.';
       return;
     }
 

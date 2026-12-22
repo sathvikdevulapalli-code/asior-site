@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <title>Shop all | Asior</title>
-<meta name="description" content="Every Asior piece currently in stock. graphic tees, crewnecks, sweats and sets.">
+<meta name="description" content="Everything Asior has up right now. Tees, polos, crewnecks, sweats and shorts.">
 <meta name="theme-color" content="#0B0B0C">
 <link rel="canonical" href="https://asiorclothing.com/shop.html">
 
@@ -17,7 +17,7 @@
 <meta property="og:site_name" content="Asior">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Shop all | Asior">
-<meta property="og:description" content="Every Asior piece currently in stock. graphic tees, crewnecks, sweats and sets.">
+<meta property="og:description" content="Everything Asior has up right now. Tees, polos, crewnecks, sweats and shorts.">
 <meta property="og:url" content="https://asiorclothing.com/shop.html">
 <meta property="og:image" content="https://asiorclothing.com/assets/og-default.jpg">
 <meta property="og:image:width" content="1200">
@@ -801,7 +801,7 @@
 
     <div class="shop-grid coll-grid" id="shopGrid">
       <!-- SHOPGRID:START -->
-<h2 class="shop-grid-heading">Fall collection</h2>
+<h2 class="shop-grid-heading">Latest drop</h2>
 
       <div class="product" data-handle="scripture-polo">
         <div class="product-frame">
@@ -1049,8 +1049,8 @@
       </div>
 
       <div class="fcol fcol--signup">
-        <h2 class="fhead">Join the community</h2>
-        <p class="fsignup-copy">Stay in the loop with occasional ASIOR updates.</p>
+        <h2 class="fhead">Get the next drop</h2>
+        <p class="fsignup-copy">We'll let you know when something new drops.</p>
         <div class="email-signup" data-email-location="footer">
       <form class="sms-form email-form" data-email-signup novalidate>
         <label class="sr-only" for="email-footer">Email address</label>
@@ -1326,7 +1326,7 @@
     const block = (title, list) => list.length
       ? '<h2 class="shop-grid-heading">' + title + '</h2>' + list.map(p => card(p, n++ < 4)).join('')
       : '';
-    grid.innerHTML = block('Fall collection', fall) + block('More from Asior', rest);
+    grid.innerHTML = block('Latest drop', fall) + block('More from Asior', rest);
     bindQuickAdd(grid);
     // Outside the branch below: the reveal animation is skipped on a
     // pre-rendered page because the cards are already visible, but the

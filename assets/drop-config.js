@@ -697,12 +697,11 @@ window.ASIOR_DROP = {
       slug: 'ync',
       name: 'YNC',
       active: true,
-      headline: 'Access before the drop.',
+      headline: 'Hear about it first.',
       /* Both sentences are true today: the list exists, the Early
          Access flow on it is live, and nothing here describes a
          product, a date or a price. */
-      blurb: 'The next Asior release. Join the list and you hear about it first, '
-           + 'before it goes up for anyone else.',
+      blurb: 'Get on the list and we\'ll tell you about the next drop before it goes up.',
       hero: '/images/oli04281.jpg',
       heroWidth: 1600,
       heroHeight: 2400,

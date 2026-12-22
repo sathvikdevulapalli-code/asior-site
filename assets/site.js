@@ -773,8 +773,8 @@
      No discount is mentioned, because there is no signup code. */
   function smsSignupHTML() {
     return '<div class="sms-signup sms-signup--pdp" data-sms-location="pdp">'
-      + '<p class="sms-signup-title">Stay connected with ASIOR.</p>'
-      + '<p class="sms-signup-body">Occasional messages about new collections and what is behind them. No daily blasts.</p>'
+      + '<p class="sms-signup-title">Get a text when we drop.</p>'
+      + '<p class="sms-signup-body">New pieces, and that\'s about it. We don\'t text every day.</p>'
       + '<form class="sms-form" data-sms-signup novalidate>'
       + '<label class="sr-only" for="sms-pdp">Mobile number</label>'
       + '<input class="field" type="tel" id="sms-pdp" name="phone" placeholder="Mobile number" '

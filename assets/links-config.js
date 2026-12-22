@@ -38,13 +38,13 @@ window.ASIOR_LINKS = {
 
   LINKS: [
     { label: 'Shop all',        href: '/shop.html',        note: 'Everything in stock' },
-    { label: 'Fall collection', href: '/collections/fall-collection.html' },
+    { label: 'Latest drop', href: '/collections/fall-collection.html' },
     { label: 'Tops',            href: '/collections/tops.html' },
     { label: 'Bottoms',         href: '/collections/bottoms.html' },
     { label: 'Accessories',     href: '/collections/accessories.html' },
-    { label: 'Lookbook',        href: '/community.html',   note: 'The collection, worn' },
-    { label: 'Waitlist',        href: '/waitlist.html',    note: 'First to know when something drops' },
-    { label: 'Archive',         href: '/archive.html',     note: 'Everything made so far' },
+    { label: 'Lookbook',        href: '/community.html',   note: 'How people wear it' },
+    { label: 'Waitlist',        href: '/waitlist.html',    note: 'Hear about the next drop first' },
+    { label: 'Archive',         href: '/archive.html',     note: 'Everything we\'ve made' },
     { label: 'Instagram',       href: 'https://www.instagram.com/asior_clothing/', external: true },
     { label: 'TikTok',          href: 'https://www.tiktok.com/@asiorclothing.com', external: true },
     { label: 'Contact',         href: '/contact.html' },

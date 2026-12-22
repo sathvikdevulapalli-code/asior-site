@@ -241,7 +241,7 @@
       +     ('<div class="drop-view drop-view--intro" data-view="intro">'
       +       '<p class="drop-eyebrow">Asior / Drop access</p>'
       +       '<h2 class="drop-title" id="dropTitle">The next drop starts here.</h2>'
-      +       '<p class="drop-sub">First access to upcoming pieces and limited releases.</p>'
+      +       '<p class="drop-sub">Hear about new pieces before they go up.</p>'
       +       '<div class="drop-actions">'
       +         '<button type="button" class="drop-btn drop-btn--primary" data-drop-explore>Explore the drop</button>'
       +         '<a class="drop-btn drop-btn--ghost" href="' + escA(campaignHref(camp)) + '" data-drop-access-link>Get early access</a>'

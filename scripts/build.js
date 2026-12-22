@@ -150,7 +150,12 @@ async function fetchProducts() {
       } }
     }
   }`);
-  return data.products.edges.map(e => e.node);
+  /* The site does not say "Fall" any more (founder, 2026-12-22). One
+     Shopify description still does; product.html drops the same line. */
+  return data.products.edges.map(e => ({
+    ...e.node,
+    descriptionHtml: String(e.node.descriptionHtml || '').replace(/\s*Part of the Fall collection\.?/gi, ''),
+  }));
 }
 
 /* The collections that get their own page.
@@ -1344,9 +1349,9 @@ const ALL_COLLECTIONS = [
 function heroCopy() {
   const title = (a, b) => `<h1 class="hero-title display"><span><span>${a}</span></span> <span><span>${b}</span></span></h1>`;
   const season = `<div${SALE_PAGE ? ' data-sale-over hidden' : ''}>
-        ${title('Fall', '2026')}
+        ${title('Latest', 'drop')}
         <p class="hero-line">Polos, tees, crewnecks and sweat shorts.</p>
-        <p class="hero-actions"><a class="hero-btn" href="/shop.html" data-hero-cta>Shop the collection</a></p>
+        <p class="hero-actions"><a class="hero-btn" href="/shop.html" data-hero-cta>Shop all</a></p>
       </div>`;
   const sale = SALE_PAGE ? `      <div data-sale>
         ${title('Christmas', 'sale')}
@@ -1541,15 +1546,15 @@ function smsSignupBlock(variant) {
      sentence immediately above the form already says what the form is
      for, and repeating it is the kind of stacked-heading padding brief
      v14 is asking to strip out. */
-  const bare = variant === 'about' || variant === 'home' || variant === 'footer';
+  const bare = variant === 'about' || variant === 'home' || variant === 'footer' || variant === 'page';
   const footer = variant === 'footer';
   const heading = bare
     ? ''
     : footer
-    ? `<p class="sms-signup-title">Stay connected.</p>
+    ? `<p class="sms-signup-title">Get a text when we drop.</p>
       <p class="sms-signup-body">Notes from ASIOR, when there is something to share.</p>`
-    : `<p class="sms-signup-title">Stay connected with ASIOR.</p>
-      <p class="sms-signup-body">Occasional messages about new collections and what is behind them. No daily blasts.</p>`;
+    : `<p class="sms-signup-title">Get a text when we drop.</p>
+      <p class="sms-signup-body">New pieces, and that's about it. We don't text every day.</p>`;
 
   return `<div class="sms-signup sms-signup--${variant}" data-sms-location="${esc(variant)}">
       ${heading}
@@ -1674,8 +1679,8 @@ const FOOTER_HTML = `  <footer class="site-footer" id="order">
       </div>
 
       <div class="fcol fcol--signup">
-        <h2 class="fhead">Join the community</h2>
-        <p class="fsignup-copy">Stay in the loop with occasional ASIOR updates.</p>
+        <h2 class="fhead">Get the next drop</h2>
+        <p class="fsignup-copy">We'll let you know when something new drops.</p>
         ${emailSignupBlock()}
         ${smsSignupBlock('footer')}
       </div>
@@ -2203,7 +2208,7 @@ function renderShopGrid(products) {
     .join('\n');
   const sections = [];
   if (fall.length) {
-    sections.push(`<h2 class="shop-grid-heading">Fall collection</h2>\n${cards(fall, 0)}`);
+    sections.push(`<h2 class="shop-grid-heading">Latest drop</h2>\n${cards(fall, 0)}`);
   }
   if (other.length) {
     sections.push(`<h2 class="shop-grid-heading">More from Asior</h2>\n${cards(other, fall.length)}`);

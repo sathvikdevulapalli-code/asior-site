@@ -110,6 +110,13 @@ doesn't fit", fonts "like how we did it before". So:
   plus lands on the seam; pages cross-fade. All off under reduced
   motion. A card redrawn with live prices does not animate twice
   (`keepSeen`). This replaces the "four ambient effects" list.
+- **Words** (founder, same day): no "Fall", "Fall 2026", "limited run" or
+  "small batches" anywhere a shopper can read. The homepage tab is "Asior
+  Clothing"; the Fall row and collection are called "Latest drop" (code
+  names, handles and the `/collections/fall-collection.html` URL keep
+  "fall"). Copy is short and plain, the way Sathvik types: no slogans
+  ("a point of view, worn your way" is gone), no "stay connected", no
+  em dashes. Consent and policy text is legal wording, not voice.
 - The cookie notice is one slim line at z-index 55, under the bag, menu
   and dialogs: it must never cover Checkout.
 

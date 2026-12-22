@@ -168,7 +168,7 @@ window.ASIOR_LAUNCH = {
 
   SHOPIFY_COLLECTIONS: [
     { slug: 'jag', name: 'JAG' },
-    { slug: 'fall-collection', name: 'Fall Collection' },
+    { slug: 'fall-collection', name: 'Latest drop' },
     { slug: 'all-of-our-products', name: 'New Arrivals' },
     { slug: 'ja-yu-collection', name: 'Ja-Yu Collection' },
   ],

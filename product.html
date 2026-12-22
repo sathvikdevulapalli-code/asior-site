@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <title>Asior</title>
-<meta name="description" content="Asior makes limited-run streetwear in small batches.">
+<meta name="description" content="Polos, tees, crewnecks, sweats and shorts from Asior. Free US shipping on orders $50 and over.">
 <meta name="theme-color" content="#0B0B0C">
 <link rel="canonical" href="https://asiorclothing.com/product.html">
 
@@ -17,7 +17,7 @@
 <meta property="og:site_name" content="Asior">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Asior">
-<meta property="og:description" content="Asior makes limited-run streetwear in small batches.">
+<meta property="og:description" content="Polos, tees, crewnecks, sweats and shorts from Asior. Free US shipping on orders $50 and over.">
 <meta property="og:url" content="https://asiorclothing.com/product.html">
 <meta property="og:image" content="https://asiorclothing.com/assets/og-default.jpg">
 <meta property="og:image:width" content="1200">
@@ -1455,8 +1455,8 @@
       </div>
 
       <div class="fcol fcol--signup">
-        <h2 class="fhead">Join the community</h2>
-        <p class="fsignup-copy">Stay in the loop with occasional ASIOR updates.</p>
+        <h2 class="fhead">Get the next drop</h2>
+        <p class="fsignup-copy">We'll let you know when something new drops.</p>
         <div class="email-signup" data-email-location="footer">
       <form class="sms-form email-form" data-email-signup novalidate>
         <label class="sr-only" for="email-footer">Email address</label>
@@ -1731,7 +1731,7 @@
       /* Flat lays from LOCAL_PHOTOS go in front of / beside Shopify's
          photographs; see withLocalPhotos in assets/site.js. */
       images: A.orderImages((A.withLocalPhotos ? A.withLocalPhotos(node) : node).images.edges.map(e => e.node)),
-      description: descriptionFromHtml(node.descriptionHtml),
+      description: descriptionFromHtml(String(node.descriptionHtml || '').replace(/\s*Part of the Fall collection\.?/gi, '')),
       optionNames,
       variants,
       /* A [PREORDER] title, or a window in PREORDER_SHIP copied from the
