@@ -230,6 +230,7 @@
 
   .cart-item .qty button::before { width: 11px; height: 1px; }
   .cart-item .qty .qty-up::after { width: 1px; height: 11px; }
+  .cart-item .qty .qty-down::after { content: none; }
 
   .cart-item .qty-val {
     min-width: 26px;
@@ -1139,6 +1140,7 @@
       <!-- [measured] Black, full width, 48px, uppercase 14px/700.
            Goes to the checkoutUrl Shopify's own cart returns -- the
            hand-off is unchanged by this redesign. -->
+      ${A.saleClockHTML ? A.saleClockHTML('cart') : ''}
       <button class="checkout-btn" id="checkoutBtn">Check out</button>
       <p class="cart-taxnote">Shipping and tax calculated at checkout.</p>
       <div class="cart-trust">

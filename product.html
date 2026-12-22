@@ -2276,6 +2276,7 @@
                  nothing, because a guessed size is a measurement the
                  site invented. The same text still appears in the
                  Details tab for anyone who scrolls. -->
+            ${A.saleClockHTML && product.variants.some(v => v.comparePrice > v.price) && A.compareAtVerified(product.handle) ? A.saleClockHTML('pd') : ''}
             ${fitLine ? `<p class="pd-fit">${A.escapeHtml(fitLine)}</p>` : ''}
 
             ${hasOptions ? `

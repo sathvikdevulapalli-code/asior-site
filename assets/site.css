@@ -290,7 +290,7 @@ img { display: block; max-width: 100%; }/* At 360 the collection line filled the
 }
 
 /* Non-zero reads in full ink so a loaded cart is visible at a glance. */
-.cart-count.show { color: var(--ink); }/* ---------- rail label ----------
+.cart-count.show { color: var(--bg); }/* ---------- rail label ----------
    The mono uppercase label that opens most pages. It is an <h1> on
    page-level use so the document actually has a heading; the class
    carries all the styling so h1/h2/div all look identical. */

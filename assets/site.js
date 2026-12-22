@@ -1146,6 +1146,7 @@
       // we cannot charge.
       + '<p class="cart-drawer-note">US shipping is calculated from your address at checkout.'
       + ' Discounts are applied there too.</p>'
+      + saleClockHTML('cart')
       + '<a class="cart-drawer-checkout" href="' + escapeAttr(cart.checkoutUrl || '/cart.html') + '">Checkout</a>'
       + '<a class="cart-drawer-secondary" href="/cart.html">View cart</a>';
 
@@ -2389,16 +2390,73 @@
     return !isNaN(end) && Date.now() <= end;
   }
 
+  /* The time left, to ASIOR_SALE.END, which is when Shopify's prices go
+     back. Real date, one source, every clock on the page. */
+  function saleClockText() {
+    var s = Math.max(0, Math.floor((Date.parse((window.ASIOR_SALE || {}).END || '') - Date.now()) / 1000)) || 0;
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    var d = Math.floor(s / 86400);
+    return (d ? d + 'd ' : '') + two(Math.floor(s % 86400 / 3600)) + ':' + two(Math.floor(s % 3600 / 60)) + ':' + two(s % 60);
+  }
+
+  /* "Ends in 5d 04:12:33". The ticking part is hidden from screen
+     readers, which get the date once instead of a number every second. */
+  function saleEndsHTML() {
+    return '<span data-sale-ends data-ticking><span aria-hidden="true">Ends in <b class="tnum" data-sale-clock>'
+      + saleClockText() + '</b></span><span class="sr-only">Ends Dec 27 at 11:59 PM CT</span></span>';
+  }
+
+  /* The line that sits by a buy or checkout button. '' once it is over. */
+  function saleClockHTML(where) {
+    if (!saleLive()) return '';
+    return '<p class="sale-clock sale-clock--' + where + '" data-sale><span>Christmas sale</span>' + saleEndsHTML() + '</p>';
+  }
+
+  var saleTimer = null;
+  function tickSale() {
+    if (!saleLive()) { syncSale(); return; }
+    /* Served as a plain date; becomes the clock once this runs. */
+    document.querySelectorAll('[data-sale-ends]:not([data-ticking])').forEach(function (el) { el.outerHTML = saleEndsHTML(); });
+    var t = saleClockText();
+    document.querySelectorAll('[data-sale-clock]').forEach(function (el) { if (el.textContent !== t) el.textContent = t; });
+  }
+
+  /* Two real pieces, their regular prices added up and struck through,
+     and what the bag really comes to. Drawn only while the sale is on
+     and only for pairs where both pieces can be bought. `get` returns a
+     normalized product for a handle. */
+  function renderSalePairs(get) {
+    var box = document.getElementById('salePairs');
+    if (!box || !saleLive()) return;
+    var rows = ((window.ASIOR_SALE || {}).PAIRS || []).map(function (pair) {
+      var a = get(pair.a[0]), b = get(pair.b[0]);
+      if (!a || !b || a.soldOut || b.soldOut) return '';
+      var now = Math.round((a.minPrice + b.minPrice - pair.off) * 100) / 100;
+      var was = Math.round((a.fullPrice + b.fullPrice) * 100) / 100;
+      if (now >= was) return '';
+      var link = function (p) {
+        return '<a href="/products/' + encodeURIComponent(p.handle) + '.html">' + escapeHtml(p.name) + '</a>';
+      };
+      return '<li><span class="pairs-names">' + link(a) + ' <span aria-hidden="true">+</span> ' + link(b) + '</span>'
+        + '<span class="pairs-price tnum"><span class="compare"><span class="sr-only">Was </span>' + window.Asior.money(was) + '</span>'
+        + '<span class="sr-only">Now </span>' + window.Asior.money(now) + '</span></li>';
+    }).join('');
+    if (!rows) return;
+    box.querySelector('.pairs-list').innerHTML = rows;
+    box.hidden = false;
+  }
+
   /* Sale words ship in the HTML marked data-sale, with whatever they
      replaced beside them marked data-sale-over and hidden. At the end
      instant the first come out and the second show, on an open page too. */
   function syncSale() {
-    var end = Date.parse((window.ASIOR_SALE || {}).END || '');
     if (saleLive()) {
-      var ms = end - Date.now() + 1000;
-      if (ms < 2147483647) setTimeout(syncSale, ms);
+      tickSale();
+      if (!saleTimer) saleTimer = setInterval(tickSale, 1000);
       return;
     }
+    clearInterval(saleTimer); saleTimer = null;
+    document.documentElement.classList.remove('xmas');
     Array.prototype.slice.call(document.querySelectorAll('[data-sale]')).forEach(function (el) {
       if (el.parentNode) el.parentNode.removeChild(el);
     });
@@ -2769,6 +2827,8 @@
     withLocalPhotos: withLocalPhotos,
     cartIdGet: cartIdGet,
     saleShowing: saleLive,
+    saleClockHTML: saleClockHTML,
+    renderSalePairs: renderSalePairs,
     money: money,
     productCard: productCard,
     wireHoverSwap: wireHoverSwap,
