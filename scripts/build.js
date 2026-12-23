@@ -1440,6 +1440,8 @@ const NAV_LINKS = [
      linking to it. */
   ...CATEGORIES.filter(c => c.slug !== 'accessories')
     .map(c => [c.name, `/collections/${c.slug}.html`]),
+  /* Emailed, so it is the one gift that does not depend on shipping. */
+  ['Gift cards', '/products/asior-digital-gift-card.html'],
   /* Manufacturing is NOT in the main nav, at the founder's direction
      on 2026-10-26: the header is where someone decides what to buy,
      and a B2B inquiry service is not one of the choices.
@@ -1658,6 +1660,7 @@ const FOOTER_HTML = `  <footer class="site-footer" id="order">
         <ul class="flinks">
           <li><a href="/contact.html">Contact us</a></li>
           <li><a href="/collections/accessories.html">Accessories</a></li>
+          <li><a href="/products/asior-digital-gift-card.html">Gift cards</a></li>
           <!-- Shopify's own hosted customer accounts. Not a login form
                of ours and no customer API is called from this repo. -->
           <li><a href="/account.html">Account</a></li>
