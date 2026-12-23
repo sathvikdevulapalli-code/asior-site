@@ -187,7 +187,7 @@ window.ASIOR_LAUNCH = {
     { name: '"Scripture" Polo', handle: 'scripture-polo' },
     { name: 'JAG Shorts', handle: 'jag-shorts' },
     { name: 'Holes Tee', handle: 'holes-tee' },
-    { name: 'Asior Shorts', handle: 'asr-shorts' },
+    { name: 'ASR Shorts', handle: 'asr-shorts' },
   ],
 
   // SHA-256 of the Early Access website code, uppercased before hashing

@@ -1678,8 +1678,8 @@ const FOOTER_HTML = `  <footer class="site-footer" id="order">
       </div>
 
       <div class="fcol fcol--signup">
-        <h2 class="fhead">Join the community</h2>
-        <p class="fsignup-copy">Stay in the loop with occasional ASIOR updates.</p>
+        <h2 class="fhead">10% off your first order</h2>
+        <p class="fsignup-copy">Sign up and we&rsquo;ll send you the code.</p>
         ${emailSignupBlock()}
         ${smsSignupBlock('footer')}
       </div>

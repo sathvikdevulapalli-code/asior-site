@@ -3457,7 +3457,9 @@ body.drop-open {
 .ad-consent-actions { display:flex; }
 .ad-consent-actions button { min-height:44px; padding:0 12px; background:transparent; border:0; color:var(--ink); font:500 13px/1 var(--font); white-space:nowrap; cursor:pointer; }
 .ad-consent-actions button:hover { text-decoration:underline; text-underline-offset:4px; }
-@media (max-width:900px) { .ad-consent { left:10px; right:10px; bottom:10px; max-width:none; justify-content:space-between; gap:8px; padding-left:14px; } .ad-consent-copy { font-size:12px; } }
+/* On a phone it sits under the header: at the foot it covered the hero's
+   Shop button and Add to bag, the two buttons that matter. */
+@media (max-width:900px) { .ad-consent { left:10px; right:10px; top:112px; bottom:auto; max-width:none; justify-content:space-between; gap:8px; padding-left:14px; } .ad-consent-copy { font-size:12px; } }
 .ad-consent-actions button:focus-visible,.ad-preferences:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
 .ad-preferences { display:block; margin:20px auto; padding:8px; background:transparent; border:0; color:var(--ink,#E8E8EA); font:inherit; text-decoration:underline; cursor:pointer; }
 
