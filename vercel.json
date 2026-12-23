@@ -26,6 +26,16 @@
   ],
   "redirects": [
     {
+      "source": "/products/black-jag-sweats.html",
+      "destination": "/collections/bottoms.html",
+      "permanent": false
+    },
+    {
+      "source": "/products/asr-sweats.html",
+      "destination": "/collections/bottoms.html",
+      "permanent": false
+    },
+    {
       "source": "/vip",
       "destination": "/",
       "permanent": false
