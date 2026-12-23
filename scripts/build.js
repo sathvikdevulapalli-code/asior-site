@@ -1682,7 +1682,7 @@ const FOOTER_HTML = `  <footer class="site-footer" id="order">
 
       <div class="fcol fcol--signup">
         <h2 class="fhead">Sign up for the next drop</h2>
-        <p class="fsignup-copy">We&rsquo;ll tell you when it&rsquo;s out.</p>
+        <p class="fsignup-copy">you get in before everyone else.</p>
         ${emailSignupBlock()}
         ${smsSignupBlock('footer')}
       </div>
