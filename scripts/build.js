@@ -424,7 +424,7 @@ ${bannerFiles.map((f, i) => `    <img src="/images/${flat(f) ? f + '-1200' : f}.
     if (html === null) throw new Error(`${c.slug}: SALEPAIRS markers missing`);
   }
   html = replaceBetween(html, '<!-- COLLNOTE:START -->', '<!-- COLLNOTE:END -->', onSalePage
-    ? `    <p class="coll-note" data-sale>15% off, already in the price. Ends December 27. In-stock sizes only, gift cards not included.</p>
+    ? `    <p class="coll-note" data-sale>Up to 35% off, already in the price. Ends December 27. In-stock sizes only, gift cards not included.</p>
     <p class="coll-note" data-sale-over hidden>The sale's over. Everything here is back to regular price.</p>
 ` : '');
   if (html === null) throw new Error(`${c.slug}: COLLNOTE markers missing`);
@@ -1193,7 +1193,7 @@ const CART_LINK = '<a href="/cart.html" class="cart-link" aria-label="Cart">'
    LAUNCH object is parsed further down this file. */
 const SALE_LINE = /^\s*SALE_PAGE:\s*null/m.test(
   fs.readFileSync(path.join(__dirname, '..', 'assets', 'launch-config.js'), 'utf8'))
-  ? null : 'Christmas sale, 15% off';
+  ? null : 'Christmas sale, up to 35% off';
 
 const MULTI_BUY_OFFER = (() => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'promo-config.js'), 'utf8');
@@ -1350,7 +1350,7 @@ function heroCopy() {
       </div>`;
   const sale = SALE_PAGE ? `      <div data-sale>
         ${title('Christmas', 'sale')}
-        <p class="hero-line">15% off, already in the price. Ends December 27.</p>
+        <p class="hero-line">Up to 35% off, already in the price. Ends December 27.</p>
         <p class="hero-actions"><a class="hero-btn" href="/collections/${SALE_PAGE.slug}.html">Shop the sale</a>
           <a class="hero-more" href="#bundles">See the bundles</a></p>
       </div>
