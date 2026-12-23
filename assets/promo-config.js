@@ -370,8 +370,9 @@ window.ASIOR_OFFERS = {
 /* ===================================================================
    Christmas sale 2026 (founder, 2026-12-21).
 
-   The discount itself is Shopify's variant price: 15% under the regular
-   price, which sits in compare-at. This only drives the words around
+   The discount itself is Shopify's variant price, 15% to 35% under the
+   regular price depending on the piece (tiered 2026-12-22), which sits
+   in compare-at. This only drives the words around
    it. Past END every sale line comes off open pages by itself; the
    prices are put back in Shopify at the same instant.
 
@@ -383,7 +384,7 @@ window.ASIOR_OFFERS = {
    `set` is sold in Shopify as one product: its price is that product's
    own and the tile goes to its page.
 
-   The totals are whole dollars ($65, $45, $36). JAG Sweats + Crewneck is
+   The totals are whole dollars ($65, $62 for the set, $40, $29). JAG Sweats + Crewneck is
    out: no size is left in both.
    =================================================================== */
 window.ASIOR_SALE = {
@@ -392,9 +393,9 @@ window.ASIOR_SALE = {
     { a: ['scripture-polo'], b: ['jag-shorts'], off: 5.53 },
     { a: ['scripture-polo'], b: ['asr-shorts'], off: 5.53 },
     { a: ['holes-tee'], b: ['asr-shorts'], set: 'the-off-duty-pair' },
-    { a: ['holes-tee'], b: ['helia-pendant'], off: 3.43 },
-    { a: ['ja-yu-blossom-tee'], b: ['helia-pendant'], off: 3.09 },
-    { a: ['kova-eternal-lotus-graphic-t-shirt'], b: ['helia-pendant'], off: 3.09 },
+    { a: ['holes-tee'], b: ['helia-pendant'], off: 3.53 },
+    { a: ['ja-yu-blossom-tee'], b: ['helia-pendant'], off: 3.29 },
+    { a: ['kova-eternal-lotus-graphic-t-shirt'], b: ['helia-pendant'], off: 3.29 },
   ],
   /* Bundles show the clothes laid flat, not worn (founder, 2026-12-22).
      Each handle here has images/bundles/<handle>-400.webp and -800.webp,
