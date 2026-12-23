@@ -43,7 +43,8 @@ html:not(.xmas) [data-sale] { display: none !important; }
 .set-price { margin-top: 14px; font-size: 14px; line-height: 1.45; white-space: nowrap; }
 .set-price .compare { margin-right: 5px; color: var(--muted); text-decoration: line-through; }
 .set-now { font-weight: 600; }
-.set-go { grid-column: 1 / -1; justify-self: start; margin-top: 6px; font-size: 14px; color: var(--muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.set-save { margin-top: 6px; font-size: 14px; font-weight: 600; text-align: right; white-space: nowrap; }
+.set-go { justify-self: start; margin-top: 6px; font-size: 14px; color: var(--muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .set-plus { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: var(--ink); color: var(--bg); transition: transform 500ms var(--ease-out); }
 .set-plus::before, .set-plus::after { content: ""; position: absolute; inset: 0; margin: auto; background: currentColor; }
 .set-plus::before { width: 16px; height: 2px; }
@@ -96,6 +97,7 @@ html:not(.xmas) [data-sale] { display: none !important; }
 .pick-foot { padding: 16px 24px max(22px, env(safe-area-inset-bottom)); }
 .pick-total { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 14px; font-size: 16px; font-weight: 500; }
 .pick-total .compare { margin-right: 8px; color: var(--muted); font-weight: 400; text-decoration: line-through; }
+.pick-save { margin: -8px 0 10px; font-size: 14px; font-weight: 600; text-align: right; }
 .pick-msg { min-height: 20px; margin: 0 0 8px; font-size: 13px; line-height: 20px; color: var(--ink-dim); }
 .pick-add { width: 100%; min-height: 54px; background: var(--accent); border: 0; color: var(--on-accent); font: 600 15px/1 var(--font); cursor: pointer; }
 .pick-add:hover { background: var(--accent-press); }
@@ -129,5 +131,6 @@ html:not(.xmas) [data-sale] { display: none !important; }
 .pd-pair img { display: block; width: 56px; height: 70px; object-fit: cover; background: var(--surface); }
 .pd-pair-name { display: block; font-weight: 500; }
 .pd-pair-price { display: block; color: var(--muted); }
+.pd-pair-save { color: var(--ink); font-weight: 600; }
 .pd-pair-go { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .pd-pair:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }

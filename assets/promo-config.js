@@ -129,7 +129,7 @@ window.ASIOR_SHIPPING = {
   // ever removed from Shopify, set this back to null AND clear
   // VERIFIED, because the pair of them is what lets the site say the
   // words "free shipping" anywhere.
-  FREE_THRESHOLD: 50,
+  FREE_THRESHOLD: 120,
 
   FULFILMENT: '1-2 business days',
 
@@ -370,25 +370,32 @@ window.ASIOR_OFFERS = {
 /* ===================================================================
    Christmas sale 2026 (founder, 2026-12-21).
 
-   The discount itself is Shopify's variant price: 15% under the regular
-   price, which sits in compare-at. This only drives the words around
+   The discount itself is Shopify's variant price, 15% to 35% under the
+   regular price depending on the piece (tiered 2026-12-22), which sits
+   in compare-at. This only drives the words around
    it. Past END every sale line comes off open pages by itself; the
    prices are put back in Shopify at the same instant.
 
-   PAIRS mirrors four automatic Shopify discounts (one of A plus one of
+   PAIRS mirrors three automatic Shopify discounts (one of A plus one of
    B, OFF dollars off B, no code). Shopify works out the real number in
    the cart; if an amount moves there, it moves here. The struck-through
-   figure is the two pieces' real regular prices added up, nothing else.
+   figure is the two pieces' real regular prices added up, nothing else,
+   and "Save" is that figure minus what the bag comes to. An entry with
+   `set` is sold in Shopify as one product: its price is that product's
+   own and the tile goes to its page.
+
+   The totals are whole dollars ($65, $62 for the set, $40, $29). JAG Sweats + Crewneck is
+   out: no size is left in both.
    =================================================================== */
 window.ASIOR_SALE = {
   END: '2026-12-27T23:59:59-06:00',
   PAIRS: [
-    { a: ['scripture-polo'], b: ['jag-shorts'], off: 1 },
-    { a: ['scripture-polo'], b: ['asr-shorts'], off: 1 },
-    { a: ['jaguar-sweats'], b: ['jaguar-crewneck'], off: 1 },
-    { a: ['holes-tee'], b: ['helia-pendant'], off: 1 },
-    { a: ['ja-yu-blossom-tee'], b: ['helia-pendant'], off: 1 },
-    { a: ['kova-eternal-lotus-graphic-t-shirt'], b: ['helia-pendant'], off: 1 },
+    { a: ['scripture-polo'], b: ['jag-shorts'], off: 5.53 },
+    { a: ['scripture-polo'], b: ['asr-shorts'], off: 5.53 },
+    { a: ['holes-tee'], b: ['asr-shorts'], set: 'the-off-duty-pair' },
+    { a: ['holes-tee'], b: ['helia-pendant'], off: 3.53 },
+    { a: ['ja-yu-blossom-tee'], b: ['helia-pendant'], off: 3.29 },
+    { a: ['kova-eternal-lotus-graphic-t-shirt'], b: ['helia-pendant'], off: 3.29 },
   ],
   /* Bundles show the clothes laid flat, not worn (founder, 2026-12-22).
      Each handle here has images/bundles/<handle>-400.webp and -800.webp,

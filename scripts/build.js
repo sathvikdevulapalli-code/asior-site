@@ -429,7 +429,7 @@ ${bannerFiles.map((f, i) => `    <img src="/images/${flat(f) ? f + '-1200' : f}.
     if (html === null) throw new Error(`${c.slug}: SALEPAIRS markers missing`);
   }
   html = replaceBetween(html, '<!-- COLLNOTE:START -->', '<!-- COLLNOTE:END -->', onSalePage
-    ? `    <p class="coll-note" data-sale>15% off, already in the price. Ends December 27. In-stock sizes only, gift cards not included.</p>
+    ? `    <p class="coll-note" data-sale>Up to 35% off, already in the price. Ends December 27. In-stock sizes only, gift cards not included.</p>
     <p class="coll-note" data-sale-over hidden>The sale's over. Everything here is back to regular price.</p>
 ` : '');
   if (html === null) throw new Error(`${c.slug}: COLLNOTE markers missing`);
@@ -1198,7 +1198,7 @@ const CART_LINK = '<a href="/cart.html" class="cart-link" aria-label="Cart">'
    LAUNCH object is parsed further down this file. */
 const SALE_LINE = /^\s*SALE_PAGE:\s*null/m.test(
   fs.readFileSync(path.join(__dirname, '..', 'assets', 'launch-config.js'), 'utf8'))
-  ? null : 'Christmas sale, 15% off';
+  ? null : 'Christmas sale, up to 35% off';
 
 const MULTI_BUY_OFFER = (() => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'promo-config.js'), 'utf8');
@@ -1212,7 +1212,7 @@ const MULTI_BUY_OFFER = (() => {
 const ANNOUNCEMENTS = [
   SALE_LINE,
   MULTI_BUY_OFFER,
-  'Free shipping on US orders at $50 and over',
+  'Free shipping on US orders at $120 and over',
 ].filter(Boolean);
 
 const ANNOUNCE_BAR = `  <div class="announce" role="region" aria-label="Announcements">
@@ -1355,7 +1355,7 @@ function heroCopy() {
       </div>`;
   const sale = SALE_PAGE ? `      <div data-sale>
         ${title('Christmas', 'sale')}
-        <p class="hero-line">15% off, already in the price. Ends December 27.</p>
+        <p class="hero-line">Up to 35% off, already in the price. Ends December 27.</p>
         <p class="hero-actions"><a class="hero-btn" href="/collections/${SALE_PAGE.slug}.html">Shop the sale</a>
           <a class="hero-more" href="#bundles">See the bundles</a></p>
       </div>
@@ -1398,15 +1398,19 @@ function bundlesHTML(products) {
   const tiles = SALE_PAIRS.map((pair, i) => {
     const a = read(pair.a[0]), b = read(pair.b[0]);
     if (!a || !b || !a.img || !b.img) return '';
-    const now = (Math.round((a.now + b.now - pair.off) * 100) / 100);
+    /* Sold as one product (pair.set): its own price, and its own page. */
+    const set = pair.set ? read(pair.set) : null;
+    if (pair.set && !set) return '';
+    const now = set ? set.now : (Math.round((a.now + b.now - pair.off) * 100) / 100);
     const was = (Math.round((a.was + b.was) * 100) / 100);
     if (now >= was) return '';
     return `        <li class="set" data-reveal data-pair="${i}">
-          <a class="set-open" href="/products/${pair.a[0]}.html">
+          <a class="set-open" href="/products/${pair.set || pair.a[0]}.html">
             <span class="set-shots">${shot(a, 'a')}${shot(b, 'b')}<span class="set-plus" aria-hidden="true"></span>${SALE_TAG}</span>
             <span class="set-name">${esc(a.name)} + ${esc(b.name)}</span>
             <span class="set-price tnum"><span class="compare"><span class="sr-only">Was </span>${cardMoney(was)}</span> <span class="set-now"><span class="sr-only">Now </span>${cardMoney(now)}</span></span>
             <span class="set-go">Choose sizes</span>
+            <span class="set-save tnum">Save ${cardMoney(Math.round((was - now) * 100) / 100)}</span>
           </a>
         </li>`;
   }).filter(Boolean);
@@ -1414,7 +1418,7 @@ function bundlesHTML(products) {
   return `  <section class="sets" id="bundles" data-sale aria-labelledby="bundlesTitle">
     <div class="sets-head">
       <h2 class="sets-title display" id="bundlesTitle">Bundles</h2>
-      <p class="sets-sub">Two pieces, one lower price. It comes off in your bag, no code.</p>
+      <p class="sets-sub">Buy two together and pay less. It comes off in your bag, no code needed.</p>
     </div>
     <ul class="sets-list">
 ${tiles.join('\n')}
@@ -1441,6 +1445,8 @@ const NAV_LINKS = [
      linking to it. */
   ...CATEGORIES.filter(c => c.slug !== 'accessories')
     .map(c => [c.name, `/collections/${c.slug}.html`]),
+  /* Emailed, so it is the one gift that does not depend on shipping. */
+  ['Gift cards', '/products/asior-digital-gift-card.html'],
   /* Manufacturing is NOT in the main nav, at the founder's direction
      on 2026-10-26: the header is where someone decides what to buy,
      and a B2B inquiry service is not one of the choices.
@@ -1659,6 +1665,7 @@ const FOOTER_HTML = `  <footer class="site-footer" id="order">
         <ul class="flinks">
           <li><a href="/contact.html">Contact us</a></li>
           <li><a href="/collections/accessories.html">Accessories</a></li>
+          <li><a href="/products/asior-digital-gift-card.html">Gift cards</a></li>
           <!-- Shopify's own hosted customer accounts. Not a login form
                of ours and no customer API is called from this repo. -->
           <li><a href="/account.html">Account</a></li>
@@ -1679,8 +1686,8 @@ const FOOTER_HTML = `  <footer class="site-footer" id="order">
       </div>
 
       <div class="fcol fcol--signup">
-        <h2 class="fhead">Get the next drop</h2>
-        <p class="fsignup-copy">We'll let you know when something new drops.</p>
+        <h2 class="fhead">Sign up for the next drop</h2>
+        <p class="fsignup-copy">you get in before everyone else.</p>
         ${emailSignupBlock()}
         ${smsSignupBlock('footer')}
       </div>

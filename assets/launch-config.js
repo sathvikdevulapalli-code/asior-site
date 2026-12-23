@@ -157,14 +157,14 @@ window.ASIOR_LAUNCH = {
 
   /* Shop all's order after Fall (founder, 2026-11-27): these four
      first, then everything else in merchandising order. */
-  /* Christmas 2026 sale (founder, 2026-12-21). 15% off these nine in
+  /* Christmas 2026 sale (founder, 2026-12-21). 15% to 35% off these nine in
      Shopify's own variant prices through Dec 27 11:59 PM CT. Builds
      /collections/christmas-sale.html. Back to null after the sale. */
   SALE_PAGE: {
     slug: 'christmas-sale', name: 'Christmas sale',
     handles: ['scripture-polo', 'holes-tee', 'jag-shorts', 'asr-shorts', 'jaguar-sweats', 'jaguar-crewneck', 'ja-yu-blossom-tee', 'kova-eternal-lotus-graphic-t-shirt', 'helia-pendant'],
   },
-  SHOP_REST_ORDER: ['jaguar-sweats', 'jaguar-crewneck', 'ja-yu-blossom-tee', 'kova-eternal-lotus-graphic-t-shirt'],
+  SHOP_REST_ORDER: ['jaguar-sweats', 'jaguar-crewneck', 'ja-yu-blossom-tee', 'kova-eternal-lotus-graphic-t-shirt', 'the-off-duty-pair'],
 
   SHOPIFY_COLLECTIONS: [
     { slug: 'jag', name: 'JAG' },
@@ -187,7 +187,7 @@ window.ASIOR_LAUNCH = {
     { name: '"Scripture" Polo', handle: 'scripture-polo' },
     { name: 'JAG Shorts', handle: 'jag-shorts' },
     { name: 'Holes Tee', handle: 'holes-tee' },
-    { name: 'Asior Shorts', handle: 'asr-shorts' },
+    { name: 'ASR Shorts', handle: 'asr-shorts' },
   ],
 
   // SHA-256 of the Early Access website code, uppercased before hashing
@@ -298,8 +298,10 @@ window.ASIOR_LAUNCH = {
   NEXT_DROP: { name: '', opensAt: '', handles: [] },
 
   // Christmas 2026: each of these sold at its compare-at price right up
-  // to 2026-12-21 (read back from Shopify Admin before the change).
-  VERIFIED_COMPARE_AT: ['scripture-polo', 'holes-tee', 'jag-shorts', 'asr-shorts', 'jaguar-sweats', 'jaguar-crewneck', 'ja-yu-blossom-tee', 'kova-eternal-lotus-graphic-t-shirt', 'helia-pendant'],
+  // to 2026-12-21 (read back from Shopify Admin before the change). The
+  // Off-Duty Pair is a set: its figure is the two pieces' regular prices
+  // added up ($40.99 + $39.99).
+  VERIFIED_COMPARE_AT: ['scripture-polo', 'holes-tee', 'jag-shorts', 'asr-shorts', 'jaguar-sweats', 'jaguar-crewneck', 'ja-yu-blossom-tee', 'kova-eternal-lotus-graphic-t-shirt', 'helia-pendant', 'the-off-duty-pair'],
 
   // The Fall collection has no close date.
   //
