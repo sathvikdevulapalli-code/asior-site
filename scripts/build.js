@@ -1547,15 +1547,15 @@ function smsSignupBlock(variant) {
      sentence immediately above the form already says what the form is
      for, and repeating it is the kind of stacked-heading padding brief
      v14 is asking to strip out. */
-  const bare = variant === 'about' || variant === 'home' || variant === 'footer';
+  const bare = variant === 'about' || variant === 'home' || variant === 'footer' || variant === 'page';
   const footer = variant === 'footer';
   const heading = bare
     ? ''
     : footer
     ? `<p class="sms-signup-title">Stay connected.</p>
       <p class="sms-signup-body">Notes from ASIOR, when there is something to share.</p>`
-    : `<p class="sms-signup-title">Stay connected with ASIOR.</p>
-      <p class="sms-signup-body">Occasional messages about new collections and what is behind them. No daily blasts.</p>`;
+    : `<p class="sms-signup-title">Get the next drop by text.</p>
+      <p class="sms-signup-body">we text you the link before we post it anywhere. no daily texts.</p>`;
 
   return `<div class="sms-signup sms-signup--${variant}" data-sms-location="${esc(variant)}">
       ${heading}
