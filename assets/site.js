@@ -468,6 +468,33 @@
       }),
     });
     if (!res.ok) throw new Error('Klaviyo subscribe failed');
+    klaviyoLinkVisitor(profileAttributes);
+  }
+
+  /* Ties this browser's anonymous id to the person who just signed up.
+
+     Product views and cart adds are sent under getAnonId(), and nothing
+     ever told Klaviyo whose id that was: on 2026-12-22, 1 of the 56
+     people who had viewed a product since Dec 10 had an address, and
+     Browse Abandonment had never sent an email. With the two joined,
+     what they looked at lands on a profile a flow can write to.
+
+     Its own request, after the signup is already accepted, and it is
+     never awaited: if it fails, the signup is untouched. It grants no
+     consent and is not an event, so the number still never reaches an
+     analytics event. */
+  function klaviyoLinkVisitor(who) {
+    try {
+      if (!who || !(who.email || who.phone_number)) return;
+      var attrs = { anonymous_id: getAnonId() };
+      if (who.email) attrs.email = who.email;
+      if (who.phone_number) attrs.phone_number = who.phone_number;
+      fetch('https://a.klaviyo.com/client/profiles/?company_id=' + KLAVIYO_PUBLIC_KEY, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'revision': KLAVIYO_REVISION },
+        body: JSON.stringify({ data: { type: 'profile', attributes: attrs } }),
+      }).catch(function () { /* the signup already went through */ });
+    } catch (err) { /* never block a signup */ }
   }
 
   /* Verified directly against the live API: no "subscriptions" field
@@ -592,10 +619,11 @@
      or from a second click. */
   async function klaviyoSubscribeSms(phone, location) {
     var res = await postSmsSubscription(phone, true, location);
-    if (res.ok) return res.status;
+    if (res.ok) { klaviyoLinkVisitor({ phone_number: phone }); return res.status; }
     if (res.status === 400) {
       var fallback = await postSmsSubscription(phone, false, location);
       if (fallback.ok) {
+        klaviyoLinkVisitor({ phone_number: phone });
         if (window.console && console.info) {
           console.info('[asior] SMS subscribe: consent-block payload 400d, bare payload accepted.');
         }
