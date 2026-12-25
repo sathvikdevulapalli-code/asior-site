@@ -143,6 +143,11 @@
     display: block;
   }
 
+  .pd-shot--video { position: relative; cursor: pointer; aspect-ratio: 2 / 3; background: var(--surface); }
+  .pd-shot--video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pd-video-toggle { position: absolute; left: 10px; bottom: 10px; min-height: 36px; padding: 0 12px; border: 0; background: rgba(11,11,12,.78); color: #E8E8EA; font: inherit; font-size: 12px; cursor: pointer; }
+  .pd-video-toggle::after { content: ''; position: absolute; inset: -6px; }
+
   .pd-panel {
     position: sticky;
     top: 30px;
@@ -2070,6 +2075,12 @@
     // behind 64px squares, and photography is what sells the garment.
     // Nothing is duplicated to fill space -- a product with one image
     // renders one frame.
+    const video = ((window.ASIOR_LAUNCH || {}).PRODUCT_VIDEOS || {})[product.handle];
+    const videoHTML = video ? `
+          <figure class="pd-shot pd-shot--video">
+            <video id="pdVideo" src="${A.escapeAttr(video)}" muted loop playsinline preload="none" poster="${A.escapeAttr(product.images[0] ? product.images[0].url : '')}" aria-label="${A.escapeAttr(product.name)} worn, short video with no sound"></video>
+            <button type="button" class="pd-video-toggle" id="pdVideoToggle">Play video</button>
+          </figure>` : '';
     const galleryHTML = product.images.length
       ? product.images.map((im, i) => `
           <figure class="pd-shot" data-index="${i}">
@@ -2098,7 +2109,7 @@
               sizes: '(max-width: 900px) 100vw, (max-width: 1173px) calc(100vw - 540px), '
                    + '(max-width: 1712px) calc(62.5vw - 100px), 958px',
             })}
-          </figure>`).join('')
+          </figure>${i === 0 ? videoHTML : ''}`).join('')
       : `<div class="ph"><span>No image available</span></div>`;
 
 
@@ -2670,13 +2681,33 @@
       }
     });
 
+    // ---- the clip ----
+    // Loads and plays only once it is on screen, stops when it leaves, and
+    // never starts by itself for someone who asked for less motion.
+    (function wireVideo() {
+      const v = document.getElementById('pdVideo'), b = document.getElementById('pdVideoToggle');
+      if (!v || !b) return;
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let stopped = calm;
+      const play = () => { const p = v.play(); if (p) p.catch(() => {}); };
+      const label = () => { b.textContent = v.paused ? 'Play video' : 'Pause video'; };
+      v.addEventListener('play', label); v.addEventListener('pause', label);
+      v.addEventListener('error', () => v.closest('.pd-shot').remove());
+      const flip = () => { if (v.paused) { stopped = false; play(); } else { stopped = true; v.pause(); } };
+      b.addEventListener('click', flip); v.addEventListener('click', flip);
+      if (!('IntersectionObserver' in window)) return;
+      new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) v.pause(); else if (!stopped) play();
+      }), { threshold: 0.4 }).observe(v);
+    })();
+
     // ---- gallery + zoom ----
     let currentIndex = 0;
 
     // Every shot is on the page, so there is nothing to swap -- a
     // click just opens that shot full size.
     function wireGallery() {
-      document.querySelectorAll('.pd-shot').forEach(fig => {
+      document.querySelectorAll('.pd-shot[data-index]').forEach(fig => {
         fig.addEventListener('click', () => {
           currentIndex = parseInt(fig.dataset.index, 10) || 0;
           openZoom();

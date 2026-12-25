@@ -476,17 +476,11 @@
   </section>
 
   <section class="mfg-form-wrap">
-    <!-- No real backend exists for structured intake, so this reuses the
-         same real Shopify contact endpoint as contact.html: contact[name]
-         and contact[email] go through as themselves, and every other
-         answer on this form gets compiled into contact[body] right before
-         submit (see the script below) so the whole submission lands as one
-         readable message in Shopify Admin -> Inbox, same as any other
-         contact form message. -->
-    <form class="mfg-form" id="mfgForm" method="post" action="https://asiorclothing.com/contact#contact_form" target="mfg-target">
-      <input type="hidden" name="form_type" value="contact">
-      <input type="hidden" name="utf8" value="&#10003;">
-      <input type="hidden" name="contact[body]" id="compiledBody">
+    <!-- Sent as one Klaviyo event, "Custom Order Request", and a live flow
+         there emails it to the Asior inbox. This used to post to a Shopify
+         contact address that this static site does not have, so nothing
+         ever arrived (found 2026-12-24). -->
+    <form class="mfg-form" id="mfgForm">
 
       <div class="mfg-row">
         <div class="mfg-field">
@@ -590,9 +584,17 @@
         <textarea id="mfg-notes" name="additionalNotes"></textarea>
       </div>
 
+      <div class="mfg-field">
+        <label for="mfg-rush">Need it faster?</label>
+        <select id="mfg-rush" name="rush">
+          <option>Normal timing</option>
+          <option>Yes, quote me for a rush</option>
+        </select>
+        <p class="hint">Rush depends on the piece and costs extra. We'll tell you the date and the price before you pay anything.</p>
+      </div>
+
       <button type="submit" class="mfg-submit">Submit Request</button>
     </form>
-    <iframe name="mfg-target" style="display:none" aria-hidden="true"></iframe>
     <div class="mfg-confirm" id="mfgConfirm">Request sent. You'll get a quote back directly from us by email.</div>
   </section>
 
@@ -707,7 +709,6 @@
 
   const mfgForm = document.getElementById('mfgForm');
   const mfgConfirm = document.getElementById('mfgConfirm');
-  const compiledBody = document.getElementById('compiledBody');
 
   function fieldValue(name) {
     const el = mfgForm.querySelector(`[name="${name}"]`);
@@ -719,29 +720,29 @@
     return values.length ? values.join(', ') : 'Not specified';
   }
 
-  // Compile every answer into one readable message right before the form
-  // actually submits, since Shopify's native contact form only has a
-  // name/email/body field, there's nowhere else for structured answers to
-  // go. Letting the submit continue (no preventDefault) is what actually
-  // sends it to Shopify, same pattern as contact.html.
-  mfgForm.addEventListener('submit', () => {
-    compiledBody.value = [
-      `Brand / Company: ${fieldValue('brand') !== 'Not specified' ? fieldValue('brand') : 'Not specified'}`,
-      `Garment Type: ${checkedValues('garmentType')}`,
-      `Estimated Quantity: ${fieldValue('quantity')}`,
-      `Timeline: ${fieldValue('timeline')}`,
-      `Fabric / Material: ${fieldValue('fabric')}`,
-      `Decoration Method: ${fieldValue('decoration')}`,
-      `Budget: ${fieldValue('budget')}`,
-      `Logo & Branding Details: ${fieldValue('logoDetails')}`,
-      `Design References: ${fieldValue('designNotes')}`,
-      `Anything Else: ${fieldValue('additionalNotes')}`,
-    ].join('\n');
-
-    setTimeout(() => {
-      mfgForm.style.display = 'none';
-      mfgConfirm.classList.add('show');
-    }, 500);
+  mfgForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = mfgForm.querySelector('.mfg-submit');
+    if (btn.disabled) return;
+    const name = fieldValue('contact[name]').trim(), email = fieldValue('contact[email]').trim();
+    const rows = {
+      Name: name, Email: email, Brand: fieldValue('brand'), Garment: checkedValues('garmentType'),
+      Quantity: fieldValue('quantity'), Timeline: fieldValue('timeline'), Rush: fieldValue('rush'),
+      Fabric: fieldValue('fabric'), Decoration: fieldValue('decoration'), Budget: fieldValue('budget'),
+      Logo: fieldValue('logoDetails'), Design: fieldValue('designNotes'), Notes: fieldValue('additionalNotes'),
+    };
+    btn.disabled = true; btn.textContent = 'Sending';
+    const sent = await window.Asior.klaviyoTrack('Custom Order Request', rows, { email: email, first_name: name });
+    if (!sent) {
+      // Never say "sent" when it was not. Hand it to their own mail app.
+      const to = 'asiorclothing@gmail.com';
+      location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('Custom order request from ' + name)
+        + '&body=' + encodeURIComponent(Object.keys(rows).map(k => k + ': ' + rows[k]).join('\n'));
+      mfgConfirm.innerHTML = 'That didn\'t go through here, so your email app should open with it ready to send. If it doesn\'t, write to <a href="mailto:' + to + '">' + to + '</a>.';
+    }
+    mfgForm.style.display = 'none';
+    mfgConfirm.classList.add('show');
+    mfgConfirm.scrollIntoView({ block: 'center' });
   });
 </script>
 

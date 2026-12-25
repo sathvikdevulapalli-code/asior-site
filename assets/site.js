@@ -1596,7 +1596,7 @@
 
   async function klaviyoTrack(metricName, properties, profileAttributes) {
     try {
-      await fetch('https://a.klaviyo.com/client/events/?company_id=' + KLAVIYO_PUBLIC_KEY, {
+      const res = await fetch('https://a.klaviyo.com/client/events/?company_id=' + KLAVIYO_PUBLIC_KEY, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'revision': KLAVIYO_REVISION },
         body: JSON.stringify({
@@ -1610,7 +1610,8 @@
           },
         }),
       });
-    } catch (err) { /* tracking must never block a real user action */ }
+      return res.ok;
+    } catch (err) { return false; /* tracking must never block a real user action */ }
   }
 
   /* ---- one countable arrival per session ----------------------------
