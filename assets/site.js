@@ -2430,6 +2430,58 @@
       + '</a></div>';
   }
 
+  /* "Your size" above a catalogue grid. Reads the size row each card
+     already carries, so it can only say what the card says, and runs
+     again whenever the live catalogue redraws the grid. One-size pieces
+     stay; sold-out ones go. Never pre-applied: a shopper who did not ask
+     for a filter should not be missing products. */
+  function wireSizeFilter(bar) {
+    var grid = document.getElementById(bar.getAttribute('data-size-filter'));
+    if (!grid) return;
+    var btns = Array.prototype.slice.call(bar.querySelectorAll('[data-pick]'));
+    var count = bar.querySelector('.size-filter-count');
+    var picked = '';
+    function has(card, size) {
+      return Array.prototype.some.call(card.querySelectorAll('.qa-size'), function (b) {
+        return b.getAttribute('data-size') === size && !b.classList.contains('unavailable');
+      });
+    }
+    function run() {
+      var cards = Array.prototype.slice.call(grid.querySelectorAll('.product'));
+      btns.forEach(function (b) {
+        var s = b.getAttribute('data-pick');
+        b.hidden = !!s && s !== picked && !cards.some(function (c) { return has(c, s); });
+      });
+      bar.hidden = !picked && !cards.some(function (c) { return c.querySelector('.qa-size'); });
+      var n = 0, heading = null, shown = 0;
+      function closeHeading() { if (heading) heading.classList.toggle('is-off', !!picked && !shown); }
+      Array.prototype.forEach.call(grid.children, function (el) {
+        if (el.classList.contains('shop-grid-heading')) { closeHeading(); heading = el; shown = 0; return; }
+        if (!el.classList.contains('product')) { el.classList.toggle('is-off', !!picked); return; }
+        var sized = !!el.querySelector('.qa-size');
+        var fits = !picked || has(el, picked) || (!sized && !el.querySelector('.product-badge--sold'));
+        el.classList.toggle('is-off', !fits);
+        if (fits) shown++;
+        if (picked && has(el, picked)) n++;
+      });
+      closeHeading();
+      if (count) count.textContent = !picked ? '' : n ? n + (n === 1 ? ' piece in ' : ' pieces in ') + picked : 'Nothing left in ' + picked + ' here.';
+    }
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-pick]') : null;
+      if (!b) return;
+      picked = b.getAttribute('data-pick');
+      btns.forEach(function (x) {
+        x.classList.toggle('is-on', x === b);
+        x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      });
+      run();
+      if (picked) trackCart('Size Filter Used', { size: picked, page: location.pathname });
+    });
+    if (window.MutationObserver) new MutationObserver(run).observe(grid, { childList: true });
+    run();
+  }
+
   /* The hover frame, wired once per grid container. Shared by the shop
      grid and the collection pages so the swap behaves identically on
      both. No-op on touch, where there is no hover to respond to. */
@@ -3379,6 +3431,7 @@
   }
 
   wireAnnounce();
+  Array.prototype.forEach.call(document.querySelectorAll('[data-size-filter]'), wireSizeFilter);
 
   wireHeaderScrollState();
   wireShopSearch();

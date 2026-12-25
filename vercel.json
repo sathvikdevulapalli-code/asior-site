@@ -16,6 +16,10 @@
       "destination": "/links.html"
     },
     {
+      "source": "/help",
+      "destination": "/help.html"
+    },
+    {
       "source": "/drop",
       "destination": "/drop.html"
     },

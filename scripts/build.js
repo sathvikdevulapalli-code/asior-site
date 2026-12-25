@@ -57,7 +57,7 @@ const API = `https://${SHOPIFY_DOMAIN}/api/2024-10/graphql.json`;
 const STATIC_PAGES = [
   '/', '/shop.html', '/community.html', '/contact.html',
   '/manufacturing.html', '/privacy-policy.html', '/terms-of-service.html',
-  '/shipping-policy.html', '/refund-policy.html',
+  '/shipping-policy.html', '/refund-policy.html', '/help.html',
   '/lanyard.html', '/text.html', '/archive.html', '/about.html',
   '/waitlist.html', '/links', '/drop.html',
 ];
@@ -425,6 +425,7 @@ ${bannerFiles.map((f, i) => `    <img src="/images/${flat(f) ? f + '-1200' : f}.
   }
   html = replaceBetween(html, '<!-- COLLNOTE:START -->', '<!-- COLLNOTE:END -->', onSalePage
     ? `    <p class="coll-note" data-sale>Up to 35% off, already in the price. Ends December 27. In-stock sizes only, gift cards not included.</p>
+    <p class="coll-note">Need a gift today? <a href="/products/asior-digital-gift-card.html">Gift cards</a> are emailed once the order is paid.</p>
     <p class="coll-note" data-sale-over hidden>The sale's over. Everything here is back to regular price.</p>
 ` : '');
   if (html === null) throw new Error(`${c.slug}: COLLNOTE markers missing`);
@@ -1658,6 +1659,7 @@ const FOOTER_HTML = `  <footer class="site-footer" id="order">
       <div class="fcol">
         <h2 class="fhead">Customer service</h2>
         <ul class="flinks">
+          <li><a href="/help.html">Help</a></li>
           <li><a href="/contact.html">Contact us</a></li>
           <li><a href="/collections/accessories.html">Accessories</a></li>
           <li><a href="/products/asior-digital-gift-card.html">Gift cards</a></li>
@@ -1900,7 +1902,7 @@ const HEAD_PAGES = [
   'shop.html', 'product.html', 'cart.html', 'community.html', 'contact.html',
   'manufacturing.html', 'account.html', 'privacy-policy.html',
   'terms-of-service.html', 'fall-collection.html', 'lanyard.html',
-  'shipping-policy.html', 'refund-policy.html',
+  'shipping-policy.html', 'refund-policy.html', 'help.html',
   'text.html', 'index.html', 'archive.html', 'about.html', '404.html',
   'links.html',
   'collection.html',
@@ -1928,6 +1930,7 @@ const SHARED_MARKUP_PAGES = [
   ['terms-of-service.html', HEADER_MINIMAL],
   ['shipping-policy.html', HEADER_MINIMAL],
   ['refund-policy.html', HEADER_MINIMAL],
+  ['help.html', HEADER_FULL],
   ['fall-collection.html', HEADER_FULL],
   ['text.html', HEADER_FULL],
   ['waitlist.html', HEADER_FULL],
