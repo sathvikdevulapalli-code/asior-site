@@ -297,6 +297,19 @@ window.ASIOR_LAUNCH = {
      Clear it back to the empty shape when the drop has landed. */
   NEXT_DROP: { name: '', opensAt: '', handles: [] },
 
+  /* Asior's own Instagram clips, already hosted in Shopify Files since
+     2026-10-27. One per product, second in the product page gallery,
+     muted. Each was watched frame by frame: only a clip that is mostly
+     that piece is listed. Delete a line to take the video off. */
+  PRODUCT_VIDEOS: {
+    'jag-shorts': 'https://cdn.shopify.com/videos/c/vp/ab756f74f23c44c09dcfca7371abe906/ab756f74f23c44c09dcfca7371abe906.HD-720p-1.6Mbps-98998013.mp4',
+    'asr-shorts': 'https://cdn.shopify.com/videos/c/vp/ab756f74f23c44c09dcfca7371abe906/ab756f74f23c44c09dcfca7371abe906.HD-720p-1.6Mbps-98998013.mp4',
+    'holes-tee': 'https://cdn.shopify.com/videos/c/vp/def3fe6383c246298aed617534bf71f1/def3fe6383c246298aed617534bf71f1.HD-720p-1.6Mbps-98998014.mp4',
+    'scripture-polo': 'https://cdn.shopify.com/videos/c/vp/1b996ad11e5f4f58b14012fe66496c08/1b996ad11e5f4f58b14012fe66496c08.HD-720p-1.6Mbps-98998022.mp4',
+    'jaguar-sweats': 'https://cdn.shopify.com/videos/c/vp/da0e7853a6ba44e08132534deb631dcf/da0e7853a6ba44e08132534deb631dcf.HD-720p-1.6Mbps-98998028.mp4',
+    'jaguar-crewneck': 'https://cdn.shopify.com/videos/c/vp/da0e7853a6ba44e08132534deb631dcf/da0e7853a6ba44e08132534deb631dcf.HD-720p-1.6Mbps-98998028.mp4',
+  },
+
   // Christmas 2026: each of these sold at its compare-at price right up
   // to 2026-12-21 (read back from Shopify Admin before the change). The
   // Off-Duty Pair is a set: its figure is the two pieces' regular prices
