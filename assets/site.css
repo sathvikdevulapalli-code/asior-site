@@ -561,6 +561,11 @@ img { display: block; max-width: 100%; }/* At 360 the collection line filled the
    navigates there and this never participates. */
 html.cart-drawer-locked { overflow: hidden; }
 
+/* Klaviyo's signup popup opens on a 12-second timer whatever the shopper
+   is doing, and it was landing on top of the open bag, over Checkout.
+   It waits until the bag is closed. */
+html.cart-drawer-locked body > div:has([role="dialog"][class*="kl-private"]) { display: none !important; }
+
 .cart-drawer { position: fixed; inset: 0; z-index: 60; }
 .cart-drawer[hidden] { display: none; }
 
