@@ -2186,10 +2186,10 @@
 
 
     // ---- copy blocks ----
-    /* Match the published case-by-case policy in the Shipping tab.
-       No fit guarantee or return window is implied here. */
-    const returnsPara = A.returnsLine()
-      ? `<p>For fit, order, damage, or other issues, email <a href="mailto:asiorclothing@gmail.com">asiorclothing@gmail.com</a> so we can review it with you. We usually offer a replacement first. Refunds can be discussed and arranged by email.</p>`
+    /* The published policy, short. The full text is /refund-policy.html. */
+    const isGiftCard = /gift-card/.test(product.handle);
+    const returnsPara = !isGiftCard && A.returnsLine()
+      ? `<p>Wrong size? Exchanges are free for 14 days after delivery and we cover shipping both ways. Unworn, tags on. Refunds are 14 days too, you just pay the return shipping. Email <a href="mailto:asiorclothing@gmail.com">asiorclothing@gmail.com</a> to start one. <a href="/refund-policy.html">Full policy</a>.</p>`
       : '';
 
     /* ---- the three tabs [measured: DETAILS | SHIPPING | SIZING] ----
@@ -2312,7 +2312,7 @@
       ['Ships', `In ${A.shippingConfig().FULFILMENT || '1-2 business days'}`],
       /* Empty string while no return policy exists in Shopify. See
          returnsLine() and the note on RETURNS_POLICY_PUBLISHED. */
-      ['Returns', A.returnsLine()],
+      ['Returns', isGiftCard ? '' : A.returnsLine()],
     ].filter(([, v]) => v);
 
     const factsHTML = `<dl class="pd-spec">${specs.map(([k, v]) =>
@@ -2896,7 +2896,9 @@
       if (!multi && code) {
         parts.push('Use code ' + code.CODE + ' for ' + code.PERCENT + '% off your first order');
       }
-      propEl.textContent = parts.length ? parts.join('. ') + '.' : '';
+      /* Not on a gift card: the policy leaves those out. */
+      const swaps = !isGiftCard && A.returnsLine ? A.returnsLine() : '';
+      propEl.textContent = (parts.length ? parts.join('. ') + '. ' : '') + swaps;
     }
 
     /* ---- quantity ----
