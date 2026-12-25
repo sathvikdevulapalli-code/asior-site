@@ -1035,6 +1035,10 @@
   .pd-measure-table tbody tr:last-child th,
   .pd-measure-table tbody tr:last-child td { border-bottom: none; }
 
+  .pd-measure-table--own { margin: 12px 0 14px; }
+  .pd-measure-table--own th, .pd-measure-table--own td { padding: 10px 8px 10px 0; border: 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .pd-measure-table--own caption, .pd-measure-table--own th { font-family: var(--font); font-size: 12px; }
+
   .pd-measure-how { margin-top: 20px; }
 
   .pd-measure-how li {
@@ -1882,9 +1886,10 @@
 
   /* The chart Asior already publishes on Instagram, as published: the
      waist is a range, so nothing here is converted or doubled. */
-  function publishedChart(c) {
+  function publishedChart(c, fit) {
     return `
-      <table class="pd-measure-table">
+      ${fit ? `<p>${A.escapeHtml(fit)}</p>` : ''}
+      <table class="pd-measure-table pd-measure-table--own">
         <caption>All measurements in inches</caption>
         <thead><tr><th scope="col">Size</th>${c.columns.map(x => `<th scope="col">${A.escapeHtml(x)}</th>`).join('')}</tr></thead>
         <tbody>${Object.keys(c.rows).map(sz => `
@@ -1906,7 +1911,7 @@
     if (product.sizeChart) {
       tables = shopifySizeChart(product.sizeChart);
     } else if (details && details.chart) {
-      return publishedChart(details.chart);
+      return publishedChart(details.chart, product.fitNotes);
     } else if (details && details.measurements) {
       if (kind === 'set') {
         tables = measurementTable('Crewneck', 'top', details.measurements.top)
