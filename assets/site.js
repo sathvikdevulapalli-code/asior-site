@@ -1259,11 +1259,23 @@
       // we cannot charge.
       + '<p class="cart-drawer-note">US shipping is calculated from your address at checkout.'
       + ' Discounts are applied there too.</p>'
+      + (payLaterLine(sub && sub.amount, sub && sub.currencyCode) ? '<p class="cart-drawer-note">' + payLaterLine(sub.amount, sub.currencyCode) + '</p>' : '')
       + saleClockHTML('cart')
       + '<a class="cart-drawer-checkout" href="' + escapeAttr(cart.checkoutUrl || '/cart.html') + '">Checkout</a>'
       + '<a class="cart-drawer-secondary" href="/cart.html">View cart</a>';
 
     renderCartSuggestions(cart);
+  }
+
+  /* Shop Pay Installments is on in this store (read in Shopify Admin
+     2026-12-24). Shopify's US terms: two payments from $35 to $50, four
+     from $50, both interest-free, and Shop Pay decides who qualifies.
+     Below $35, above $999.99 or outside USD there is nothing to say. */
+  function payLaterLine(amount, currency) {
+    var n = parseFloat(amount);
+    if (!(n >= 35) || n > 999.99 || (currency && currency !== 'USD')) return '';
+    var parts = n >= 50 ? 4 : 2;
+    return 'Or ' + parts + ' interest-free payments of ' + money(Math.ceil(n * 100 / parts) / 100, 'USD') + ' with Shop Pay, if you qualify';
   }
 
   async function openCartDrawer(source) {
@@ -3165,6 +3177,7 @@
     renderSalePairs: renderSalePairs,
     renderPdPairs: renderPdPairs,
     money: money,
+    payLaterLine: payLaterLine,
     productCard: productCard,
     wireHoverSwap: wireHoverSwap,
     internationalLine: internationalLine,
