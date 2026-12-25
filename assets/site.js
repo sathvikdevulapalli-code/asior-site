@@ -930,8 +930,13 @@
         chip.disabled = true;
         if (chipMsg) chipMsg.textContent = 'adding\u2026';
         try {
-          recordSizeChoice(chip.getAttribute('data-size'));
+          if (chip.getAttribute('data-size')) recordSizeChoice(chip.getAttribute('data-size'));
           await addToShopifyCart(variantId, 1);
+          /* Named, so what the drawer earns can be read on its own. */
+          trackCart('Added To Cart', {
+            handle: chip.closest('.cart-suggest').getAttribute('data-handle'),
+            size: chip.getAttribute('data-size') || null, quantity: 1, source: 'cart_drawer',
+          });
           renderDrawer(await fetchCartForDrawer());
         } catch (err) {
           if (chipMsg) chipMsg.textContent = "that didn't go through. try again.";
@@ -1043,10 +1048,79 @@
       + '</div>';
   }
 
+  /* ---- the other half of a bundle --------------------------------
+
+     A bag holding one piece of a live bundle (ASIOR_SALE.PAIRS) is
+     offered the other, with the price of the two together. The bundle
+     itself is Shopify's own automatic discount, so nothing here changes
+     what is charged; it says out loud a price the shopper already gets.
+
+     Only the missing piece is added, never both: they already have one.
+     Nothing is drawn once any pair in the bag is complete, because one
+     polo makes one bundle, and nothing for a `set`, which Shopify sells
+     as a single product and does not discount as two. */
+  function pairOffers(inCart) {
+    var pairs = (window.ASIOR_SALE || {}).PAIRS || [];
+    var has = function (h) { return inCart.indexOf(h) !== -1; };
+    if (pairs.some(function (p) { return has(p.a[0]) && has(p.b[0]); })) return [];
+    var out = [];
+    pairs.forEach(function (p, i) {
+      if (p.set || has(p.a[0]) === has(p.b[0]) || out.length >= 2) return;
+      var x = salePair(i);
+      if (!x) return;
+      var other = has(p.a[0]) ? x.items[1] : x.items[0];
+      var picks = other.variants.filter(function (v) { return v.availableForSale; }).map(function (v) {
+        var named = (v.selectedOptions || []).filter(function (o) {
+          return o.name !== 'Title' && other.options.some(function (d) { return d.name === o.name && d.values.length > 1; });
+        });
+        return { id: v.id, size: optionOf(v, 'Size'), label: named.map(function (o) { return o.value; }).join(' / ') || 'Add' };
+      });
+      if (picks.length) out.push({ product: other, picks: picks, now: x.now, save: x.save });
+    });
+    return out;
+  }
+
+  function pairOfferHTML(o) {
+    var p = o.product, href = '/products/' + encodeURIComponent(p.handle) + '.html';
+    return '<div class="cart-suggest cart-suggest--pair" data-handle="' + escapeAttr(p.handle) + '">'
+      + '<a class="cart-suggest-img" href="' + href + '" tabindex="-1" aria-hidden="true">'
+      + imgTag(bundleImage(p), { alt: '', sizes: '56px' }) + '</a>'
+      + '<div class="cart-suggest-meta">'
+      + '<a class="cart-suggest-name" href="' + href + '">' + escapeHtml(p.name) + '</a>'
+      + '<div class="cart-suggest-price tnum">Both for ' + money(o.now)
+      + '. <span class="cart-suggest-save">Save ' + money(o.save) + '</span></div>'
+      + '<div class="cart-suggest-row">' + o.picks.map(function (v) {
+          return '<button type="button" class="cart-suggest-size" data-variant-id="' + escapeAttr(v.id) + '"'
+            + ' data-size="' + escapeAttr(v.size) + '" aria-label="Add ' + escapeAttr(p.name)
+            + (v.label === 'Add' ? '' : ', ' + escapeAttr(v.label)) + ' to cart">' + escapeHtml(v.label) + '</button>';
+        }).join('') + '</div>'
+      + '<p class="cart-suggest-msg" role="status" aria-live="polite"></p>'
+      + '</div></div>';
+  }
+
+  function renderPairOffers(cart) {
+    if (!saleLive()) return;
+    var inCart = ((cart.lines && cart.lines.edges) || []).map(function (e) {
+      var m = e.node && e.node.merchandise;
+      return m && m.product && m.product.handle;
+    }).filter(Boolean);
+    var token = ++suggestToken;
+    loadBundleProducts().then(function () {
+      if (token !== suggestToken) return;
+      var offers = pairOffers(inCart);
+      var el = drawerEl && drawerEl.querySelector('[data-cart-body]');
+      if (!el || !offers.length) return;
+      el.insertAdjacentHTML('beforeend', '<div class="cart-suggests" data-sale>'
+        + '<p class="cart-suggests-head">Make it a bundle</p>'
+        + offers.map(pairOfferHTML).join('') + '</div>');
+    }).catch(function () { /* no data, no offer */ });
+  }
+
   function renderCartSuggestions(cart) {
     /* Gated on the offer itself: with MULTI_BUY null there is no
-       reason to ask anyone for a second piece. */
+       reason to ask anyone for a second piece, beyond a live bundle. */
     var o = multiBuy();
+    if (!o && cart) { renderPairOffers(cart); return; }
     if (!o || !cart || cart.totalQuantity !== 1) return;
     var body = drawerEl && drawerEl.querySelector('[data-cart-body]');
     if (!body) return;
@@ -1139,15 +1213,20 @@
        apply. */
     var prog = freeShippingProgress(sub && sub.amount);
     var bar = '';
+    var threshold = shippingConfig().FREE_THRESHOLD;
     if (prog) {
-      var threshold = shippingConfig().FREE_THRESHOLD;
       var pct = prog.unlocked ? 100
         : Math.max(0, Math.min(100, ((threshold - prog.away) / threshold) * 100));
       bar = '<div class="cart-ship-bar' + (prog.unlocked ? ' is-unlocked' : '') + '">'
         + '<p class="cart-ship-text">'
         + (prog.unlocked
             ? "You've got free shipping"
-            : "You're " + escapeHtml(money(prog.away, sub && sub.currencyCode)) + ' away from free shipping')
+            /* The bar always shows (founder, 2026-12-24). Far off, it names
+               the goal; "You're $86.01 away" over a $34 bag reads as a
+               reason to leave. Past halfway it counts down. */
+            : prog.away > threshold / 2
+              ? 'Free US shipping at $' + threshold
+              : "You're " + escapeHtml(money(prog.away, sub && sub.currencyCode)) + ' away from free shipping')
         + '</p>'
         + '<div class="cart-ship-track" role="progressbar" aria-valuemin="0" aria-valuemax="100"'
         + ' aria-valuenow="' + Math.round(pct) + '"'
