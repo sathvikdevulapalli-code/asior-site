@@ -2078,7 +2078,7 @@
     const video = ((window.ASIOR_LAUNCH || {}).PRODUCT_VIDEOS || {})[product.handle];
     const videoHTML = video ? `
           <figure class="pd-shot pd-shot--video">
-            <video id="pdVideo" src="${A.escapeAttr(video)}" muted loop playsinline preload="none" poster="${A.escapeAttr(product.images[0] ? product.images[0].url : '')}" aria-label="${A.escapeAttr(product.name)} worn, short video with no sound"></video>
+            <video id="pdVideo" src="${A.escapeAttr(video)}" muted loop playsinline preload="none" poster="${A.escapeAttr(product.images[0] ? (product.images[0].w800 || product.images[0].url) : '')}" aria-label="${A.escapeAttr(product.name)} worn, short video with no sound"></video>
             <button type="button" class="pd-video-toggle" id="pdVideoToggle">Play video</button>
           </figure>` : '';
     const galleryHTML = product.images.length
