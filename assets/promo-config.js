@@ -215,13 +215,12 @@ window.ASIOR_SHIPPING = {
   VERIFIED: { by: 'read from Shopify delivery profile', on: '2026-11-09' },
 
   /* ---------------------------------------------------------------
-     RETURNS. Published on the storefront on 2026-10-11. Fit, order,
-     damage, and other issues are reviewed by email case by case.
-     Replacements are usually the first solution; refunds can be
-     discussed and arranged by email. Shopify Admin policy sync is
-     still pending. */
+     RETURNS. Shopify Admin's refund policy, read back 2026-12-24:
+     returns and exchanges within 14 days of delivery, exchanges free
+     with shipping covered both ways, buyer pays return shipping on a
+     refund. This replaced the case-by-case wording from 2026-10-11. */
   RETURNS_POLICY_PUBLISHED: true,
-  RETURNS_WINDOW_DAYS: null,
+  RETURNS_WINDOW_DAYS: 14,
 };
 
 /* ===================================================================

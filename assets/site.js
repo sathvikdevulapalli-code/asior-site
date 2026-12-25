@@ -3007,12 +3007,12 @@
      it is the rate card. Every number here comes from
      assets/promo-config.js and nothing is written twice. */
   /* The short product-page returns sentence comes from the published
-     storefront policy. The full case-by-case guidance lives on
-     /refund-policy.html; no return window is promised. */
+     policy: Shopify Admin's, updated 2026-12-20, mirrored in full on
+     /refund-policy.html. */
   function returnsLine() {
     var s = shippingConfig();
     if (!s.RETURNS_POLICY_PUBLISHED) return '';
-    return 'Fit and order issues are handled by email, with replacements usually first.';
+    return 'Free exchanges for ' + (s.RETURNS_WINDOW_DAYS || 14) + ' days, shipping included both ways.';
   }
 
   function shippingDetailHTML() {
