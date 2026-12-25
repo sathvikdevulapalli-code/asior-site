@@ -49,11 +49,12 @@ const SHOPIFY_DOMAIN = 'b0vvek-yz.myshopify.com';
 const SHOPIFY_TOKEN = '90d08a1b479f1a4245738f227c5c6749';
 const API = `https://${SHOPIFY_DOMAIN}/api/2024-10/graphql.json`;
 
-// '/' and '/fall-collection.html' are deliberately absent: both now
-// 301 to /shop.html (see vercel.json's redirects — the Early Access
-// gate and the standalone Fall page are retired now that the drop is
-// live and ad traffic lands on /shop.html directly). A sitemap should
-// list the canonical destination, not a redirect.
+// '/' is the real homepage (index.html's own five-section design since
+// the 2026-12-22 quiet redesign) and is listed below. The old standalone
+// Fall page is gone: /fall-collection.html permanently 301s to /shop.html
+// (see vercel.json's redirects) and the file itself was deleted, so
+// nothing needs syncing into it and it has no sitemap entry of its own.
+// A sitemap should list the canonical destination, not a redirect.
 const STATIC_PAGES = [
   '/', '/shop.html', '/community.html', '/contact.html',
   '/manufacturing.html', '/privacy-policy.html', '/terms-of-service.html',
@@ -1893,15 +1894,18 @@ const HEAD_SHARED = HEAD_SHARED_RAW.replace('  <!--SALEHEAD-->\n', SALE_END_MS
 console.log(`  gate: opens by itself at ${GATE_OPEN_MS ? new Date(GATE_OPEN_MS).toISOString() : 'never (no date)'}`);
 console.log(`  gate: GATE.ON is ${GATE_ON}; head bootstrap stamped to match`);
 
-/* Every page gets the shared head, including the two that carry no
-   shared header/footer: lanyard.html is a standalone product page, and
-   index.html is a 301 stub that a visitor can still briefly land on.
+/* Every page gets the shared head, including lanyard.html, which is a
+   standalone product page with no shared header/footer of its own.
    Onsite tracking has to be sitewide or the profile stitching has
-   holes in it. */
+   holes in it. index.html is the real homepage (not a redirect stub —
+   that was true only before the 2026-12-22 quiet redesign rebuilt it
+   into its own five-section page), so it gets the same treatment as
+   every other indexable page. fall-collection.html was that redirect
+   stub's companion; it's deleted now, so it's off this list too. */
 const HEAD_PAGES = [
   'shop.html', 'product.html', 'cart.html', 'community.html', 'contact.html',
   'manufacturing.html', 'account.html', 'privacy-policy.html',
-  'terms-of-service.html', 'fall-collection.html', 'lanyard.html',
+  'terms-of-service.html', 'lanyard.html',
   'shipping-policy.html', 'refund-policy.html', 'help.html',
   'text.html', 'index.html', 'archive.html', 'about.html', '404.html',
   'links.html',
@@ -1931,7 +1935,6 @@ const SHARED_MARKUP_PAGES = [
   ['shipping-policy.html', HEADER_MINIMAL],
   ['refund-policy.html', HEADER_MINIMAL],
   ['help.html', HEADER_FULL],
-  ['fall-collection.html', HEADER_FULL],
   ['text.html', HEADER_FULL],
   ['waitlist.html', HEADER_FULL],
   ['drop.html', HEADER_FULL],
