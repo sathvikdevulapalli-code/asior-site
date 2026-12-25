@@ -123,6 +123,30 @@
     background: var(--surface);
   }
 
+  /* Shop the look. A dot on each piece that can be told for certain from
+     the photograph; its name and Shopify's own price open beside it. A
+     piece that is not ours, or not clear, gets no dot. */
+  .look-photo { position: relative; }
+  .tag { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; color: #0B0B0C; text-decoration: none; }
+  .tag::before { content: ''; width: 12px; height: 12px; border-radius: 50%; background: #E8E8EA; box-shadow: 0 0 0 5px rgba(11,11,12,.45); transition: transform 160ms var(--ease-out); }
+  .tag:hover::before, .tag.is-open::before { transform: scale(1.25); }
+  .tag-name { position: absolute; left: 36px; top: 50%; transform: translateY(-50%); padding: 9px 11px; background: #E8E8EA; font-size: 13px; line-height: 1.2; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity 160ms var(--ease-out); }
+  .tag--left .tag-name { left: auto; right: 36px; }
+  .tag:hover, .tag:focus-visible, .tag.is-open { z-index: 2; }
+  .tag:hover .tag-name, .tag:focus-visible .tag-name, .tag.is-open .tag-name { opacity: 1; visibility: visible; }
+  .tag-price:not(:empty) { margin-left: 8px; font-weight: 600; }
+  .tag:focus-visible { outline: 2px solid #E8E8EA; outline-offset: -4px; }
+  @media (prefers-reduced-motion: reduce) { .tag::before, .tag-name { transition: none; } }
+  /* On a phone the label sits under its dot, and the script nudges it
+     back inside the screen. It takes no space while closed, so it can
+     never make the page wider than the phone. */
+  @media (max-width: 640px) {
+    .tag-name, .tag--left .tag-name { display: none; left: 50%; right: auto; top: 46px; transform: translateX(calc(-50% + var(--nudge, 0px))); }
+    /* The upper dot of a pair opens upwards, off the one below it. */
+    .tag--up .tag-name, .tag--left.tag--up .tag-name { top: auto; bottom: 46px; }
+    .tag:hover .tag-name, .tag:focus-visible .tag-name, .tag.is-open .tag-name { display: block; }
+  }
+
   /* What is worn in the frame, linked to the product. Only on the
      photographs where the piece is unmistakable -- the rest carry no
      caption rather than a guess. */
@@ -157,7 +181,7 @@
 
        The drop-down offsets come off: a margin inside a two-column
        phone grid is just a ragged gap. */
-    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; padding: 0 12px; }
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 12px 8px; padding: 0 12px; }
     .look,
     .look:nth-child(6n + 5),
     .look:nth-child(6n + 6) { grid-column: span 1; margin-top: 0; }
@@ -362,139 +386,222 @@
        commented out until there is permissioned content to put in it. -->
   <section class="lookbook" id="look">
     <h1 class="rail-label">Lookbook</h1>
-    <p class="look-intro">Fall 2026, laid flat. The newest frames lead, then the campaign, then the collection as it was worn earlier in the season.</p>
+    <p class="look-intro">Fall 2026, laid flat and worn. Tap a dot to see the piece and shop it.</p>
     <div class="gallery">
       <!-- The concrete flat lays, added 2026-11-27 at the founder's request:
            the newest photographs of the pieces, first. -->
       <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="/images/flat/oli05412-800.webp 800w, /images/flat/oli05412-1200.webp 1200w, /images/flat/oli05412-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05412-1200.jpg" alt="Black JAG Sweats laid flat on concrete" width="2400" height="3600" loading="lazy" decoding="async"></picture>
-        <p class="look-worn">Black JAG Sweats</p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="/images/flat/oli05413-800.webp 800w, /images/flat/oli05413-1200.webp 1200w, /images/flat/oli05413-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05413-1200.jpg" alt="Black sweats with dark leopard side taping, laid flat" width="2400" height="3600" loading="lazy" decoding="async"></picture>
-        <p class="look-worn">Black JAG Sweats</p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="/images/flat/oli05419-800.webp 800w, /images/flat/oli05419-1200.webp 1200w, /images/flat/oli05419-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05419-1200.jpg" alt="ASR Sweats beside a plain black pair, laid flat" width="2400" height="3600" loading="lazy" decoding="async"></picture>
-        <p class="look-worn">ASR Sweats</p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="/images/flat/oli05424-800.webp 800w, /images/flat/oli05424-1200.webp 1200w, /images/flat/oli05424-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05424-1200.jpg" alt="JAG Shorts with two pairs of black sweats on concrete" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+        <div class="look-photo"><picture><source type="image/webp" srcset="/images/flat/oli05424-800.webp 800w, /images/flat/oli05424-1200.webp 1200w, /images/flat/oli05424-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05424-1200.jpg" alt="JAG Shorts with two pairs of black sweats on concrete" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/jag-shorts.html" data-tag="jag-shorts" style="left:28%;top:49%"><span class="tag-name">JAG Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
         <p class="look-worn"><a href="/products/jag-shorts.html">JAG Shorts</a></p>
       </figure>
       <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="/images/flat/oli05395-800.webp 800w, /images/flat/oli05395-1200.webp 1200w, /images/flat/oli05395-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05395-1200.jpg" alt="Scripture Polo over the Holes Tee, laid flat" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+        <div class="look-photo"><picture><source type="image/webp" srcset="/images/flat/oli05395-800.webp 800w, /images/flat/oli05395-1200.webp 1200w, /images/flat/oli05395-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05395-1200.jpg" alt="Scripture Polo over the Holes Tee, laid flat" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+          <a class="tag tag--left" href="/products/scripture-polo.html" data-tag="scripture-polo" style="left:57%;top:63%"><span class="tag-name">&quot;Scripture&quot; Polo<span class="tag-price tnum"></span></span></a>
+          <a class="tag tag--up" href="/products/holes-tee.html" data-tag="holes-tee" style="left:27%;top:46%"><span class="tag-name">Holes Tee<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/scripture-polo.html">&quot;Scripture&quot; Polo</a> / <a href="/products/holes-tee.html">Holes Tee</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="/images/flat/oli05388-800.webp 800w, /images/flat/oli05388-1200.webp 1200w, /images/flat/oli05388-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05388-1200.jpg" alt="Holes Tee laid flat on concrete" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/holes-tee.html" data-tag="holes-tee" style="left:52%;top:48%"><span class="tag-name">Holes Tee<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/holes-tee.html">Holes Tee</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="/images/flat/oli05428-800.webp 800w, /images/flat/oli05428-1200.webp 1200w, /images/flat/oli05428-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05428-1200.jpg" alt="JAG Shorts laid flat on concrete" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/jag-shorts.html" data-tag="jag-shorts" style="left:45%;top:50%"><span class="tag-name">JAG Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/jag-shorts.html">JAG Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="/images/flat/oli05410-800.webp 800w, /images/flat/oli05410-1200.webp 1200w, /images/flat/oli05410-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05410-1200.jpg" alt="JAG Shorts over a wooden chair" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/jag-shorts.html" data-tag="jag-shorts" style="left:40%;top:49%"><span class="tag-name">JAG Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/jag-shorts.html">JAG Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="/images/flat/oli05406-800.webp 800w, /images/flat/oli05406-1200.webp 1200w, /images/flat/oli05406-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05406-1200.jpg" alt="ASR Shorts laid flat on concrete" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/asr-shorts.html" data-tag="asr-shorts" style="left:42%;top:48%"><span class="tag-name">ASR Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/asr-shorts.html">ASR Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="/images/flat/oli05426-800.webp 800w, /images/flat/oli05426-1200.webp 1200w, /images/flat/oli05426-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05426-1200.jpg" alt="ASR Shorts laid flat, the leopard ASR print down one leg" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/asr-shorts.html" data-tag="asr-shorts" style="left:42%;top:48%"><span class="tag-name">ASR Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/asr-shorts.html">ASR Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="/images/flat/oli05382-800.webp 800w, /images/flat/oli05382-1200.webp 1200w, /images/flat/oli05382-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05382-1200.jpg" alt="JAG Shorts over ASR Shorts on concrete" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/jag-shorts.html" data-tag="jag-shorts" style="left:38%;top:52%"><span class="tag-name">JAG Shorts<span class="tag-price tnum"></span></span></a>
+          <a class="tag tag--up tag--left" href="/products/asr-shorts.html" data-tag="asr-shorts" style="left:80%;top:42%"><span class="tag-name">ASR Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/jag-shorts.html">JAG Shorts</a> / <a href="/products/asr-shorts.html">ASR Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/look-01.61a55c24.webp"><img src="images/look-01.2bded302.jpg" alt="Model in the Holes Tee against a wall of utility meters" width="800" height="1200" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/holes-tee.html" data-tag="holes-tee" style="left:52%;top:57%"><span class="tag-name">Holes Tee<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/holes-tee.html">Holes Tee</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/look-02.4e3466f6.webp"><img src="images/look-02.8afad93c.jpg" alt="Model wearing the "Scripture" Polo seated on outdoor steps" width="800" height="1200" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/scripture-polo.html" data-tag="scripture-polo" style="left:48%;top:47%"><span class="tag-name">&quot;Scripture&quot; Polo<span class="tag-price tnum"></span></span></a>
+        </div>
         <p class="look-worn"><a href="/products/scripture-polo.html">&quot;Scripture&quot; Polo</a></p>
       </figure>
       <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="/images/flat/oli05388-800.webp 800w, /images/flat/oli05388-1200.webp 1200w, /images/flat/oli05388-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05388-1200.jpg" alt="Holes Tee laid flat on concrete" width="2400" height="3600" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/holes-tee.html">Holes Tee</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="/images/flat/oli05428-800.webp 800w, /images/flat/oli05428-1200.webp 1200w, /images/flat/oli05428-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05428-1200.jpg" alt="JAG Shorts laid flat on concrete" width="2400" height="3600" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/jag-shorts.html">JAG Shorts</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="/images/flat/oli05410-800.webp 800w, /images/flat/oli05410-1200.webp 1200w, /images/flat/oli05410-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05410-1200.jpg" alt="JAG Shorts over a wooden chair" width="2400" height="3600" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/jag-shorts.html">JAG Shorts</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="/images/flat/oli05406-800.webp 800w, /images/flat/oli05406-1200.webp 1200w, /images/flat/oli05406-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05406-1200.jpg" alt="ASR Shorts laid flat on concrete" width="2400" height="3600" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/asr-shorts.html">ASR Shorts</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="/images/flat/oli05426-800.webp 800w, /images/flat/oli05426-1200.webp 1200w, /images/flat/oli05426-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05426-1200.jpg" alt="ASR Shorts laid flat, the leopard ASR print down one leg" width="2400" height="3600" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/asr-shorts.html">ASR Shorts</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="/images/flat/oli05382-800.webp 800w, /images/flat/oli05382-1200.webp 1200w, /images/flat/oli05382-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05382-1200.jpg" alt="JAG Shorts over ASR Shorts on concrete" width="2400" height="3600" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/jag-shorts.html">JAG Shorts</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="/images/flat/oli05411-800.webp 800w, /images/flat/oli05411-1200.webp 1200w, /images/flat/oli05411-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05411-1200.jpg" alt="Grey JAG Sweats laid flat on concrete" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+        <div class="look-photo"><picture><source type="image/webp" srcset="/images/flat/oli05411-800.webp 800w, /images/flat/oli05411-1200.webp 1200w, /images/flat/oli05411-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05411-1200.jpg" alt="Grey JAG Sweats laid flat on concrete" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/jaguar-sweats.html" data-tag="jaguar-sweats" style="left:36%;top:40%"><span class="tag-name">&quot;JAG&quot; Sweats<span class="tag-price tnum"></span></span></a>
+        </div>
         <p class="look-worn"><a href="/products/jaguar-sweats.html">&quot;JAG&quot; Sweats</a></p>
       </figure>
       <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="/images/flat/oli05418-800.webp 800w, /images/flat/oli05418-1200.webp 1200w, /images/flat/oli05418-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05418-1200.jpg" alt="Black sweats with the dark Asior script, laid flat" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/oli04281-800.a02e2372.webp 800w, images/oli04281.3502bb7d.webp 1600w, images/oli04281-full.fddda0a0.webp 1717w" sizes="(max-width: 700px) 100vw, 50vw"><source srcset="images/oli04281-800.87e09be7.jpg 800w, images/oli04281.52d0f980.jpg 1600w" sizes="(max-width: 700px) 100vw, 50vw"><img src="images/oli04281.52d0f980.jpg" alt="Two models in Asior polos and sweat shorts walking a downtown passage" width="1600" height="2400" fetchpriority="high" decoding="async"></picture>
+          <a class="tag tag--up tag--left" href="/products/scripture-polo.html" data-tag="scripture-polo" style="left:62%;top:36%"><span class="tag-name">&quot;Scripture&quot; Polo<span class="tag-price tnum"></span></span></a>
+          <a class="tag tag--left" href="/products/jag-shorts.html" data-tag="jag-shorts" style="left:66%;top:61%"><span class="tag-name">JAG Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/scripture-polo.html">&quot;Scripture&quot; Polo</a> / <a href="/products/jag-shorts.html">JAG Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/look-03.a7a18848.webp"><img src="images/look-03.ec7876c8.jpg" alt="Two models on a leather couch wearing black tees and light shorts" width="800" height="1200" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/jag-shorts.html" data-tag="jag-shorts" style="left:31%;top:78%"><span class="tag-name">JAG Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/jag-shorts.html">JAG Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/look-04.ed65594d.webp"><img src="images/look-04.b576b430.jpg" alt="Two models outside a brick building, one in the Holes Tee" width="800" height="1200" loading="lazy" decoding="async"></picture>
+          <a class="tag tag--left" href="/products/holes-tee.html" data-tag="holes-tee" style="left:74%;top:36%"><span class="tag-name">Holes Tee<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/holes-tee.html">Holes Tee</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/look-05.e9c2d679.webp"><img src="images/look-05.31f1aa89.jpg" alt="Back of a black Asior tee showing the script logo" width="800" height="1200" loading="lazy" decoding="async"></picture>
+        </div>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/look-06.878950e8.webp"><img src="images/look-06.149234c6.jpg" alt="Light Asior shorts worn with white socks and sneakers on a kerb" width="800" height="1200" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/jag-shorts.html" data-tag="jag-shorts" style="left:48%;top:45%"><span class="tag-name">JAG Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/jag-shorts.html">JAG Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/oli04013-800.3f13f62e.webp 800w, images/oli04013.c9df692a.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw"><source srcset="images/oli04013-800.f70c504e.jpg 800w, images/oli04013.f5f56755.jpg 1600w" sizes="(max-width: 700px) 100vw, 50vw"><img src="images/oli04013.f5f56755.jpg" alt="Model in the Holes Tee under a tree, the leopard backing showing through" width="1600" height="2400" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/holes-tee.html" data-tag="holes-tee" style="left:47%;top:58%"><span class="tag-name">Holes Tee<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/holes-tee.html">Holes Tee</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/oli04001-800.2a4e6e21.webp 800w, images/oli04001.977c4599.webp 1600w, images/oli04001-full.245a7dde.webp 1717w" sizes="(max-width: 700px) 100vw, 50vw"><source srcset="images/oli04001-800.6802b5a2.jpg 800w, images/oli04001.36a2d299.jpg 1600w" sizes="(max-width: 700px) 100vw, 50vw"><img src="images/oli04001.36a2d299.jpg" alt="Two models in black tees and sweat shorts on concrete steps" width="1600" height="2400" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/asr-shorts.html" data-tag="asr-shorts" style="left:38%;top:59%"><span class="tag-name">ASR Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/asr-shorts.html">ASR Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/look-07.eb769953.webp"><img src="images/look-07.be8bf16c.jpg" alt="Close view of the Holes Tee showing the distressed openings" width="800" height="1200" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/holes-tee.html" data-tag="holes-tee" style="left:36%;top:62%"><span class="tag-name">Holes Tee<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/holes-tee.html">Holes Tee</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/look-08.97e9d634.webp"><img src="images/look-08.9c1dcce7.jpg" alt="Model wearing the "Scripture" Polo on a walkway above the street" width="800" height="1200" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/scripture-polo.html" data-tag="scripture-polo" style="left:46%;top:62%"><span class="tag-name">&quot;Scripture&quot; Polo<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/scripture-polo.html">&quot;Scripture&quot; Polo</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/look-09.8f45748e.webp"><img src="images/look-09.b79d79dc.jpg" alt="Two models under a scaffold, one in light Asior shorts" width="800" height="1200" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/jag-shorts.html" data-tag="jag-shorts" style="left:36%;top:60%"><span class="tag-name">JAG Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/jag-shorts.html">JAG Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/look-10.5fa79f73.webp"><img src="images/look-10.d13f48b9.jpg" alt="Model wearing the "Scripture" Polo against a pale building" width="800" height="1200" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/scripture-polo.html" data-tag="scripture-polo" style="left:52%;top:62%"><span class="tag-name">&quot;Scripture&quot; Polo<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/scripture-polo.html">&quot;Scripture&quot; Polo</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/oli03931-800.b24d6364.webp 800w, images/oli03931.cd79d37b.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw"><source srcset="images/oli03931-800.1ca61bc3.jpg 800w, images/oli03931.38b36c37.jpg 1600w" sizes="(max-width: 700px) 100vw, 50vw"><img src="images/oli03931.38b36c37.jpg" alt="Two models in Asior sweat shorts on concrete steps" width="1600" height="2400" loading="lazy" decoding="async"></picture>
+          <a class="tag tag--left" href="/products/jag-shorts.html" data-tag="jag-shorts" style="left:60%;top:49%"><span class="tag-name">JAG Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/jag-shorts.html">JAG Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/oli04236-800.1e7342e0.webp 800w, images/oli04236.9f963ed0.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw"><source srcset="images/oli04236-800.13e557be.jpg 800w, images/oli04236.319fc940.jpg 1600w" sizes="(max-width: 700px) 100vw, 50vw"><img src="images/oli04236.319fc940.jpg" alt="Two models in Asior polos and sweat shorts against a stone wall" width="1600" height="2400" loading="lazy" decoding="async"></picture>
+          <a class="tag tag--up tag--left" href="/products/scripture-polo.html" data-tag="scripture-polo" style="left:60%;top:33%"><span class="tag-name">&quot;Scripture&quot; Polo<span class="tag-price tnum"></span></span></a>
+          <a class="tag tag--left" href="/products/jag-shorts.html" data-tag="jag-shorts" style="left:60%;top:52%"><span class="tag-name">JAG Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/scripture-polo.html">&quot;Scripture&quot; Polo</a> / <a href="/products/jag-shorts.html">JAG Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/look-11.f5930e32.webp"><img src="images/look-11.1eebe67e.jpg" alt="Two models in black tees and light shorts beside a parked car" width="800" height="1200" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/jag-shorts.html" data-tag="jag-shorts" style="left:28%;top:82%"><span class="tag-name">JAG Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/jag-shorts.html">JAG Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/look-12.2c733b81.webp"><img src="images/look-12.94d5dc1c.jpg" alt="Model leaning on a pole outside a storefront in a black tee and shorts" width="800" height="1200" loading="lazy" decoding="async"></picture>
+          <a class="tag tag--up tag--left" href="/products/holes-tee.html" data-tag="holes-tee" style="left:63%;top:41%"><span class="tag-name">Holes Tee<span class="tag-price tnum"></span></span></a>
+          <a class="tag tag--left" href="/products/asr-shorts.html" data-tag="asr-shorts" style="left:62%;top:67%"><span class="tag-name">ASR Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/holes-tee.html">Holes Tee</a> / <a href="/products/asr-shorts.html">ASR Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/look-13.8afe9bdc.webp"><img src="images/look-13.e93479e8.jpg" alt="Two models on a street corner, one in the "Scripture" Polo and one in the Holes Tee" width="800" height="1200" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/scripture-polo.html" data-tag="scripture-polo" style="left:28%;top:63%"><span class="tag-name">&quot;Scripture&quot; Polo<span class="tag-price tnum"></span></span></a>
+          <a class="tag tag--up tag--left" href="/products/holes-tee.html" data-tag="holes-tee" style="left:78%;top:60%"><span class="tag-name">Holes Tee<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/scripture-polo.html">&quot;Scripture&quot; Polo</a> / <a href="/products/holes-tee.html">Holes Tee</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/look-14.a323654e.webp"><img src="images/look-14.adfca430.jpg" alt="Two models crossing a street in black tees and light shorts" width="800" height="1200" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/jag-shorts.html" data-tag="jag-shorts" style="left:46%;top:69%"><span class="tag-name">JAG Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/jag-shorts.html">JAG Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/oli04155-800.cb777e75.webp 800w, images/oli04155.2d9efc58.webp 1600w, images/oli04155-full.35628a1a.webp 1717w" sizes="(max-width: 700px) 100vw, 50vw"><source srcset="images/oli04155-800.dba3bf0c.jpg 800w, images/oli04155.efedf027.jpg 1600w" sizes="(max-width: 700px) 100vw, 50vw"><img src="images/oli04155.efedf027.jpg" alt="A pair in Asior polos and sweat shorts against a concrete wall" width="1600" height="2400" loading="lazy" decoding="async"></picture>
+          <a class="tag tag--up tag--left" href="/products/scripture-polo.html" data-tag="scripture-polo" style="left:57%;top:44%"><span class="tag-name">&quot;Scripture&quot; Polo<span class="tag-price tnum"></span></span></a>
+          <a class="tag" href="/products/jag-shorts.html" data-tag="jag-shorts" style="left:38%;top:61%"><span class="tag-name">JAG Shorts<span class="tag-price tnum"></span></span></a>
+          <a class="tag tag--left" href="/products/asr-shorts.html" data-tag="asr-shorts" style="left:60%;top:60%"><span class="tag-name">ASR Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/scripture-polo.html">&quot;Scripture&quot; Polo</a> / <a href="/products/jag-shorts.html">JAG Shorts</a> / <a href="/products/asr-shorts.html">ASR Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/oli04252-800.ba3a89d7.webp 800w, images/oli04252.67b430f6.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw"><source srcset="images/oli04252-800.8708365b.jpg 800w, images/oli04252.233cf4ae.jpg 1600w" sizes="(max-width: 700px) 100vw, 50vw"><img src="images/oli04252.233cf4ae.jpg" alt="Two models in Asior polos and sweat shorts, downtown" width="1600" height="2400" loading="lazy" decoding="async"></picture>
+          <a class="tag tag--up tag--left" href="/products/scripture-polo.html" data-tag="scripture-polo" style="left:61%;top:33%"><span class="tag-name">&quot;Scripture&quot; Polo<span class="tag-price tnum"></span></span></a>
+          <a class="tag tag--left" href="/products/jag-shorts.html" data-tag="jag-shorts" style="left:62%;top:52%"><span class="tag-name">JAG Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/scripture-polo.html">&quot;Scripture&quot; Polo</a> / <a href="/products/jag-shorts.html">JAG Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="images/look-15.708da0a7.webp"><img src="images/look-15.03a8a02c.jpg" alt="Two models from behind in black tees and light shorts" width="800" height="1200" loading="lazy" decoding="async"></picture>
+          <a class="tag" href="/products/jag-shorts.html" data-tag="jag-shorts" style="left:27%;top:83%"><span class="tag-name">JAG Shorts<span class="tag-price tnum"></span></span></a>
+        </div>
+        <p class="look-worn"><a href="/products/jag-shorts.html">JAG Shorts</a></p>
+      </figure>
+      <figure class="look" data-reveal>
+        <div class="look-photo"><picture><source type="image/webp" srcset="/images/flat/oli05412-800.webp 800w, /images/flat/oli05412-1200.webp 1200w, /images/flat/oli05412-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05412-1200.jpg" alt="Black JAG Sweats laid flat on concrete" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+        </div>
         <p class="look-worn">Black JAG Sweats</p>
       </figure>
       <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/oli04281-800.a02e2372.webp 800w, images/oli04281.3502bb7d.webp 1600w, images/oli04281-full.fddda0a0.webp 1717w" sizes="(max-width: 700px) 100vw, 50vw"><source srcset="images/oli04281-800.87e09be7.jpg 800w, images/oli04281.52d0f980.jpg 1600w" sizes="(max-width: 700px) 100vw, 50vw"><img src="images/oli04281.52d0f980.jpg" alt="Two models in Asior polos and sweat shorts walking a downtown passage" width="1600" height="2400" fetchpriority="high" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/scripture-polo.html">"Scripture" Polo</a></p>
+        <div class="look-photo"><picture><source type="image/webp" srcset="/images/flat/oli05413-800.webp 800w, /images/flat/oli05413-1200.webp 1200w, /images/flat/oli05413-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05413-1200.jpg" alt="Black sweats with dark leopard side taping, laid flat" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+        </div>
+        <p class="look-worn">Black JAG Sweats</p>
       </figure>
       <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/look-01.61a55c24.webp"><img src="images/look-01.2bded302.jpg" alt="Model in the Holes Tee against a wall of utility meters" width="800" height="1200" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/holes-tee.html">Holes Tee</a></p>
+        <div class="look-photo"><picture><source type="image/webp" srcset="/images/flat/oli05419-800.webp 800w, /images/flat/oli05419-1200.webp 1200w, /images/flat/oli05419-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05419-1200.jpg" alt="ASR Sweats beside a plain black pair, laid flat" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+        </div>
+        <p class="look-worn">ASR Sweats</p>
       </figure>
       <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/look-02.4e3466f6.webp"><img src="images/look-02.8afad93c.jpg" alt="Model wearing the "Scripture" Polo seated on outdoor steps" width="800" height="1200" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/scripture-polo.html">"Scripture" Polo</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/look-03.a7a18848.webp"><img src="images/look-03.ec7876c8.jpg" alt="Two models on a leather couch wearing black tees and light shorts" width="800" height="1200" loading="lazy" decoding="async"></picture>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/oli04013-800.3f13f62e.webp 800w, images/oli04013.c9df692a.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw"><source srcset="images/oli04013-800.f70c504e.jpg 800w, images/oli04013.f5f56755.jpg 1600w" sizes="(max-width: 700px) 100vw, 50vw"><img src="images/oli04013.f5f56755.jpg" alt="Model in the Holes Tee under a tree, the leopard backing showing through" width="1600" height="2400" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/holes-tee.html">Holes Tee</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/oli04001-800.2a4e6e21.webp 800w, images/oli04001.977c4599.webp 1600w, images/oli04001-full.245a7dde.webp 1717w" sizes="(max-width: 700px) 100vw, 50vw"><source srcset="images/oli04001-800.6802b5a2.jpg 800w, images/oli04001.36a2d299.jpg 1600w" sizes="(max-width: 700px) 100vw, 50vw"><img src="images/oli04001.36a2d299.jpg" alt="Two models in black tees and sweat shorts on concrete steps" width="1600" height="2400" loading="lazy" decoding="async"></picture>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/look-04.ed65594d.webp"><img src="images/look-04.b576b430.jpg" alt="Two models outside a brick building, one in the Holes Tee" width="800" height="1200" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/holes-tee.html">Holes Tee</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/look-05.e9c2d679.webp"><img src="images/look-05.31f1aa89.jpg" alt="Back of a black Asior tee showing the script logo" width="800" height="1200" loading="lazy" decoding="async"></picture>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/look-06.878950e8.webp"><img src="images/look-06.149234c6.jpg" alt="Light Asior shorts worn with white socks and sneakers on a kerb" width="800" height="1200" loading="lazy" decoding="async"></picture>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/look-07.eb769953.webp"><img src="images/look-07.be8bf16c.jpg" alt="Close view of the Holes Tee showing the distressed openings" width="800" height="1200" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/holes-tee.html">Holes Tee</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/oli03931-800.b24d6364.webp 800w, images/oli03931.cd79d37b.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw"><source srcset="images/oli03931-800.1ca61bc3.jpg 800w, images/oli03931.38b36c37.jpg 1600w" sizes="(max-width: 700px) 100vw, 50vw"><img src="images/oli03931.38b36c37.jpg" alt="Two models in Asior sweat shorts on concrete steps" width="1600" height="2400" loading="lazy" decoding="async"></picture>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/oli04236-800.1e7342e0.webp 800w, images/oli04236.9f963ed0.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw"><source srcset="images/oli04236-800.13e557be.jpg 800w, images/oli04236.319fc940.jpg 1600w" sizes="(max-width: 700px) 100vw, 50vw"><img src="images/oli04236.319fc940.jpg" alt="Two models in Asior polos and sweat shorts against a stone wall" width="1600" height="2400" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/scripture-polo.html">"Scripture" Polo</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/look-08.97e9d634.webp"><img src="images/look-08.9c1dcce7.jpg" alt="Model wearing the "Scripture" Polo on a walkway above the street" width="800" height="1200" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/scripture-polo.html">"Scripture" Polo</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/look-09.8f45748e.webp"><img src="images/look-09.b79d79dc.jpg" alt="Two models under a scaffold, one in light Asior shorts" width="800" height="1200" loading="lazy" decoding="async"></picture>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/look-10.5fa79f73.webp"><img src="images/look-10.d13f48b9.jpg" alt="Model wearing the "Scripture" Polo against a pale building" width="800" height="1200" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/scripture-polo.html">"Scripture" Polo</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/look-11.f5930e32.webp"><img src="images/look-11.1eebe67e.jpg" alt="Two models in black tees and light shorts beside a parked car" width="800" height="1200" loading="lazy" decoding="async"></picture>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/oli04155-800.cb777e75.webp 800w, images/oli04155.2d9efc58.webp 1600w, images/oli04155-full.35628a1a.webp 1717w" sizes="(max-width: 700px) 100vw, 50vw"><source srcset="images/oli04155-800.dba3bf0c.jpg 800w, images/oli04155.efedf027.jpg 1600w" sizes="(max-width: 700px) 100vw, 50vw"><img src="images/oli04155.efedf027.jpg" alt="A pair in Asior polos and sweat shorts against a concrete wall" width="1600" height="2400" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/scripture-polo.html">"Scripture" Polo</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/oli04252-800.ba3a89d7.webp 800w, images/oli04252.67b430f6.webp 1600w" sizes="(max-width: 700px) 100vw, 50vw"><source srcset="images/oli04252-800.8708365b.jpg 800w, images/oli04252.233cf4ae.jpg 1600w" sizes="(max-width: 700px) 100vw, 50vw"><img src="images/oli04252.233cf4ae.jpg" alt="Two models in Asior polos and sweat shorts, downtown" width="1600" height="2400" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/scripture-polo.html">"Scripture" Polo</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/look-12.2c733b81.webp"><img src="images/look-12.94d5dc1c.jpg" alt="Model leaning on a pole outside a storefront in a black tee and shorts" width="800" height="1200" loading="lazy" decoding="async"></picture>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/look-13.8afe9bdc.webp"><img src="images/look-13.e93479e8.jpg" alt="Two models on a street corner, one in the "Scripture" Polo and one in the Holes Tee" width="800" height="1200" loading="lazy" decoding="async"></picture>
-        <p class="look-worn"><a href="/products/scripture-polo.html">"Scripture" Polo</a> / <a href="/products/holes-tee.html">Holes Tee</a></p>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/look-14.a323654e.webp"><img src="images/look-14.adfca430.jpg" alt="Two models crossing a street in black tees and light shorts" width="800" height="1200" loading="lazy" decoding="async"></picture>
-      </figure>
-      <figure class="look" data-reveal>
-        <picture><source type="image/webp" srcset="images/look-15.708da0a7.webp"><img src="images/look-15.03a8a02c.jpg" alt="Two models from behind in black tees and light shorts" width="800" height="1200" loading="lazy" decoding="async"></picture>
+        <div class="look-photo"><picture><source type="image/webp" srcset="/images/flat/oli05418-800.webp 800w, /images/flat/oli05418-1200.webp 1200w, /images/flat/oli05418-2000.webp 2000w" sizes="(max-width: 700px) 100vw, 50vw"><img src="/images/flat/oli05418-1200.jpg" alt="Black sweats with the dark Asior script, laid flat" width="2400" height="3600" loading="lazy" decoding="async"></picture>
+        </div>
+        <p class="look-worn">Black JAG Sweats</p>
       </figure>
     </div>
   </section>
@@ -636,6 +743,43 @@
   // otherwise need launch-config.js, so it is
   // loaded here rather than assumed already present.
 
+  /* Shop the look. Without this every dot is still a link to its piece. */
+  (function () {
+    var A = window.Asior, tags = document.querySelectorAll('[data-tag]');
+    if (!A || !tags.length) return;
+    A.shopifyFetch('{ products(first: 50) { edges { node { handle availableForSale priceRange { minVariantPrice { amount } } } } } }').then(function (d) {
+      var by = {};
+      d.products.edges.forEach(function (e) { by[e.node.handle] = e.node; });
+      tags.forEach(function (t) {
+        var p = by[t.dataset.tag];
+        /* Live prices only. A sold-out piece keeps its caption, not its dot. */
+        if (!p || !p.availableForSale) { t.remove(); return; }
+        t.querySelector('.tag-price').textContent = A.money(p.priceRange.minVariantPrice.amount);
+      });
+    }).catch(function () { /* the names still work */ });
+    function nudge(t) {
+      if (!window.matchMedia('(max-width: 640px)').matches) return;
+      var n = t.querySelector('.tag-name');
+      n.style.setProperty('--nudge', '0px');
+      var r = n.getBoundingClientRect(), w = document.documentElement.clientWidth;
+      var by = r.left < 8 ? 8 - r.left : r.right > w - 8 ? w - 8 - r.right : 0;
+      n.style.setProperty('--nudge', by + 'px');
+    }
+    tags.forEach(function (t) { t.addEventListener('focus', function () { nudge(t); }); });
+    /* A finger has no hover: the first tap opens the label, the next one goes. */
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-tag]');
+      if (window.matchMedia('(hover: none)').matches) {
+        document.querySelectorAll('.tag.is-open').forEach(function (o) { if (o !== t) o.classList.remove('is-open'); });
+        if (t && !t.classList.contains('is-open')) {
+          e.preventDefault(); t.classList.add('is-open'); nudge(t);
+          A.trackCart('Look Tag Opened', { handle: t.dataset.tag });
+          return;
+        }
+      }
+      if (t) A.trackCart('Look Tag Clicked', { handle: t.dataset.tag });
+    });
+  })();
 </script>
 
 </body>
