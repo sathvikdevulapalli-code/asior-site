@@ -165,13 +165,18 @@
       });
     }
 
-    try { if (window.sessionStorage.getItem('asior_ads_notice_dismissed') === '1') return; }
-    catch (err) { /* show the notice if session storage is blocked */ }
+    /* Answered once is answered. It used to live in sessionStorage, so
+       every new visit asked again, and Opt out stored nothing here at
+       all: the page reloaded and the notice came straight back. Someone
+       whose ads are already off (opt-out or GPC) has nothing to answer. */
+    if (!asiorAdsAllowed()) return;
+    try { if (window.localStorage.getItem('asior_ads_notice_dismissed') === '1') return; }
+    catch (err) { /* show the notice if storage is blocked */ }
     panel = document.createElement('section');
     panel.className = 'ad-consent';
     panel.setAttribute('aria-label', 'Cookie notice');
-    panel.innerHTML = '<p class="ad-consent-copy">We use cookies for ads and analytics. You can '
-      + '<a href="/privacy-policy.html">opt out</a> anytime.</p><div class="ad-consent-actions"></div>';
+    panel.innerHTML = '<p class="ad-consent-copy">We use cookies for ads and analytics.<span class="ad-consent-link"> You can '
+      + '<a href="/privacy-policy.html">opt out</a> anytime.</span></p><div class="ad-consent-actions"></div>';
     var actions = panel.querySelector('.ad-consent-actions');
     function button(label, action) {
       var b = document.createElement('button'); b.type = 'button'; b.textContent = label;
@@ -179,10 +184,14 @@
     }
     button('OK', function () {
       panel.hidden = true;
-      try { window.sessionStorage.setItem('asior_ads_notice_dismissed', '1'); } catch (err) {}
+      try { window.localStorage.setItem('asior_ads_notice_dismissed', '1'); } catch (err) {}
     });
     button('Opt out', optOut);
-    document.body.appendChild(panel);
+    /* First in the page, after the skip link. On a phone it is a plain
+       strip above the announcement bar that scrolls away with the page;
+       on a desktop site.css fixes it to the corner. */
+    var skip = document.querySelector('body > .skip-link');
+    document.body.insertBefore(panel, skip ? skip.nextSibling : document.body.firstChild);
   }
 
   // The initial PageView starts immediately unless GPC or an opt-out is present.

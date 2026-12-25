@@ -233,6 +233,13 @@
   }
 
   .pd-sizehint[hidden] { display: none; }
+  .pd-sizehint.is-asking { color: var(--ink); }
+
+  /* A buy button pressed with no size: the row answers. */
+  .pd-sizes.is-asking, .pd-sticky-sizes.is-asking { animation: pdAsk 320ms var(--ease-out); }
+  .is-asking .pd-size:not(.unavailable) { border-color: var(--ink); }
+  @keyframes pdAsk { 25% { transform: translateX(-5px); } 60% { transform: translateX(5px); } }
+  @media (prefers-reduced-motion: reduce) { .is-asking { animation: none !important; } }
 
   .pd-sizelabel {
     text-align: left;
@@ -2544,6 +2551,8 @@
          can never be left up after a size is chosen or missing while
          the button is disabled for want of one. */
       const hint = document.getElementById('pdSizeHint');
+      document.querySelectorAll('.pd-sizes.is-asking, .pd-sticky-sizes.is-asking, .pd-sizehint.is-asking')
+        .forEach(el => el.classList.remove('is-asking'));
       if (hint) {
         hint.hidden = !needsPick;
         hint.textContent = product.optionNames.length > 1
@@ -2556,22 +2565,19 @@
         else b.removeAttribute('aria-describedby');
       });
       if (needsPick) {
-        // Nothing chosen yet. The button keeps saying what it does and
-        // is simply disabled: it used to relabel itself "Select a Size",
+        // Nothing chosen yet. The button keeps saying what it does: it
+        // used to relabel itself "Select a Size",
         // which made the one control that buys the product read as a
         // dead grey box and was the single clearest complaint about
         // this page.
         btn.textContent = product.isPreorder ? 'Preorder' : 'Add to bag';
-        btn.disabled = true;
-        // Buy Now keeps its own label while disabled: two buttons both
-        // reading "Select a Size" says the same thing twice and hides
-        // what the second one is for.
-        if (buyBtn) buyBtn.disabled = true;
-        // Same reasoning as the main button above: it says what it
-        // does and is disabled until a size is chosen. It used to be
-        // relabelled "Select a Size" here, which left the two Add to
-        // Cart controls on the same page reading differently.
-        if (stickyBtn) { stickyBtn.textContent = product.isPreorder ? 'Preorder' : 'Add to bag'; stickyBtn.disabled = true; }
+        /* Live, not disabled (2026-12-24). Greyed out, a tap did nothing
+           and said nothing, and it was the first thing a phone showed
+           under the photograph. Now a tap with no size asks for one:
+           askForSize() below. Nothing is added until a size is chosen. */
+        btn.disabled = false;
+        if (buyBtn) buyBtn.disabled = false;
+        if (stickyBtn) { stickyBtn.textContent = btn.textContent; stickyBtn.disabled = false; }
         return;
       }
       const sold = !v || !v.available;
@@ -2791,10 +2797,41 @@
       });
     }
 
+    /* A buy button pressed before a size was picked. Points at the size
+       row it was pressed beside: the sticky bar has its own, so a tap
+       down there does not throw the page back to the top. Returns true
+       when something is still missing. */
+    function askForSize(fromSticky) {
+      const missing = hasOptions && product.optionNames.filter(n => !selection[n]);
+      if (!missing || !missing.length) return false;
+      const hint = document.getElementById('pdSizeHint');
+      if (hint) {
+        hint.hidden = false;
+        hint.textContent = 'Pick a ' + missing.map(n => n.toLowerCase()).join(' and a ') + ' first';
+        hint.classList.add('is-asking');
+        hint.setAttribute('role', 'alert');
+      }
+      const row = document.getElementById(fromSticky ? 'pdStickySizes' : 'pdSizes');
+      if (row) {
+        row.classList.remove('is-asking');
+        void row.offsetWidth;            // restart the nudge on a second tap
+        row.classList.add('is-asking');
+        const first = row.querySelector('.pd-size:not(.unavailable):not(.selected)');
+        if (first) first.focus({ preventScroll: true });
+        if (!fromSticky) {
+          const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          row.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+        }
+      }
+      A.trackCart('Size Prompted', { handle: product.handle, source: fromSticky ? 'sticky' : 'pdp' });
+      return true;
+    }
+
     // Add to Cart: writes to the saved cart, updates the header count,
     // opens the drawer, and leaves the shopper on the page so they can
     // carry on and add something else.
     document.getElementById('addBtn').addEventListener('click', async () => {
+      if (askForSize(false)) return;
       const v = currentVariant();
       if (!v || !v.available) return;
       const btn = document.getElementById('addBtn');
@@ -2818,6 +2855,7 @@
     });
 
     document.getElementById('buyNowBtn').addEventListener('click', async () => {
+      if (askForSize(false)) return;
       const v = currentVariant();
       if (!v || !v.available) return;
       const btn = document.getElementById('buyNowBtn');
@@ -2847,7 +2885,9 @@
     const addBtnSticky = document.getElementById('addBtnSticky');
     if (addBtnSticky) {
       addBtnSticky.addEventListener('click', () => {
-        if (!addBtnSticky.disabled) document.getElementById('addBtn').click();
+        // The bar only carries Size; a missing colour is up the page.
+        if (addBtnSticky.disabled || askForSize(product.optionNames.includes('Size') && !selection.Size)) return;
+        document.getElementById('addBtn').click();
       });
     }
 

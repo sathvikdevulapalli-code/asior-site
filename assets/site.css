@@ -2730,6 +2730,11 @@ html.search-open, html.search-open body { overflow: hidden; }
 
 .cart-suggest-msg:empty { display: none; }
 
+/* The bundle partner: sizes are already open, so adding it is one tap. */
+.cart-suggest--pair .cart-suggest-price { color: var(--ink); }
+.cart-suggest--pair .cart-suggest-save { color: var(--muted); }
+.cart-suggest--pair .cart-suggest-size { min-width: 44px; min-height: 44px; padding: 0 10px; }
+
 /* The + that opens the size row, the same gesture as the grid card's.
    Built from two rules so it can rotate into a close mark. */
 .cart-suggest-add {
@@ -3457,11 +3462,16 @@ body.drop-open {
 .ad-consent-actions { display:flex; }
 .ad-consent-actions button { min-height:44px; padding:0 12px; background:transparent; border:0; color:var(--ink); font:500 13px/1 var(--font); white-space:nowrap; cursor:pointer; }
 .ad-consent-actions button:hover { text-decoration:underline; text-underline-offset:4px; }
-/* On a phone it sits under the header: at the foot it covered the hero's
-   Shop button and Add to bag, the two buttons that matter. */
-@media (max-width:900px) { .ad-consent { left:10px; right:10px; top:112px; bottom:auto; max-width:none; justify-content:space-between; gap:8px; padding-left:14px; } .ad-consent-copy { font-size:12px; }
-  /* A page that opens on a title makes room for it. A page that opens on a photograph lets the notice sit over the photograph. */
-  body:has(> .ad-consent:not([hidden])) > main:not(:has(.hero, .pd-loading, .lp-loading, .wl, .coll-banner)) { padding-top:76px; } }
+/* On a phone it does not float at all. It is a strip at the very top of
+   the page, in the flow, and scrolls away with it: pinned under the
+   header it sat on the product photo, pinned at the foot it sat on the
+   Shop button and Add to bag (founder, 2026-12-24: it "floats around"). */
+@media (max-width:900px) {
+  .ad-consent { position:static; max-width:none; justify-content:space-between; gap:8px; padding:0 4px 0 16px; border-bottom:1px solid var(--line); }
+  .ad-consent-copy { font-size:12px; line-height:1.3; }
+  .ad-consent-link { display:none; }   /* the Opt out button beside it says the same */
+  .ad-consent-actions button { padding:0 10px; font-size:12px; }
+}
 .ad-consent-actions button:focus-visible,.ad-preferences:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
 .ad-preferences { display:block; margin:20px auto; padding:8px; background:transparent; border:0; color:var(--ink,#E8E8EA); font:inherit; text-decoration:underline; cursor:pointer; }
 
