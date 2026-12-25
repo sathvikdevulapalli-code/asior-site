@@ -35,20 +35,16 @@
 # Old shared links (/product.html?id=handle) keep working; the page sets
 # its own canonical to the /products/ URL so ranking consolidates there.
 
-# The Early Access gate (index.html) and the standalone Fall page
-# (fall-collection.html) are both retired now that the drop is live and
-# ad traffic lands on /shop.html directly — see vercel.json's own
-# `redirects`, which is what actually runs in production. Kept in sync
-# here in case this ever builds on Netlify too.
-[[redirects]]
-  from = "/"
-  to = "/shop.html"
-  status = 301
-  force = true
-
+# index.html is the real homepage (its own five-section design since the
+# 2026-12-22 quiet redesign) — "/" serves it directly, with no redirect.
+# "/index.html" canonicalizes to the clean "/" URL. The old standalone
+# Fall page (fall-collection.html) is gone; it permanently redirects to
+# /shop.html instead, for anyone with an old link. See vercel.json's own
+# `redirects`, which is what actually runs in production — these three
+# are kept in sync with it here in case this ever builds on Netlify too.
 [[redirects]]
   from = "/index.html"
-  to = "/shop.html"
+  to = "/"
   status = 301
   force = true
 
