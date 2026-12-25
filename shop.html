@@ -799,6 +799,19 @@
       </button>
     </div>
 
+    <!-- Stock is in broken sizes, so the quickest useful question is
+         "what's left in mine". wireSizeFilter() in assets/site.js. -->
+    <div class="size-filter" data-size-filter="shopGrid" role="group" aria-label="Show pieces in your size">
+      <span class="size-filter-label">Your size</span>
+      <button type="button" class="is-on" data-pick="" aria-pressed="true">All</button>
+      <button type="button" data-pick="XS" aria-pressed="false">XS</button>
+      <button type="button" data-pick="S" aria-pressed="false">S</button>
+      <button type="button" data-pick="M" aria-pressed="false">M</button>
+      <button type="button" data-pick="L" aria-pressed="false">L</button>
+      <button type="button" data-pick="XL" aria-pressed="false">XL</button>
+      <span class="size-filter-count" role="status" aria-live="polite"></span>
+    </div>
+
     <div class="shop-grid coll-grid" id="shopGrid">
       <!-- SHOPGRID:START -->
 <h2 class="shop-grid-heading">Fall collection</h2>

@@ -1891,6 +1891,78 @@
 
   /* The chart Asior already publishes on Instagram, as published: the
      waist is a range, so nothing here is converted or doubled. */
+  /* Turns the chart into an answer. Only ever compares the number typed
+     with the published rows above it; off the end of the chart it says
+     so instead of guessing at a size nobody has measured. */
+  function finderCol(c) {
+    const i = c.columns.findIndex(x => /^(chest|waist)/i.test(x));
+    return i < 0 ? null : { i, waist: /^waist/i.test(c.columns[i]) };
+  }
+
+  function sizeFinder(c) {
+    const col = finderCol(c);
+    if (!col) return '';
+    return `
+      <form class="pd-finder" id="pdFinder" novalidate>
+        <label for="pdFinderIn">${col.waist
+          ? 'Your waist, in inches'
+          : 'Lay a top you like flat and measure armpit to armpit, in inches'}</label>
+        <div class="pd-finder-row">
+          <input class="field" id="pdFinderIn" type="number" inputmode="decimal" min="1" max="80" step="0.25" aria-describedby="pdFinderOut">
+          <button type="submit" class="pd-finder-go">Find my size</button>
+        </div>
+        <p class="pd-finder-out" id="pdFinderOut" aria-live="polite"></p>
+      </form>`;
+  }
+
+  function findSize(c, n) {
+    const col = finderCol(c);
+    const rows = Object.keys(c.rows).map(size => {
+      const m = String(c.rows[size][col.i]).split('\u2013').map(Number);
+      return { size, lo: m[0], hi: m[m.length - 1] };
+    });
+    const first = rows[0], last = rows[rows.length - 1];
+    const slack = col.waist ? 1 : 0.75;
+    if (n > last.hi + slack) return { text: `That's bigger than the ${last.size} on this chart. Email us before you order and we'll help.` };
+    if (n < first.lo - slack) return { size: first.size, text: `${first.size} is the smallest on this chart, so it will fit looser than that.` };
+    // Nearest row; a tie goes to the bigger size.
+    const gap = r => n < r.lo ? r.lo - n : n > r.hi ? n - r.hi : 0;
+    const best = rows.reduce((a, r) => gap(r) <= gap(a) + 1e-9 ? r : a);
+    const range = best.lo === best.hi ? `${best.lo} in across` : `${best.lo} to ${best.hi} in`;
+    return { size: best.size, text: `Closest is ${best.size}, ${range}.` };
+  }
+
+  function wireSizeFinder(root, c, handle) {
+    const form = root.querySelector('#pdFinder');
+    if (!form || !c) return;
+    const input = form.querySelector('input'), out = form.querySelector('#pdFinderOut');
+    const rows = Array.from(root.querySelectorAll('.pd-measure-table--own tbody tr'));
+    const clear = () => { out.textContent = ''; rows.forEach(r => r.classList.remove('is-match')); };
+    input.addEventListener('input', clear);
+    form.addEventListener('submit', e => {
+      e.preventDefault(); clear();
+      const n = parseFloat(input.value);
+      if (!(n > 0)) { out.textContent = 'Type a number in inches first.'; input.focus(); return; }
+      const hit = findSize(c, n);
+      out.textContent = hit.text;
+      A.trackCart('Size Finder Used', { handle, inches: n, size: hit.size || 'outside chart' });
+      if (!hit.size) return;
+      rows.forEach(r => r.classList.toggle('is-match', r.querySelector('th').textContent.trim() === hit.size));
+      const btn = Array.from(root.querySelectorAll('#pdSizes .pd-size')).find(b => b.dataset.value === hit.size);
+      if (!btn) return;
+      if (btn.classList.contains('unavailable')) { out.textContent += ` ${hit.size} is sold out right now.`; return; }
+      const pick = document.createElement('button');
+      pick.type = 'button'; pick.className = 'pd-sizelink'; pick.textContent = `Pick ${hit.size}`;
+      pick.addEventListener('click', () => {
+        const live = Array.from(root.querySelectorAll('#pdSizes .pd-size')).find(b => b.dataset.value === hit.size);
+        if (live && !live.classList.contains('selected')) live.click();
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        root.querySelector('#pdSizes').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+      });
+      out.append(' ', pick);
+    });
+  }
+
   function publishedChart(c, fit) {
     return `
       ${fit ? `<p>${A.escapeHtml(fit)}</p>` : ''}
@@ -1901,7 +1973,7 @@
           <tr><th scope="row">${A.escapeHtml(sz)}</th>${c.rows[sz].map(v => `<td>${A.escapeHtml(String(v))}</td>`).join('')}</tr>`).join('')}
         </tbody>
       </table>
-      <p class="pd-size-chart-note">Not sure? Measure a piece you already like and match it to the chart.</p>`;
+      ${sizeFinder(c)}`;
   }
 
   function sizeGuideInner(product) {
@@ -2445,6 +2517,8 @@
         });
       });
     })();
+
+    if (details && details.chart) wireSizeFinder(root, details.chart, product.handle);
 
     const currentVariant = () => hasOptions ? findVariant(selection) : product.variants[0];
 

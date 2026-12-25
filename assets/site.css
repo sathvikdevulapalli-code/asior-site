@@ -4765,6 +4765,28 @@ body .coll, body .shop, body .arch { padding-bottom: 0; }
   .fcol--brand, .fcol--signup { grid-column: 1 / -1; }
 }
 
+/* ---- "your size" above a grid ---- */
+.size-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 24px; min-height: 44px; font-size: 14px; }
+.size-filter[hidden], .size-filter [hidden] { display: none; }
+.size-filter-label { margin-right: 8px; color: var(--muted); }
+.size-filter button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
+.size-filter button:hover { color: var(--ink); }
+.size-filter button.is-on { color: var(--ink); text-decoration: underline; text-underline-offset: 6px; }
+.size-filter-count { margin-left: 8px; color: var(--muted); }
+.shop-grid > .is-off { display: none !important; }
+body .size-filter + .coll-grid { margin-top: 20px; }
+@media (max-width: 560px) { .size-filter { margin-top: 14px; } .size-filter-count { flex-basis: 100%; margin-left: 0; } }
+
+/* ---- size finder, under the chart ---- */
+.pd-finder { margin-top: 20px; }
+.pd-finder label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--ink); }
+.pd-finder-row { display: flex; gap: 10px; }
+.pd-finder-row .field { width: 110px; min-width: 0; font-size: 16px; }
+.pd-finder-go { min-height: 44px; padding: 0 18px; border: 1px solid var(--field-line); background: none; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.pd-finder-go:hover { border-color: var(--ink); }
+.pd-finder-out { min-height: 22px; margin: 10px 0 0; font-size: 14px; color: var(--ink); }
+.pd-measure-table--own tr.is-match th, .pd-measure-table--own tr.is-match td { color: var(--ink); font-weight: 600; background: var(--surface); }
+
 /* ---- from one page to the next ----
    A short cross-fade in place of a white flash, with the header held
    still. Browsers without it just navigate. */
