@@ -57,6 +57,10 @@ window.ASIOR_MEASUREMENT_COLUMNS = {
   shorts: [{ key: 'waist',  label: 'Waist' },  { key: 'rise',   label: 'Rise' },   { key: 'inseam', label: 'Inseam' }, { key: 'outseam', label: 'Outseam' }],
 };
 
+/* `chart` is Asior's own published size chart, copied number for number
+   from the "Sizing" highlight on @asior_clothing (read 2026-12-24), in
+   inches. It covers S to L only: the XL polo and the XS sweats are not
+   on it, so they get no row. Shopify's custom.size_chart still wins. */
 window.ASIOR_PRODUCT_DETAILS = {
   /* ---- Worked example of a filled-in entry ----------------------
      Delete nothing here; just replace the nulls as you measure.
@@ -112,6 +116,14 @@ window.ASIOR_PRODUCT_DETAILS = {
   },
 
   'jaguar-sweats': {
+    chart: {
+      columns: ['Waist', 'Front rise', 'Inseam', 'Leg opening'],
+      rows: {
+        S: ['28–30', 11.5, 28, 11],
+        M: ['30–32', 11.75, 29, 11],
+        L: ['32–34', 12, 30, 11],
+      },
+    },
     garment: 'bottom',
     fabric: null,
     fit: null,
@@ -166,6 +178,14 @@ window.ASIOR_PRODUCT_DETAILS = {
   },
 
   'scripture-polo': {
+    chart: {
+      columns: ['Shoulder', 'Chest', 'Length', 'Sleeve'],
+      rows: {
+        S: [16.5, 19.7, 25.2, 9.4],
+        M: [17.3, 20.5, 25.6, 9.8],
+        L: [18.1, 21.3, 26, 10.2],
+      },
+    },
     garment: 'polo',
     fabric: null,
     fit: null,
@@ -180,6 +200,14 @@ window.ASIOR_PRODUCT_DETAILS = {
   },
 
   'jag-shorts': {
+    chart: {
+      columns: ['Waist', 'Front rise', 'Inseam', 'Leg opening'],
+      rows: {
+        S: ['28–30', 13, 10, 13.5],
+        M: ['32–34', 14, 10.5, 14.5],
+        L: ['36–38', 15, 11, 15.5],
+      },
+    },
     garment: 'shorts',
     fabric: null,
     fit: null,
@@ -193,6 +221,14 @@ window.ASIOR_PRODUCT_DETAILS = {
   },
 
   'holes-tee': {
+    chart: {
+      columns: ['Length', 'Chest width', 'Sleeve, bottom seam'],
+      rows: {
+        S: [27, 21, 5],
+        M: [28, 22, 6],
+        L: [29, 23, 7],
+      },
+    },
     garment: 'top',
     fabric: null,
     fit: null,
@@ -205,6 +241,14 @@ window.ASIOR_PRODUCT_DETAILS = {
   },
 
   'asr-shorts': {
+    chart: {
+      columns: ['Waist', 'Front rise', 'Inseam', 'Leg opening'],
+      rows: {
+        S: ['28–30', 13, 10, 13.5],
+        M: ['32–34', 14, 10.5, 14.5],
+        L: ['36–38', 15, 11, 15.5],
+      },
+    },
     garment: 'shorts',
     fabric: null,
     fit: null,

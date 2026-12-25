@@ -43,6 +43,11 @@
 <script src="assets/launch-config.js"></script>
 <script src="assets/promo-config.js"></script>
 <style>
+  /* Nobody gets asked for an email on the page they check out from.
+     Klaviyo also locks scrolling when its popup opens, so undo that. */
+  body > div:has([role="dialog"][class*="kl-private"]) { display: none !important; }
+  body.klaviyo-prevent-body-scrolling { overflow: auto !important; }
+
   @media (hover: hover) and (pointer: fine) {
     header nav a:hover::after { width: 100%; }
   }
