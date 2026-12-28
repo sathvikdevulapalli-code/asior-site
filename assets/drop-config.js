@@ -695,7 +695,9 @@ window.ASIOR_DROP = {
   CAMPAIGNS: [
     {
       slug: 'ync',
-      name: 'YNC',
+      /* No public name (Ayush, 2026-12-28): the page says "Asior" and the
+         tab says "Drop Access". The slug stays, tracking reads it. */
+      name: '',
       active: true,
       headline: 'Access before the drop.',
       /* Both sentences are true today: the list exists, the Early

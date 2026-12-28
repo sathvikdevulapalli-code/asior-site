@@ -57,3 +57,15 @@
   to = "/shop.html"
   status = 301
   force = true
+
+[[redirects]]
+  from = "/products/asior-digital-gift-card.html"
+  to = "/shop.html"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/products/the-off-duty-pair.html"
+  to = "/shop.html"
+  status = 302
+  force = true

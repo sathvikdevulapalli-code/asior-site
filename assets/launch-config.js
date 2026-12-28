@@ -161,7 +161,7 @@ window.ASIOR_LAUNCH = {
      Shopify's own variant prices through Dec 27 11:59 PM CT. Builds
      /collections/christmas-sale.html. Back to null after the sale. */
   SALE_PAGE: null,
-  SHOP_REST_ORDER: ['jaguar-sweats', 'jaguar-crewneck', 'ja-yu-blossom-tee', 'kova-eternal-lotus-graphic-t-shirt', 'the-off-duty-pair'],
+  SHOP_REST_ORDER: ['jaguar-sweats', 'jaguar-crewneck', 'ja-yu-blossom-tee', 'kova-eternal-lotus-graphic-t-shirt'],
 
   SHOPIFY_COLLECTIONS: [
     { slug: 'jag', name: 'JAG' },
@@ -309,9 +309,9 @@ window.ASIOR_LAUNCH = {
 
   // Christmas 2026: each of these sold at its compare-at price right up
   // to 2026-12-21 (read back from Shopify Admin before the change). The
-  // Off-Duty Pair is a set: its figure is the two pieces' regular prices
-  // added up ($40.99 + $39.99).
-  VERIFIED_COMPARE_AT: ['the-off-duty-pair'],
+  // sale is over and nothing on the site shows a struck price now, so
+  // this is empty.
+  VERIFIED_COMPARE_AT: [],
 
   // The Fall collection has no close date.
   //

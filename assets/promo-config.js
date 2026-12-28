@@ -112,24 +112,20 @@ window.ASIOR_PROMO = {
 window.ASIOR_SHIPPING = {
   // Free-shipping threshold in dollars, or 0 for free on every order.
   //
-  // Free US shipping at $50 and over. This is real: Domestic zone,
-  // method "Free shipping", $0.00, condition TOTAL_PRICE >= $50.00,
-  // active. Created at $99 on 2026-10-22, lowered to $75 on 2026-10-26,
-  // and lowered again to $50 before 2026-11-09.
+  // Free US shipping at $100 and over. This is real: Domestic zone,
+  // method "Free shipping", $0.00, condition TOTAL_PRICE >= $100.00,
+  // active. Moved from $120 to $100 on 2026-12-28 in Shopify and here
+  // together, and read back from the live delivery profile the same day.
   //
-  // Read back from the live delivery profile on 2026-11-09, which is
-  // how the $50 was found: the rate had already been changed in
-  // Shopify and this file still said 75, so every surface on the site
-  // -- the banner, the PDP line, the cart's progress bar -- was
-  // telling shoppers they needed to spend $25 more than they actually
-  // did to earn free shipping. Shopify is the source of truth for this
-  // number; when it moves there, it moves here, and nowhere else.
+  // Shopify is the source of truth for this number. When it moves
+  // there, it moves here, in the banner in scripts/build.js, on
+  // help.html and shipping-policy.html, and in the product descriptions.
   //
   // The rule still stands for whoever comes next: if that rate is
   // ever removed from Shopify, set this back to null AND clear
   // VERIFIED, because the pair of them is what lets the site say the
   // words "free shipping" anywhere.
-  FREE_THRESHOLD: 120,
+  FREE_THRESHOLD: 100,
 
   FULFILMENT: '1-2 business days',
 

@@ -802,7 +802,7 @@
   function smsSignupHTML() {
     return '<div class="sms-signup sms-signup--pdp" data-sms-location="pdp">'
       + '<p class="sms-signup-title">Get the next drop by text.</p>'
-      + '<p class="sms-signup-body">we text you the link before we post it anywhere. no daily texts.</p>'
+      + '<p class="sms-signup-body">We text you the link before we post it anywhere. No daily texts.</p>'
       + '<form class="sms-form" data-sms-signup novalidate>'
       + '<label class="sr-only" for="sms-pdp">Mobile number</label>'
       + '<input class="field" type="tel" id="sms-pdp" name="phone" placeholder="Mobile number" '

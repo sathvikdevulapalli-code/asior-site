@@ -293,7 +293,7 @@
          behind it is the fake timer CLAUDE.md bans. -->
     <p class="announce-drop" data-drop-countdown></p>
     <div class="announce-track" data-announce>
-      <p class="announce-msg is-on">Free shipping on US orders at $120 and over</p>
+      <p class="announce-msg is-on">Free shipping on US orders at $100 and over</p>
     </div>
   </div>
   <header class="site-header">
@@ -358,11 +358,11 @@
 
     <div class="camp-panel">
       <!-- Filled from the active campaign in assets/drop-config.js.
-           The server-rendered values below are the YNC campaign's, so
+           The server-rendered values below are the active campaign's, so
            the page is complete and correct with JavaScript off and
            for a social crawler; the script only re-states them, or
            swaps them when ?c= names a different campaign. -->
-      <p class="camp-eyebrow" id="campEyebrow">Asior / YNC</p>
+      <p class="camp-eyebrow" id="campEyebrow">Asior</p>
       <h1 class="camp-title" id="campTitle">Access before the drop.</h1>
       <p class="camp-blurb" id="campBlurb">The next Asior release. Join the list and you hear about it first, before it goes up for anyone else.</p>
 
@@ -510,7 +510,7 @@
 
    Everything below only ever REPLACES text that is already correct in
    the HTML above. If this script fails to run, the page is still the
-   YNC campaign page, still has a working signup form, and still says
+   active campaign's page, still has a working signup form, and still says
    nothing untrue. */
 /* Deferred scripts -- drop-config.js among them -- run AFTER the
    document is parsed and BEFORE DOMContentLoaded. This script is
@@ -539,10 +539,12 @@ document.addEventListener('DOMContentLoaded', function () {
   var A = window.Asior || {};
   function setText(id, text) { var el = byId(id); if (el && text) el.textContent = text; }
 
-  setText('campEyebrow', 'Asior / ' + camp.name);
+  /* A campaign with no public name shows the brand alone, never a
+     trailing slash. */
+  setText('campEyebrow', camp.name ? 'Asior / ' + camp.name : 'Asior');
   setText('campTitle', camp.headline);
   setText('campBlurb', camp.blurb);
-  document.title = camp.name + ' | ASIOR';
+  document.title = (camp.name || 'Drop Access') + ' | ASIOR';
 
   var form = byId('campForm');
   if (form && camp.listId) form.setAttribute('data-klaviyo-list', camp.listId);
@@ -550,7 +552,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var hero = byId('campHero');
   if (hero && camp.hero) {
     /* Only swap the <img> when the campaign names a different file.
-       The <picture> sources above are the YNC hero's full ladder;
+       The <picture> sources above are the active hero's full ladder;
        replacing just the img would drop a visitor to one rendition,
        so a campaign with its own hero gets the sources removed and
        the single file set, which is still correct, just less
@@ -574,7 +576,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* The product preview, from the live catalogue. A campaign with no
-     handles shows no shelf at all -- which is YNC today, and is the
+     handles shows no shelf at all -- which is the active one today, and is the
      honest state for a drop whose pieces do not exist in Shopify
      yet. */
   var handles = camp.handles || [];
