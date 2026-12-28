@@ -424,8 +424,7 @@ ${bannerFiles.map((f, i) => `    <img src="/images/${flat(f) ? f + '-1200' : f}.
     if (html === null) throw new Error(`${c.slug}: SALEPAIRS markers missing`);
   }
   html = replaceBetween(html, '<!-- COLLNOTE:START -->', '<!-- COLLNOTE:END -->', onSalePage
-    ? `    <p class="coll-note" data-sale>Up to 35% off, already in the price. Ends December 27. In-stock sizes only, gift cards not included.</p>
-    <p class="coll-note">Need a gift today? <a href="/products/asior-digital-gift-card.html">Gift cards</a> are emailed once the order is paid.</p>
+    ? `    <p class="coll-note" data-sale>Up to 35% off, already in the price. Ends December 27. In-stock sizes only.</p>
     <p class="coll-note" data-sale-over hidden>The sale's over. Everything here is back to regular price.</p>
 ` : '');
   if (html === null) throw new Error(`${c.slug}: COLLNOTE markers missing`);
@@ -1208,7 +1207,7 @@ const MULTI_BUY_OFFER = (() => {
 const ANNOUNCEMENTS = [
   SALE_LINE,
   MULTI_BUY_OFFER,
-  'Free shipping on US orders at $120 and over',
+  'Free shipping on US orders at $100 and over',
 ].filter(Boolean);
 
 const ANNOUNCE_BAR = `  <div class="announce" role="region" aria-label="Announcements">
@@ -1441,8 +1440,6 @@ const NAV_LINKS = [
      linking to it. */
   ...CATEGORIES.filter(c => c.slug !== 'accessories')
     .map(c => [c.name, `/collections/${c.slug}.html`]),
-  /* Emailed, so it is the one gift that does not depend on shipping. */
-  ['Gift cards', '/products/asior-digital-gift-card.html'],
   /* Manufacturing is NOT in the main nav, at the founder's direction
      on 2026-10-26: the header is where someone decides what to buy,
      and a B2B inquiry service is not one of the choices.
@@ -1556,7 +1553,7 @@ function smsSignupBlock(variant) {
     ? `<p class="sms-signup-title">Stay connected.</p>
       <p class="sms-signup-body">Notes from ASIOR, when there is something to share.</p>`
     : `<p class="sms-signup-title">Get the next drop by text.</p>
-      <p class="sms-signup-body">we text you the link before we post it anywhere. no daily texts.</p>`;
+      <p class="sms-signup-body">We text you the link before we post it anywhere. No daily texts.</p>`;
 
   return `<div class="sms-signup sms-signup--${variant}" data-sms-location="${esc(variant)}">
       ${heading}
@@ -1637,6 +1634,8 @@ const FOOTER_HTML = `  <footer class="site-footer" id="order">
           <li><a href="/about.html">About</a></li>
           <li><a href="/community.html">Lookbook</a></li>
           <li><a href="/archive.html">Archive</a></li>
+          <li><a href="/collections/accessories.html">Accessories</a></li>
+          <li><a href="/manufacturing.html">Manufacturing</a></li>
           <!-- The half of DROP ACCESS that cannot annoy anybody: it
                opens only because somebody asked. It is an <a> to the
                real campaign page, so it still works with no
@@ -1661,12 +1660,9 @@ const FOOTER_HTML = `  <footer class="site-footer" id="order">
         <ul class="flinks">
           <li><a href="/help.html">Help</a></li>
           <li><a href="/contact.html">Contact us</a></li>
-          <li><a href="/collections/accessories.html">Accessories</a></li>
-          <li><a href="/products/asior-digital-gift-card.html">Gift cards</a></li>
           <!-- Shopify's own hosted customer accounts. Not a login form
                of ours and no customer API is called from this repo. -->
           <li><a href="/account.html">Account</a></li>
-          <li><a href="/manufacturing.html">Manufacturing</a></li>
         </ul>
       </div>
 
@@ -1684,7 +1680,7 @@ const FOOTER_HTML = `  <footer class="site-footer" id="order">
 
       <div class="fcol fcol--signup">
         <h2 class="fhead">Sign up for the next drop</h2>
-        <p class="fsignup-copy">you get in before everyone else.</p>
+        <p class="fsignup-copy">You get in before everyone else.</p>
         ${emailSignupBlock()}
         ${smsSignupBlock('footer')}
       </div>

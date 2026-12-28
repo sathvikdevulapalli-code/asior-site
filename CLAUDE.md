@@ -156,6 +156,8 @@ pricing". None of those exist in Shopify.
 Two more real offers exist, both set up in Shopify on 2026-10-26 at the
 founder's direction to sell through the current stock:
 
+- **Free US shipping is $100 since 2026-12-28** (was $120 from 12-22).
+  Everything below that says $50 is history.
 - **Free US shipping at $50** ($99, then $75, then $50). Domestic zone,
   `Free shipping`, $0.00, condition `TOTAL_PRICE >= 50.00`.
   `FREE_THRESHOLD` in `promo-config.js` mirrors it. Shopify is the
