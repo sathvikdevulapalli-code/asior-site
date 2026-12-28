@@ -160,10 +160,7 @@ window.ASIOR_LAUNCH = {
   /* Christmas 2026 sale (founder, 2026-12-21). 15% to 35% off these nine in
      Shopify's own variant prices through Dec 27 11:59 PM CT. Builds
      /collections/christmas-sale.html. Back to null after the sale. */
-  SALE_PAGE: {
-    slug: 'christmas-sale', name: 'Christmas sale',
-    handles: ['scripture-polo', 'holes-tee', 'jag-shorts', 'asr-shorts', 'jaguar-sweats', 'jaguar-crewneck', 'ja-yu-blossom-tee', 'kova-eternal-lotus-graphic-t-shirt', 'helia-pendant'],
-  },
+  SALE_PAGE: null,
   SHOP_REST_ORDER: ['jaguar-sweats', 'jaguar-crewneck', 'ja-yu-blossom-tee', 'kova-eternal-lotus-graphic-t-shirt', 'the-off-duty-pair'],
 
   SHOPIFY_COLLECTIONS: [
@@ -314,7 +311,7 @@ window.ASIOR_LAUNCH = {
   // to 2026-12-21 (read back from Shopify Admin before the change). The
   // Off-Duty Pair is a set: its figure is the two pieces' regular prices
   // added up ($40.99 + $39.99).
-  VERIFIED_COMPARE_AT: ['scripture-polo', 'holes-tee', 'jag-shorts', 'asr-shorts', 'jaguar-sweats', 'jaguar-crewneck', 'ja-yu-blossom-tee', 'kova-eternal-lotus-graphic-t-shirt', 'helia-pendant', 'the-off-duty-pair'],
+  VERIFIED_COMPARE_AT: ['the-off-duty-pair'],
 
   // The Fall collection has no close date.
   //

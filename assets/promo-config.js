@@ -388,14 +388,7 @@ window.ASIOR_OFFERS = {
    =================================================================== */
 window.ASIOR_SALE = {
   END: '2026-12-27T23:59:59-06:00',
-  PAIRS: [
-    { a: ['scripture-polo'], b: ['jag-shorts'], off: 5.53 },
-    { a: ['scripture-polo'], b: ['asr-shorts'], off: 5.53 },
-    { a: ['holes-tee'], b: ['asr-shorts'], set: 'the-off-duty-pair' },
-    { a: ['holes-tee'], b: ['helia-pendant'], off: 3.53 },
-    { a: ['ja-yu-blossom-tee'], b: ['helia-pendant'], off: 3.29 },
-    { a: ['kova-eternal-lotus-graphic-t-shirt'], b: ['helia-pendant'], off: 3.29 },
-  ],
+  PAIRS: [],
   /* Bundles show the clothes laid flat, not worn (founder, 2026-12-22).
      Each handle here has images/bundles/<handle>-400.webp and -800.webp,
      5:8. A handle not listed falls back to its normal lead photo.

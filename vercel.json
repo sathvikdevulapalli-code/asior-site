@@ -76,7 +76,17 @@
     },
     {
       "source": "/christmas",
-      "destination": "/collections/christmas-sale.html",
+      "destination": "/shop.html",
+      "permanent": false
+    },
+    {
+      "source": "/collections/christmas-sale",
+      "destination": "/shop.html",
+      "permanent": false
+    },
+    {
+      "source": "/collections/christmas-sale.html",
+      "destination": "/shop.html",
       "permanent": false
     },
     {
