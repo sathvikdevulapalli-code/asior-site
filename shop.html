@@ -1309,13 +1309,10 @@
       empty.textContent = '';
     }
 
-    // Whatever's already shown in "Pick Up Where You Left Off" is
-    // excluded from the main grid below it — a product should never
-    // appear twice on the same page. Computed here, before the main
-    // grid renders, so the exclusion is real (not a guess at what the
-    // rail will show).
-    const shownInRecent = renderRecentlyViewed(catalog);
-    const mainCatalog = catalog.filter(p => !shownInRecent.has(p.handle));
+    // "Recently viewed" is an extra row. It never takes a product out of
+    // the main grid: Shop all always lists the whole catalogue, whatever
+    // this visitor has already opened (Ayush, 2026-12-28).
+    renderRecentlyViewed(catalog);
 
     // The first row is the LCP candidate, so it loads eagerly; the rest
     // are lazy. Never lazy-load the largest above-the-fold image.
@@ -1323,18 +1320,17 @@
        SHOP_REST_ORDER, then the rest. The live
        render used to draw one flat list and drop the headings. */
     const L = window.ASIOR_LAUNCH || {};
-    /* Fall is drawn from the WHOLE catalogue, never
-       thinned by "pick up where you left off": a shopper who had looked
-       at the Polo and both shorts saw a Fall section holding only the
-       Holes Tee (founder, 2026-11-27). Only the rest is de-duplicated. */
-    const byH = new Map(catalog.map(p => [p.handle, p]));
+    /* Both sections are drawn from the WHOLE catalogue, never thinned by
+       "Recently viewed": a shopper who had looked at the Polo and both
+       shorts saw a Fall section holding only the Holes Tee (founder,
+       2026-11-27), and the rest had the same problem until 2026-12-28. */
     const fallSet = new Set((L.FALL_PRODUCTS || []).map(p => p.handle));
     const fall = catalog.filter(p => fallSet.has(p.handle));
     const used = new Set(fall.map(p => p.handle));
-    const restPool = new Map(mainCatalog.map(p => [p.handle, p]));
+    const restPool = new Map(catalog.map(p => [p.handle, p]));
     const first = (L.SHOP_REST_ORDER || []).map(h => restPool.get(h)).filter(p => p && !used.has(p.handle));
     first.forEach(p => used.add(p.handle));
-    const rest = [...first, ...mainCatalog.filter(p => !used.has(p.handle))];
+    const rest = [...first, ...catalog.filter(p => !used.has(p.handle))];
     let n = 0;
     const block = (title, list) => list.length
       ? '<h2 class="shop-grid-heading">' + title + '</h2>' + list.map(p => card(p, n++ < 4)).join('')
@@ -1360,15 +1356,14 @@
 
   // Personalisation from real browsing history only — the pieces this
   // browser has actually opened, newest first. Nothing shown if there's
-  // no history, and never anything invented. Returns the set of handles
-  // actually rendered here, so renderGrid can exclude them from the
-  // main catalog below — never the same product twice on one page.
+  // no history, and never anything invented. The main grid does not
+  // depend on this: a viewed product shows in both places.
   function renderRecentlyViewed(catalog) {
     const seen = A.getViewed()
       .map(h => catalog.find(p => p.handle === h))
       .filter(Boolean)
       .slice(0, 4);
-    if (seen.length < 2) return new Set();
+    if (seen.length < 2) return;
 
     // This rail renders as the very first thing on the page for a
     // returning visitor — it IS the above-the-fold content here, not
@@ -1386,7 +1381,6 @@
     bindQuickAdd(recentGrid);
     wireHoverSwap(recentGrid);
     section.classList.add('show');
-    return new Set(seen.map(p => p.handle));
   }
 
   // Merchandising order, not Shopify's default order: the four new
