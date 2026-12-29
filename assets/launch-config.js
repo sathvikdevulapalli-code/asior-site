@@ -264,12 +264,13 @@ window.ASIOR_LAUNCH = {
      ONLY REAL SIZES GO IN HERE. A handle with no entry renders no
      line at all, which is correct: a guessed fit note is a
      measurement the site invented, and somebody orders against it.
-     The two below came from the founder (the Polo's from the post
-     caption). The other nine products have no model-size data
-     anywhere yet -- see OWNER-ACTIONS.md. */
+     The Polo's and the ASR Shorts' come from their own Instagram post
+     captions, the JAG Shorts' from the founder. The rest have no
+     model-size data anywhere yet -- see OWNER-ACTIONS.md. */
   MODEL_FIT: {
     'scripture-polo': 'Models: 5\'2" & 5\'7" wear S \u00b7 6\'0" wears M \u00b7 6\'5" wears L',
     'jag-shorts': 'Models: 5\'2" & 5\'7" wear S',
+    'asr-shorts': 'Models: 6\'0" wears M \u00b7 6\'5" wears L',
   },
 
   /* ---- the next drop --------------------------------------------

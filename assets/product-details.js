@@ -252,6 +252,7 @@ window.ASIOR_PRODUCT_DETAILS = {
     garment: 'shorts',
     fabric: null,
     fit: null,
+    modelInfo: "Models: 6'0\" wears M · 6'5\" wears L",
     model: { height: null, wearing: null },
     measurements: {
       S: { waist: null, rise: null, inseam: null, outseam: null },
