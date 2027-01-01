@@ -1544,8 +1544,13 @@ function smsSignupBlock(variant) {
   /* 'about' and 'home' carry no heading of their own: on both pages the
      sentence immediately above the form already says what the form is
      for, and repeating it is the kind of stacked-heading padding brief
-     v14 is asking to strip out. */
-  const bare = variant === 'about' || variant === 'home' || variant === 'footer' || variant === 'page';
+     v14 is asking to strip out. 'footer' and 'page' (the /text block)
+     are not in this list -- they carry no sentence above the form, so
+     dropping their heading here left the footer's phone field and the
+     /text page with no heading at all if this ever regenerated them
+     (caught 2027-01-01: the footer block was already shipping bare
+     sitewide). */
+  const bare = variant === 'about' || variant === 'home';
   const footer = variant === 'footer';
   const heading = bare
     ? ''
