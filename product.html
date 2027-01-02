@@ -1689,10 +1689,16 @@
   // internal placeholder rather than real copy, whatever page it's on.
   const PLACEHOLDER_LINE = /\b(spec[s]?\s*pending|pending\s*spec[s]?|tbd|tba|coming soon|placeholder|lorem ipsum|to be (determined|announced|confirmed|added))\b/i;
 
+  /* Most descriptions type their details as "- line<br>", but Shopify's
+     editor also writes a real <ul>. Splitting on </p> and <br> alone ran
+     every <li> and the "Shipping + returns" heading after the list into
+     one paragraph (JAG Shorts). A list item now ends a line and reads
+     "- line" like the typed ones, and so does any heading. */
   function descriptionFromHtml(html) {
     if (!html) return null;
     const paragraphs = html
-      .split(/<\/p>|<br\s*\/?>/i)
+      .replace(/<li\b[^>]*>\s*(?:-\s*)?/gi, '- ')
+      .split(/<\/(?:p|li|ul|ol|h[1-6])>|<br\s*\/?>/i)
       .map(p => p.replace(/<[^>]+>/g, '').trim())
       .filter(Boolean)
       .filter(p => !PLACEHOLDER_LINE.test(p));
